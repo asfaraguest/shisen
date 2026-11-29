@@ -156,13 +156,25 @@ public class StreamResolver {
 
                                         @Override
                                         public void onError(Throwable t3) {
-                                            callback.onError(new IOException(
-                                                    "Seluruh sumber stream gagal:\n" +
-                                                    "1. HiAnime: " + t1.getMessage() + "\n" +
-                                                    "2. HiAnimes.se: " + t1b.getMessage() + "\n" +
-                                                    "3. AniChan: " + t2.getMessage() + "\n" +
-                                                    "4. Otakudesu: " + t3.getMessage()
-                                            ));
+                                            // TIER 4: Internet Archive (Safety Net untuk judul klasik/retro seperti Tekken Chinmi)
+                                            tryInternetArchive(anime, episode, new Callback() {
+                                                @Override
+                                                public void onSuccess(StreamSource source) {
+                                                    callback.onSuccess(source);
+                                                }
+
+                                                @Override
+                                                public void onError(Throwable t4) {
+                                                    callback.onError(new IOException(
+                                                            "Seluruh sumber stream gagal:\n" +
+                                                            "1. HiAnime: " + t1.getMessage() + "\n" +
+                                                            "2. HiAnimes.se: " + t1b.getMessage() + "\n" +
+                                                            "3. AniChan: " + t2.getMessage() + "\n" +
+                                                            "4. Otakudesu: " + t3.getMessage() + "\n" +
+                                                            "5. Archive.org: " + t4.getMessage()
+                                                    ));
+                                                }
+                                            });
                                         }
                                     });
                                 }
@@ -479,6 +491,20 @@ public class StreamResolver {
 
     private static void tryHianimesSe(Anime anime, Episode episode, Callback callback) {
         HianimesSeClient.searchAndResolve(anime, episode, new HianimesSeClient.Callback<StreamSource>() {
+            @Override
+            public void onSuccess(StreamSource result) {
+                callback.onSuccess(result);
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                callback.onError(t);
+            }
+        });
+    }
+
+    private static void tryInternetArchive(Anime anime, Episode episode, Callback callback) {
+        InternetArchiveClient.searchAndResolve(anime, episode, new InternetArchiveClient.Callback<StreamSource>() {
             @Override
             public void onSuccess(StreamSource result) {
                 callback.onSuccess(result);

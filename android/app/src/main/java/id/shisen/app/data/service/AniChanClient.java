@@ -32,10 +32,10 @@ import okhttp3.Response;
 public class AniChanClient {
     public static final String ANICHAN_BASE = "https://anichan.to";
 
-    // Active AniChan encryption keys (verified live)
-    private static String activeK = "903089e1";
-    private static String activeO = "8jaT7svYhpkeirzPKSjTSshKM9gATuwNk9XgHf8mpgM=";
-    private static String activeB = "ZM3doawsrjvonxh8mEbni0WBlgp6rYiASHUBpHLPaqY=";
+    // Active AniChan encryption keys (verified live 2026-11-29)
+    private static String activeK = "5939d4a9";
+    private static String activeO = "dkWA0qORFIXf7TVJbKyaUxMz3ge7v5Wgs180s/y7EqQ=";
+    private static String activeB = "NpQaEnrwsH10xmWCRnJwicm1KZUXASk4vQMAjUpuWNY=";
 
     private static String cachedTokenN = "";
     private static final Map<String, String> cachedCookies = new HashMap<>();
@@ -117,38 +117,49 @@ public class AniChanClient {
 
                 for (String tier : tiers) {
                     String url = ANICHAN_BASE + "/api/watch/servers?anilistId=" + anilistId + "&ep=" + epNumber + "&category=sub&tier=" + tier;
-                    Request.Builder rb = new Request.Builder()
-                            .url(url)
-                            .header("User-Agent", HttpClientProvider.USER_AGENT)
-                            .header("X-Wk", activeK)
-                            .header("Referer", ANICHAN_BASE + "/anime/" + anilistId)
-                            .header("Origin", ANICHAN_BASE);
+                    OkHttpClient client = HttpClientProvider.getClient();
+                    for (int attempt = 0; attempt < 2; attempt++) {
+                        Request.Builder rb = new Request.Builder()
+                                .url(url)
+                                .header("User-Agent", HttpClientProvider.USER_AGENT)
+                                .header("X-Wk", activeK)
+                                .header("Referer", ANICHAN_BASE + "/anime/" + anilistId)
+                                .header("Origin", ANICHAN_BASE);
 
-                    synchronized (cachedCookies) {
-                        if (!cachedCookies.isEmpty()) {
-                            StringBuilder cookieHeader = new StringBuilder();
-                            for (Map.Entry<String, String> e : cachedCookies.entrySet()) {
-                                cookieHeader.append(e.getKey()).append("=").append(e.getValue()).append("; ");
+                        synchronized (cachedCookies) {
+                            if (!cachedCookies.isEmpty()) {
+                                StringBuilder cookieHeader = new StringBuilder();
+                                for (Map.Entry<String, String> e : cachedCookies.entrySet()) {
+                                    if (cookieHeader.length() > 0) cookieHeader.append("; ");
+                                    cookieHeader.append(e.getKey()).append("=").append(e.getValue());
+                                }
+                                rb.header("Cookie", cookieHeader.toString());
                             }
-                            rb.header("Cookie", cookieHeader.toString());
+                        }
+
+                        try (Response resp = client.newCall(rb.build()).execute()) {
+                            if (resp.code() == 401 && attempt == 0) {
+                                refreshSession();
+                                continue;
+                            }
+                            if (resp.isSuccessful() && resp.body() != null) {
+                                String jsonStr = resp.body().string();
+                                JSONObject raw = new JSONObject(jsonStr);
+                                JSONObject data = decryptPayload(raw, cachedTokenN);
+                                JSONArray srvArr = data.optJSONArray("servers");
+                                if (srvArr != null && srvArr.length() > 0) {
+                                    for (int i = 0; i < srvArr.length(); i++) {
+                                        serversList.add(srvArr.getJSONObject(i));
+                                    }
+                                    break;
+                                }
+                            }
+                            break;
+                        } catch (Exception ignored) {
+                            break;
                         }
                     }
-
-                    OkHttpClient client = HttpClientProvider.getClient();
-                    try (Response resp = client.newCall(rb.build()).execute()) {
-                        if (resp.isSuccessful() && resp.body() != null) {
-                            String jsonStr = resp.body().string();
-                            JSONObject raw = new JSONObject(jsonStr);
-                            JSONObject data = decryptPayload(raw, cachedTokenN);
-                            JSONArray srvArr = data.optJSONArray("servers");
-                            if (srvArr != null && srvArr.length() > 0) {
-                                for (int i = 0; i < srvArr.length(); i++) {
-                                    serversList.add(srvArr.getJSONObject(i));
-                                }
-                                break;
-                            }
-                        }
-                    } catch (Exception ignored) {}
+                    if (!serversList.isEmpty()) break;
                 }
 
                 if (serversList.isEmpty()) {
@@ -231,7 +242,11 @@ public class AniChanClient {
         if (!cachedTokenN.isEmpty() && tokenExpiresEpoch > now + 60) {
             return;
         }
+        refreshSession();
+    }
 
+    private static synchronized void refreshSession() throws Exception {
+        long now = System.currentTimeMillis() / 1000;
         OkHttpClient client = HttpClientProvider.getClient();
         RequestBody body = RequestBody.create("{\"token\":\"\"}", MediaType.get("application/json; charset=utf-8"));
         Request req = new Request.Builder()

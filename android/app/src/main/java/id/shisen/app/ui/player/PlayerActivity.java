@@ -252,6 +252,7 @@ public class PlayerActivity extends AppCompatActivity {
     private boolean startedInLandscape = false;
 
     private StreamSource currentStreamSource = null;
+    private String lastAppliedQualityKey = "";
     private AudioManager audioManager;
     private float currentVolumeFraction = 0.5f;
 
@@ -984,7 +985,11 @@ public class PlayerActivity extends AppCompatActivity {
                 String savedQuality = getSharedPreferences("menatap_player_prefs", Context.MODE_PRIVATE)
                         .getString("pref_quality", "auto");
                 if (savedQuality != null && !"auto".equalsIgnoreCase(savedQuality)) {
-                    applyHlsTrackSelection(savedQuality);
+                    if (!savedQuality.equalsIgnoreCase(lastAppliedQualityKey)) {
+                        applyHlsTrackSelection(savedQuality);
+                    }
+                } else {
+                    syncQualityButtonWithActiveTrack();
                 }
             }
 
@@ -1960,8 +1965,14 @@ public class PlayerActivity extends AppCompatActivity {
         });
     }
 
+    private boolean isCurrentAnimeMovie() {
+        return anime != null && "MOVIE".equalsIgnoreCase(anime.format);
+    }
+
     private void loadDefaultSubtitle(List<SubtitleTrack> subtitles, String title, int episodeNumber) {
         if (!isActivityRunning || subtitleManager == null) return;
+        boolean isMovie = isCurrentAnimeMovie();
+        subtitleManager.setMovieContext(isMovie);
         String defaultLang = AppSettings.getDefaultSubtitleLang(this);
         if (AppSettings.SUB_LANG_OFF.equals(defaultLang)) {
             subtitleManager.setSubEnabled(false);
@@ -1969,11 +1980,15 @@ public class PlayerActivity extends AppCompatActivity {
         }
 
         subtitleManager.setSubEnabled(true);
-        if (AppSettings.SUB_LANG_EN.equals(defaultLang) && subtitles != null) {
-            SubtitleTrack enTrack = SubtitleTrack.findEnglishTrack(subtitles);
+        if (AppSettings.SUB_LANG_EN.equals(defaultLang)) {
+            SubtitleTrack enTrack = subtitles != null ? SubtitleTrack.findEnglishTrack(subtitles) : null;
             if (enTrack != null) {
                 subtitleManager.setMode("en", "raw");
                 subtitleManager.loadRawTrack(enTrack.url, "English (Original)", "en", enTrack.referer);
+                return;
+            }
+            if (isMovie) {
+                subtitleManager.loadEnglishOnlineFallback(title, episodeNumber);
                 return;
             }
         }
@@ -2048,20 +2063,21 @@ public class PlayerActivity extends AppCompatActivity {
         }
 
         MediaItem mediaItem = mediaItemBuilder.build();
+        lastAppliedQualityKey = "";
         player.setMediaSource(msFactory.createMediaSource(mediaItem));
         player.setPlaybackParameters(new PlaybackParameters(currentSpeed));
         player.prepare();
 
         String savedQuality = getSharedPreferences("menatap_player_prefs", Context.MODE_PRIVATE)
                 .getString("pref_quality", "auto");
-        if (savedQuality != null && !"auto".equalsIgnoreCase(savedQuality)) {
+        if (source != null && source.qualityUrls != null && source.qualityUrls.size() >= 2
+                && source.quality != null && !source.quality.isEmpty()) {
+            setQualityButtonsText(source.quality);
+        } else if (savedQuality != null && !"auto".equalsIgnoreCase(savedQuality)) {
             String qUpper = savedQuality.toUpperCase(Locale.US);
-            String label = qUpper.contains("P") ? qUpper : qUpper + "p";
-            if (btnQuality != null) btnQuality.setText(label);
-            if (btnPortraitQuality != null) btnPortraitQuality.setText(label);
+            setQualityButtonsText(qUpper.contains("P") ? qUpper : qUpper + "p");
         } else {
-            if (btnQuality != null) btnQuality.setText("Auto");
-            if (btnPortraitQuality != null) btnPortraitQuality.setText("Auto");
+            setQualityButtonsText("Auto");
         }
         applyHlsTrackSelection(savedQuality);
 
@@ -2322,32 +2338,154 @@ public class PlayerActivity extends AppCompatActivity {
         playerView.setResizeMode(currentResizeMode);
     }
 
-    private void showQualityDialog() {
-        CharSequence[] qualities = {
-                getString(R.string.player_quality_auto_item),
-                getString(R.string.player_quality_1080_item),
-                getString(R.string.player_quality_720_item),
-                getString(R.string.player_quality_480_item),
-                getString(R.string.player_quality_360_item)
-        };
-        String[] qKeys = {"auto", "1080", "720", "480", "360"};
+    private void setQualityButtonsText(String label) {
+        if (btnQuality != null) btnQuality.setText(label);
+        if (btnPortraitQuality != null) btnPortraitQuality.setText(label);
+    }
 
+    private int getActiveVideoHeight() {
+        if (player == null) return 0;
+        for (androidx.media3.common.Tracks.Group group : player.getCurrentTracks().getGroups()) {
+            if (group.getType() != androidx.media3.common.C.TRACK_TYPE_VIDEO) continue;
+            for (int i = 0; i < group.length; i++) {
+                if (group.isTrackSelected(i)) {
+                    int h = group.getTrackFormat(i).height;
+                    if (h > 0) return h;
+                }
+            }
+        }
+        return 0;
+    }
+
+    private List<Integer> getSupportedVideoHeights() {
+        List<Integer> heights = new ArrayList<>();
+        if (player == null) return heights;
+        for (androidx.media3.common.Tracks.Group group : player.getCurrentTracks().getGroups()) {
+            if (group.getType() != androidx.media3.common.C.TRACK_TYPE_VIDEO) continue;
+            for (int i = 0; i < group.length; i++) {
+                if (!group.isTrackSupported(i)) continue;
+                int h = group.getTrackFormat(i).height;
+                if (h > 0 && !heights.contains(h)) {
+                    heights.add(h);
+                }
+            }
+        }
+        Collections.sort(heights, Collections.reverseOrder());
+        return heights;
+    }
+
+    private void syncQualityButtonWithActiveTrack() {
+        if (currentStreamSource != null && currentStreamSource.qualityUrls != null
+                && currentStreamSource.qualityUrls.size() >= 2
+                && currentStreamSource.quality != null && !currentStreamSource.quality.isEmpty()) {
+            setQualityButtonsText(currentStreamSource.quality);
+            return;
+        }
+        int activeH = getActiveVideoHeight();
+        List<Integer> supported = getSupportedVideoHeights();
+        if (supported.size() == 1) {
+            setQualityButtonsText(supported.get(0) + "p");
+        } else if (activeH > 0) {
+            setQualityButtonsText("Auto · " + activeH + "p");
+        } else {
+            setQualityButtonsText("Auto");
+        }
+    }
+
+    private void showQualityDialog() {
+        // 1. Jika sumber non-ABR menyediakan mirror URL per resolusi (mis. Otakudesu 720p/480p/360p)
+        if (currentStreamSource != null && currentStreamSource.qualityUrls != null
+                && currentStreamSource.qualityUrls.size() >= 2) {
+            List<String> labels = new ArrayList<>(currentStreamSource.qualityUrls.keySet());
+            int selectedIndex = 0;
+            String curQ = currentStreamSource.quality != null ? currentStreamSource.quality : "";
+            for (int i = 0; i < labels.size(); i++) {
+                if (labels.get(i).equalsIgnoreCase(curQ)) {
+                    selectedIndex = i;
+                    break;
+                }
+            }
+            AlertDialog dialog = new AlertDialog.Builder(this)
+                    .setTitle(R.string.player_dialog_quality_title)
+                    .setSingleChoiceItems(labels.toArray(new CharSequence[0]), selectedIndex, (d, which) -> {
+                        String chosenKey = labels.get(which);
+                        String chosenUrl = currentStreamSource.qualityUrls.get(chosenKey);
+                        if (chosenUrl != null && !chosenUrl.isEmpty() && player != null && currentIndex >= 0 && currentIndex < episodeList.size()) {
+                            long resumeMs = player.getCurrentPosition();
+                            currentStreamSource.url = chosenUrl;
+                            currentStreamSource.quality = chosenKey;
+                            currentStreamSource.isHls = chosenUrl.contains(".m3u8");
+                            setQualityButtonsText(chosenKey);
+                            startExoPlayback(currentStreamSource, episodeList.get(currentIndex), resumeMs);
+                            Toast.makeText(this, getString(R.string.player_toast_quality_changed, chosenKey), Toast.LENGTH_SHORT).show();
+                        }
+                        d.dismiss();
+                    })
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .create();
+            SystemUiHelper.setupDialogBounds(dialog, this);
+            dialog.show();
+            return;
+        }
+
+        // 2. Periksa varian resolusi HLS nyata yang didukung perangkat
+        List<Integer> availableHeights = getSupportedVideoHeights();
+        List<CharSequence> qualitiesList = new ArrayList<>();
+        List<String> keysList = new ArrayList<>();
+
+        if (availableHeights.size() == 1) {
+            int singleH = availableHeights.get(0);
+            qualitiesList.add(getString(R.string.player_quality_single_item, singleH));
+            keysList.add("auto");
+        } else if (availableHeights.size() >= 2) {
+            int activeH = getActiveVideoHeight();
+            qualitiesList.add(activeH > 0
+                    ? getString(R.string.player_quality_auto_active_item, activeH)
+                    : getString(R.string.player_quality_auto_item));
+            keysList.add("auto");
+            for (int h : availableHeights) {
+                String label = h >= 1080 ? getString(R.string.player_quality_1080_item)
+                        : h >= 720 ? getString(R.string.player_quality_720_item)
+                        : h >= 480 ? getString(R.string.player_quality_480_item)
+                        : h >= 360 ? getString(R.string.player_quality_360_item)
+                        : (h + "p");
+                if (h != 1080 && h != 720 && h != 480 && h != 360) {
+                    label = h + "p";
+                }
+                qualitiesList.add(label);
+                keysList.add(String.valueOf(h));
+            }
+        } else {
+            // Stream belum STATE_READY / tinggi belum terdeteksi: fallback standar
+            Collections.addAll(qualitiesList,
+                    getString(R.string.player_quality_auto_item),
+                    getString(R.string.player_quality_1080_item),
+                    getString(R.string.player_quality_720_item),
+                    getString(R.string.player_quality_480_item),
+                    getString(R.string.player_quality_360_item));
+            Collections.addAll(keysList, "auto", "1080", "720", "480", "360");
+        }
+
+        String savedQuality = getSharedPreferences("menatap_player_prefs", Context.MODE_PRIVATE)
+                .getString("pref_quality", "auto");
         int selectedIndex = 0;
-        String cur = btnQuality.getText().toString();
-        for (int i = 0; i < qKeys.length; i++) {
-            if (cur.toLowerCase().contains(qKeys[i])) {
-                selectedIndex = i;
-                break;
+        if (availableHeights.size() != 1 && savedQuality != null) {
+            for (int i = 0; i < keysList.size(); i++) {
+                if (savedQuality.toLowerCase(Locale.US).contains(keysList.get(i))) {
+                    selectedIndex = i;
+                    break;
+                }
             }
         }
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.player_dialog_quality_title)
-                .setSingleChoiceItems(qualities, selectedIndex, (d, which) -> {
-                    String key = qKeys[which];
-                    String label = qualities[which].toString().split(" ")[0];
-                    btnQuality.setText(label);
-                    btnPortraitQuality.setText(label);
+                .setSingleChoiceItems(qualitiesList.toArray(new CharSequence[0]), selectedIndex, (d, which) -> {
+                    String key = keysList.get(which);
+                    String label = availableHeights.size() == 1
+                            ? (availableHeights.get(0) + "p")
+                            : ("auto".equals(key) ? "Auto" : (key + "p"));
+                    setQualityButtonsText(label);
                     applyHlsTrackSelection(key);
                     getSharedPreferences("menatap_player_prefs", Context.MODE_PRIVATE)
                             .edit().putString("pref_quality", key).apply();
@@ -2363,6 +2501,7 @@ public class PlayerActivity extends AppCompatActivity {
     private void applyHlsTrackSelection(String quality) {
         if (player == null) return;
         if (quality == null || quality.isEmpty()) quality = "auto";
+        lastAppliedQualityKey = quality;
 
         androidx.media3.common.TrackSelectionParameters.Builder builder =
                 player.getTrackSelectionParameters().buildUpon()
@@ -2379,18 +2518,24 @@ public class PlayerActivity extends AppCompatActivity {
                 targetH = 480;
             } else if (quality.contains("360")) {
                 targetH = 360;
+            } else {
+                try { targetH = Integer.parseInt(quality.replaceAll("[^0-9]", "")); } catch (Exception ignored) {}
             }
 
             androidx.media3.common.Tracks currentTracks = player.getCurrentTracks();
             androidx.media3.common.TrackGroup targetGroup = null;
             int targetIndex = -1;
             int bestDiff = Integer.MAX_VALUE;
+            int supportedCount = 0;
 
             for (androidx.media3.common.Tracks.Group group : currentTracks.getGroups()) {
                 if (group.getType() == androidx.media3.common.C.TRACK_TYPE_VIDEO) {
                     androidx.media3.common.TrackGroup tg = group.getMediaTrackGroup();
                     for (int i = 0; i < tg.length; i++) {
+                        if (!group.isTrackSupported(i)) continue;
                         androidx.media3.common.Format format = tg.getFormat(i);
+                        if (format.height <= 0) continue;
+                        supportedCount++;
                         int diff = Math.abs(format.height - targetH);
                         if (diff < bestDiff) {
                             bestDiff = diff;
@@ -2401,29 +2546,26 @@ public class PlayerActivity extends AppCompatActivity {
                 }
             }
 
-            if (targetGroup != null && targetIndex >= 0) {
+            if (targetGroup != null && targetIndex >= 0 && supportedCount > 1) {
                 builder.addOverride(new androidx.media3.common.TrackSelectionOverride(targetGroup, targetIndex));
+                setQualityButtonsText(targetGroup.getFormat(targetIndex).height + "p");
+            } else if (supportedCount == 1 && targetGroup != null) {
+                setQualityButtonsText(targetGroup.getFormat(targetIndex).height + "p");
             } else {
-                int maxH = Integer.MAX_VALUE;
-                int maxW = Integer.MAX_VALUE;
-                if (quality.contains("1080")) {
-                    maxH = 1080; maxW = 1920;
-                } else if (quality.contains("720")) {
-                    maxH = 720; maxW = 1280;
-                } else if (quality.contains("480")) {
-                    maxH = 480; maxW = 854;
-                } else if (quality.contains("360")) {
-                    maxH = 360; maxW = 640;
-                }
+                int maxH = targetH > 0 ? targetH : Integer.MAX_VALUE;
+                int maxW = maxH == 1080 ? 1920 : maxH == 720 ? 1280 : maxH == 480 ? 854 : maxH == 360 ? 640 : Integer.MAX_VALUE;
                 builder.setMaxVideoSize(maxW, maxH);
             }
-        } else if (PlayerKeys.isTv()) {
-            int screenH = getResources().getDisplayMetrics().heightPixels;
-            if (screenH <= 768) {
-                builder.setMaxVideoSize(1280, 720);
-            } else {
-                builder.setMaxVideoSize(1920, 1080);
+        } else {
+            if (PlayerKeys.isTv()) {
+                int screenH = getResources().getDisplayMetrics().heightPixels;
+                if (screenH <= 768) {
+                    builder.setMaxVideoSize(1280, 720);
+                } else {
+                    builder.setMaxVideoSize(1920, 1080);
+                }
             }
+            syncQualityButtonWithActiveTrack();
         }
         player.setTrackSelectionParameters(builder.build());
         player.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT);
@@ -2516,6 +2658,7 @@ public class PlayerActivity extends AppCompatActivity {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle(R.string.player_dialog_sub_title);
 
+        subtitleManager.setMovieContext(isCurrentAnimeMovie());
         List<String> options = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
 
@@ -2587,17 +2730,17 @@ public class PlayerActivity extends AppCompatActivity {
         boolean isEnSelected = isSubOn && "en".equals(curLang) && "raw".equals(curEngine);
         options.add(getString(R.string.player_sub_option_native_en) + (isEnSelected ? activeBadge : ""));
         actions.add(() -> {
+            subtitleManager.setMovieContext(isCurrentAnimeMovie());
             subtitleManager.setSubEnabled(true);
             subtitleManager.setMode("en", "raw");
             if (currentStreamSource != null) {
                 SubtitleTrack enTrack = findEnglishTrack(currentStreamSource.subtitles);
                 if (enTrack != null) {
                     subtitleManager.loadRawTrack(enTrack.url, "English (Original)", "en", enTrack.referer);
-                } else if (!currentStreamSource.subtitles.isEmpty()) {
-                    SubtitleTrack first = currentStreamSource.subtitles.get(0);
-                    subtitleManager.loadRawTrack(first.url, first.label, first.lang, first.referer);
+                    return;
                 }
             }
+            subtitleManager.loadEnglishOnlineFallback(getSafeAnimeTitle(), getCurrentEpisodeNumberSafe());
         });
 
         // 6. Other tracks from stream
@@ -2731,7 +2874,8 @@ public class PlayerActivity extends AppCompatActivity {
             }
         };
 
-        AnimeToshoClient.searchIndonesianAsync(safeTitle, epNumber, new AnimeToshoClient.SearchCallback() {
+        final boolean isMovie = isCurrentAnimeMovie();
+        AnimeToshoClient.searchAsync(safeTitle, epNumber, isMovie, isMovie, new AnimeToshoClient.SearchCallback() {
             @Override
             public void onSuccess(List<AnimeToshoClient.SubtitleSearchResult> results) {
                 if (results != null) {
@@ -2753,7 +2897,7 @@ public class PlayerActivity extends AppCompatActivity {
             }
         });
 
-        OpenSubtitlesClient.searchIndonesianAsync(safeTitle, epNumber, new OpenSubtitlesClient.SearchCallback() {
+        OpenSubtitlesClient.searchAsync(safeTitle, epNumber, isMovie, isMovie ? "both" : "id", new OpenSubtitlesClient.SearchCallback() {
             @Override
             public void onSuccess(List<OpenSubtitlesClient.SubtitleSearchResult> results) {
                 if (results != null) {

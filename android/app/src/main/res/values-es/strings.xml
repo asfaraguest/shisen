@@ -396,6 +396,8 @@
 
     <!-- Player Quality Dialog Items -->
     <string name="player_quality_auto_item">Auto (Recomendado)</string>
+    <string name="player_quality_auto_active_item">Auto (Actual: %dp)</string>
+    <string name="player_quality_single_item">%dp (Única del servidor)</string>
     <string name="player_quality_1080_item">1080p Full HD</string>
     <string name="player_quality_720_item">720p HD</string>
     <string name="player_quality_480_item">480p SD</string>

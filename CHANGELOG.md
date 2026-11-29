@@ -2,6 +2,20 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.2.1-beta.1] - 2026-11-29
+
+### Ditingkatkan
+- **Pipeline Soft-Sub Anime Movie (`OpenSubtitlesClient.java`, `AnimeToshoClient.java`, `SubtitleManager.java`, `PlayerActivity.java`):**
+  - Menambahkan dukungan endpoint Movie pada Cinemeta/Stremio OpenSubtitles (`/catalog/movie/...` & `/subtitles/movie/{imdbId}.json`) dan kueri Movie pada AnimeTosho tanpa mewajibkan pola `SxxExx`, lengkap dengan dukungan track bahasa Inggris (`eng` / `[EN]`).
+  - Memastikan Movie yang berformat *hardsub*/tanpa VTT bawaan otomatis mencari soft-sub English/Indonesia untuk opsi `[EN] English (Original)`, `Smart Merge`, dan `Instant AI Sub Indo`.
+- **Fallback Tier 4 Internet Archive untuk Anime Klasik (`InternetArchiveClient.java`, `StreamResolver.java`):**
+  - Menambahkan fallback Tier 4 berbasis Internet Archive (`archive.org`, *guest-only* direct MP4) agar anime klasik seperti *Tekken Chinmi* (20 episode) yang kosong di aggregator modern tetap bisa diputar.
+- **Dynamic Resolution Selector & Mirror Otakudesu (`StreamSource.java`, `OtakudesuScraper.java`, `PlayerActivity.java`, `strings.xml`):**
+  - Membaca track video nyata yang didukung perangkat (`isTrackSupported && height > 0`) dan mirror `qualityUrls` Otakudesu (`1080p`/`720p`/`480p`/`360p`), serta menampilkan status jujur (`%dp (Tunggal dari Server)`) pada stream HLS satu varian agar bebas pilihan resolusi palsu (*placebo*).
+
+### Diperbaiki
+- **AniChan Session & Decrypt Keys (`AniChanClient.java`):** Memperbarui kunci rotasi `X-Wk`/`activeO`/`activeB`, memperbaiki format header `Cookie`, dan menambahkan 1x retry `refreshSession()` saat menerima `HTTP 401`.
+
 ## [1.2.0] - 2026-11-26
 
 Rilis **Stable `v1.2.0`** (konsolidasi siklus `v1.1.2-beta.1` – `v1.1.2-beta.4`).

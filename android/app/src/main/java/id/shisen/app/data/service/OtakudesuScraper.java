@@ -151,6 +151,23 @@ public class OtakudesuScraper {
                 String epUrl = episodeSlugOrUrl.startsWith("http") ? episodeSlugOrUrl : (BASE_URL + "/episode/" + episodeSlugOrUrl.replaceAll("^/+|/+$", "") + "/");
                 Document doc = fetchDoc(epUrl, BASE_URL + "/");
 
+                // Kumpulkan mirror resolusi berbeda (360p/480p/720p) yang langsung mengarah ke URL stream valid
+                java.util.Map<String, String> mirrorQualityUrls = new java.util.LinkedHashMap<>();
+                for (String qKey : new String[]{"1080p", "720p", "480p", "360p"}) {
+                    Elements qLinks = doc.select(".mirrorstream ul.m" + qKey + " li a, .mirrorstream ul[class*='" + qKey + "'] li a");
+                    for (Element m : qLinks) {
+                        String dataContent = m.attr("data-content");
+                        if (dataContent.isEmpty()) continue;
+                        try {
+                            String decoded = new String(Base64.decode(dataContent, Base64.DEFAULT), StandardCharsets.UTF_8).trim();
+                            if (decoded.startsWith("http")) {
+                                mirrorQualityUrls.put(qKey, decoded);
+                                break;
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                }
+
                 // Check iframe
                 Element iframeEl = doc.selectFirst(".responsive-embed-stream iframe, .player-embed iframe, #embed_holder iframe, iframe[src*='putarin'], iframe[src*='stream'], iframe[src*='embed']");
                 if (iframeEl != null) {
@@ -158,13 +175,26 @@ public class OtakudesuScraper {
                     if (!src.isEmpty()) {
                         StreamSource source = resolveEmbedPlayer(src);
                         if (source != null) {
+                            if (!mirrorQualityUrls.isEmpty()) {
+                                source.qualityUrls.putAll(mirrorQualityUrls);
+                            }
                             callback.onSuccess(source);
                             return;
                         }
                     }
                 }
 
-                // Check mirrors
+                // Fallback ke mirror URL langsung
+                if (!mirrorQualityUrls.isEmpty()) {
+                    java.util.Map.Entry<String, String> first = mirrorQualityUrls.entrySet().iterator().next();
+                    String firstUrl = first.getValue();
+                    StreamSource source = new StreamSource(firstUrl, first.getKey(), "Mirror (" + first.getKey() + ")", firstUrl.contains(".m3u8"));
+                    source.provider = "otakudesu";
+                    source.qualityUrls.putAll(mirrorQualityUrls);
+                    callback.onSuccess(source);
+                    return;
+                }
+
                 Elements mirrorElements = doc.select(".mirrorstream ul li a");
                 for (Element m : mirrorElements) {
                     String dataContent = m.attr("data-content");

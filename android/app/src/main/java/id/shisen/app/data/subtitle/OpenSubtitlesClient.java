@@ -46,6 +46,10 @@ public class OpenSubtitlesClient {
     );
 
     public static void searchIndonesianAsync(String title, int episode, SearchCallback callback) {
+        searchAsync(title, episode, false, "id", callback);
+    }
+
+    public static void searchAsync(String title, int episode, boolean isMovie, String langMode, SearchCallback callback) {
         new Thread(() -> {
             try {
                 int season = TitleMatcher.extractSeasonNumber(title);
@@ -54,12 +58,14 @@ public class OpenSubtitlesClient {
                         .readTimeout(3, TimeUnit.SECONDS)
                         .build();
                 String cleanTitle = cleanAnimeTitle(title);
-                String imdbId = resolveImdbId(client, cleanTitle);
+                String imdbId = resolveImdbId(client, cleanTitle, isMovie);
 
                 List<SubtitleSearchResult> results = new ArrayList<>();
                 if (!imdbId.isEmpty()) {
-                    // Coba via Stremio OpenSubtitles v3 API dengan Season dan Episode dinamis
-                    String stremioUrl = "https://opensubtitles-v3.strem.io/subtitles/series/" + imdbId + ":" + season + ":" + episode + ".json";
+                    // Movie memakai /subtitles/movie/{imdbId}.json; series memakai /subtitles/series/{imdbId}:S:E.json
+                    String stremioUrl = isMovie
+                            ? "https://opensubtitles-v3.strem.io/subtitles/movie/" + imdbId + ".json"
+                            : "https://opensubtitles-v3.strem.io/subtitles/series/" + imdbId + ":" + season + ":" + episode + ".json";
                     Request req = new Request.Builder()
                             .url(stremioUrl)
                             .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0")
@@ -67,21 +73,7 @@ public class OpenSubtitlesClient {
 
                     try (Response resp = client.newCall(req).execute()) {
                         if (resp.isSuccessful() && resp.body() != null) {
-                            JSONObject json = new JSONObject(resp.body().string());
-                            JSONArray subs = json.optJSONArray("subtitles");
-                            if (subs != null) {
-                                for (int i = 0; i < subs.length(); i++) {
-                                    JSONObject sub = subs.getJSONObject(i);
-                                    String lang = sub.optString("lang", "").toLowerCase(Locale.US);
-                                    if ("id".equals(lang) || "ind".equals(lang) || "indonesian".equals(lang)) {
-                                        String fileId = sub.optString("id", String.valueOf(i));
-                                        String dlUrl = sub.optString("url", "");
-                                        if (!dlUrl.isEmpty()) {
-                                            results.add(new SubtitleSearchResult(fileId, "OpenSubtitles #" + fileId, dlUrl, 100));
-                                        }
-                                    }
-                                }
-                            }
+                            results.addAll(parseStremioSubtitles(resp.body().string(), langMode));
                         }
                     } catch (Exception ignored) {}
                 }
@@ -93,6 +85,37 @@ public class OpenSubtitlesClient {
                 if (callback != null) callback.onError("Gagal mencari OpenSubtitles: " + e.getMessage());
             }
         }).start();
+    }
+
+    public static List<SubtitleSearchResult> parseStremioSubtitles(String jsonStr, String langMode) {
+        List<SubtitleSearchResult> idList = new ArrayList<>();
+        List<SubtitleSearchResult> enList = new ArrayList<>();
+        if (jsonStr == null || jsonStr.isEmpty()) return idList;
+        try {
+            JSONObject json = new JSONObject(jsonStr);
+            JSONArray subs = json.optJSONArray("subtitles");
+            if (subs == null) return idList;
+            boolean wantId = "id".equalsIgnoreCase(langMode) || "both".equalsIgnoreCase(langMode);
+            boolean wantEn = "en".equalsIgnoreCase(langMode) || "eng".equalsIgnoreCase(langMode) || "both".equalsIgnoreCase(langMode);
+            for (int i = 0; i < subs.length(); i++) {
+                JSONObject sub = subs.optJSONObject(i);
+                if (sub == null) continue;
+                String lang = sub.optString("lang", "").toLowerCase(Locale.US);
+                String fileId = sub.optString("id", String.valueOf(i));
+                String dlUrl = sub.optString("url", "");
+                if (dlUrl.isEmpty()) continue;
+
+                boolean isId = "id".equals(lang) || "ind".equals(lang) || "indonesian".equals(lang);
+                boolean isEn = "en".equals(lang) || "eng".equals(lang) || "english".equals(lang);
+                if (wantId && isId) {
+                    idList.add(new SubtitleSearchResult(fileId, "[ID] OpenSubtitles #" + fileId, dlUrl, 100));
+                } else if (wantEn && isEn) {
+                    enList.add(new SubtitleSearchResult(fileId, "[EN] OpenSubtitles #" + fileId, dlUrl, 90));
+                }
+            }
+        } catch (Exception ignored) {}
+        idList.addAll(enList);
+        return idList;
     }
 
     public static void downloadAndParseAsync(String downloadUrl, DownloadCallback callback) {
@@ -132,9 +155,10 @@ public class OpenSubtitlesClient {
         }).start();
     }
 
-    private static String resolveImdbId(OkHttpClient client, String cleanTitle) {
+    private static String resolveImdbId(OkHttpClient client, String cleanTitle, boolean isMovie) {
+        String catalogType = isMovie ? "movie" : "series";
         try {
-            String cinemetaUrl = "https://v3-cinemeta.strem.io/catalog/series/top/search=" + URLEncoder.encode(cleanTitle, "UTF-8") + ".json";
+            String cinemetaUrl = "https://v3-cinemeta.strem.io/catalog/" + catalogType + "/top/search=" + URLEncoder.encode(cleanTitle, "UTF-8") + ".json";
             Request req = new Request.Builder().url(cinemetaUrl).build();
             try (Response resp = client.newCall(req).execute()) {
                 if (resp.isSuccessful() && resp.body() != null) {

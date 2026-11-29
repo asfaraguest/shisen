@@ -50,31 +50,35 @@ public class AnimeToshoClient {
     );
 
     public static void searchIndonesianAsync(String title, int episode, SearchCallback callback) {
+        searchAsync(title, episode, false, false, callback);
+    }
+
+    public static void searchAsync(String title, int episode, boolean isMovie, boolean includeEnglish, SearchCallback callback) {
         new Thread(() -> {
             try {
                 int season = TitleMatcher.extractSeasonNumber(title);
                 String cleanTitle = cleanAnimeTitle(title);
                 List<String> queries = new ArrayList<>();
-                if (season > 1) {
-                    queries.add(cleanTitle + " S" + String.format(Locale.US, "%02d", season) + "E" + String.format(Locale.US, "%02d", episode));
+                if (isMovie) {
+                    queries.add(cleanTitle);
                 } else {
-                    queries.add(cleanTitle + " S01E" + String.format(Locale.US, "%02d", episode));
+                    if (season > 1) {
+                        queries.add(cleanTitle + " S" + String.format(Locale.US, "%02d", season) + "E" + String.format(Locale.US, "%02d", episode));
+                    } else {
+                        queries.add(cleanTitle + " S01E" + String.format(Locale.US, "%02d", episode));
+                    }
+                    queries.add(cleanTitle + " " + String.format(Locale.US, "%02d", episode));
                 }
-                queries.add(cleanTitle + " " + String.format(Locale.US, "%02d", episode));
 
                 OkHttpClient client = HttpClientProvider.getClient().newBuilder()
                         .connectTimeout(2, java.util.concurrent.TimeUnit.SECONDS)
                         .readTimeout(2, java.util.concurrent.TimeUnit.SECONDS)
                         .build();
-                List<SubtitleSearchResult> results = new ArrayList<>();
-                Set<String> cleanTokens = TitleMatcher.cleanTitleTokens(cleanTitle);
-
-                Pattern patSxxExx = Pattern.compile("\\bs0*" + season + "e0*" + episode + "\\b", Pattern.CASE_INSENSITIVE);
-                Pattern patEp = Pattern.compile("\\bep(?:isode)?[\\s._-]*0*" + episode + "\\b", Pattern.CASE_INSENSITIVE);
-                Pattern patIsolated = Pattern.compile("[\\s._\\[(-]0*" + episode + "(?:v\\d+)?[\\s._\\])-]", Pattern.CASE_INSENSITIVE);
+                List<SubtitleSearchResult> idResults = new ArrayList<>();
+                List<SubtitleSearchResult> enResults = new ArrayList<>();
 
                 for (String q : queries) {
-                    if (!results.isEmpty()) break;
+                    if (!idResults.isEmpty() || (includeEnglish && !enResults.isEmpty())) break;
                     String url = "https://feed.animetosho.net/json?q=" + URLEncoder.encode(q, "UTF-8");
                     Request req = new Request.Builder()
                             .url(url)
@@ -86,53 +90,19 @@ public class AnimeToshoClient {
                         String body = resp.body().string();
                         JSONArray items = new JSONArray(body);
 
-                        for (int i = 0; i < Math.min(items.length(), 12); i++) {
+                        int viewsFetched = 0;
+                        for (int i = 0; i < Math.min(items.length(), 15); i++) {
                             JSONObject it = items.getJSONObject(i);
                             String torrentTitle = it.optString("article_title", it.optString("title", it.optString("torrent_name", "")));
                             String tId = it.optString("id", "");
                             if (tId.isEmpty()) continue;
 
-                            String tLow = torrentTitle.toLowerCase(Locale.US);
-
-                            // 1. Verifikasi kecocokan nomor episode dengan boundary regex
-                            boolean epMatch = patSxxExx.matcher(tLow).find()
-                                    || patEp.matcher(tLow).find()
-                                    || patIsolated.matcher(tLow).find();
-                            if (!epMatch) {
+                            if (!isMatchingTorrent(torrentTitle, cleanTitle, season, episode, isMovie, includeEnglish)) {
                                 continue;
                             }
 
-                            // 2. Cegah mismatch season jika rilis eksplisit menyebut season berbeda
-                            int torrentSeason = TitleMatcher.extractSeasonNumber(torrentTitle);
-                            if (season > 1 && torrentSeason == 1 && (tLow.contains("season 1") || tLow.contains("s01") || tLow.contains("1st season"))) {
-                                continue;
-                            }
-                            if (season == 1 && torrentSeason > 1) {
-                                continue;
-                            }
-
-                            // 3. Verifikasi judul anime terhadap nama torrent (hindari false positive rilis anime lain)
-                            if (!cleanTokens.isEmpty()) {
-                                Set<String> torrentTokens = TitleMatcher.cleanTitleTokens(torrentTitle);
-                                int matchedTokens = 0;
-                                for (String tok : cleanTokens) {
-                                    if (torrentTokens.contains(tok)) {
-                                        matchedTokens++;
-                                    }
-                                }
-                                if ((double) matchedTokens / cleanTokens.size() < 0.6) {
-                                    continue;
-                                }
-                            }
-
-                            // 4. Lewati jika torrent tidak terindikasi rilis bahasa Indonesia / multisub
-                            // Cegah HTTP view scraping berurutan yang membekukan pipeline selama 60-80 detik
-                            if (!isLikelyIndonesianTorrent(tLow)) {
-                                continue;
-                            }
-
-                            // Kunjungi halaman view untuk mengekstrak attachment (maks 2 rilis teratas)
-                            if (results.size() >= 2) break;
+                            if (viewsFetched >= 2) break;
+                            viewsFetched++;
                             String viewUrl = "https://animetosho.net/view/" + tId;
                             Request viewReq = new Request.Builder().url(viewUrl).build();
                             try (Response viewResp = client.newCall(viewReq).execute()) {
@@ -144,10 +114,12 @@ public class AnimeToshoClient {
                                     String href = m.group(1);
                                     String fileId = m.group(2);
                                     String label = m.group(3).trim();
+                                    String dlUrl = "https://animetosho.net" + href;
 
                                     if (isIndonesianLabel(label)) {
-                                        String dlUrl = "https://animetosho.net" + href;
-                                        results.add(new SubtitleSearchResult("at_" + fileId, label, dlUrl, "AnimeTosho", 0));
+                                        idResults.add(new SubtitleSearchResult("at_" + fileId, "[ID] " + label, dlUrl, "AnimeTosho", 0));
+                                    } else if (includeEnglish && isEnglishLabel(label) && !isSignsOnlyLabel(label)) {
+                                        enResults.add(new SubtitleSearchResult("at_" + fileId, "[EN] " + label, dlUrl, "AnimeTosho", 0));
                                     }
                                 }
                             }
@@ -155,13 +127,54 @@ public class AnimeToshoClient {
                     } catch (Exception ignored) {}
                 }
 
+                idResults.addAll(enResults);
                 if (callback != null) {
-                    callback.onSuccess(results);
+                    callback.onSuccess(idResults);
                 }
             } catch (Exception e) {
                 if (callback != null) callback.onError("Gagal mencari subtitle AnimeTosho: " + e.getMessage());
             }
         }).start();
+    }
+
+    static boolean isMatchingTorrent(String torrentTitle, String cleanTitle, int season, int episode, boolean isMovie, boolean includeEnglish) {
+        if (torrentTitle == null || torrentTitle.isEmpty()) return false;
+        String tLow = torrentTitle.toLowerCase(Locale.US);
+        if (isMovie) {
+            if (Pattern.compile("\\bs\\d+e\\d+\\b|\\bep(?:isode)?\\s*\\d+\\b", Pattern.CASE_INSENSITIVE).matcher(tLow).find()) {
+                return false;
+            }
+        } else {
+            Pattern patSxxExx = Pattern.compile("\\bs0*" + season + "e0*" + episode + "\\b", Pattern.CASE_INSENSITIVE);
+            Pattern patEp = Pattern.compile("\\bep(?:isode)?[\\s._-]*0*" + episode + "\\b", Pattern.CASE_INSENSITIVE);
+            Pattern patIsolated = Pattern.compile("[\\s._\\[(-]0*" + episode + "(?:v\\d+)?[\\s._\\])-]", Pattern.CASE_INSENSITIVE);
+            if (!patSxxExx.matcher(tLow).find() && !patEp.matcher(tLow).find() && !patIsolated.matcher(tLow).find()) {
+                return false;
+            }
+            int torrentSeason = TitleMatcher.extractSeasonNumber(torrentTitle);
+            if (season > 1 && torrentSeason == 1 && (tLow.contains("season 1") || tLow.contains("s01") || tLow.contains("1st season"))) {
+                return false;
+            }
+            if (season == 1 && torrentSeason > 1) {
+                return false;
+            }
+        }
+
+        Set<String> cleanTokens = TitleMatcher.cleanTitleTokens(cleanTitle);
+        if (!cleanTokens.isEmpty()) {
+            Set<String> torrentTokens = TitleMatcher.cleanTitleTokens(torrentTitle);
+            int matchedTokens = 0;
+            for (String tok : cleanTokens) {
+                if (torrentTokens.contains(tok)) {
+                    matchedTokens++;
+                }
+            }
+            if ((double) matchedTokens / cleanTokens.size() < 0.6) {
+                return false;
+            }
+        }
+
+        return includeEnglish || isLikelyIndonesianTorrent(tLow);
     }
 
     public static void downloadAndParseAsync(String downloadUrl, DownloadCallback callback) {
@@ -223,6 +236,19 @@ public class AnimeToshoClient {
         return l.contains("[ind,") || l.contains("[ind ") || l.contains("(ind)") ||
                 l.contains("indonesian") || l.contains("bahasa indonesia") ||
                 l.contains("cr [ind") || l.contains("[may,") || l.contains("malay");
+    }
+
+    static boolean isEnglishLabel(String label) {
+        if (label == null) return false;
+        String l = label.toLowerCase(Locale.US);
+        return l.contains("[eng,") || l.contains("[eng]") || l.contains("[enm,")
+                || l.contains("[en]") || l.contains("english");
+    }
+
+    static boolean isSignsOnlyLabel(String label) {
+        if (label == null) return false;
+        String l = label.toLowerCase(Locale.US);
+        return l.contains("signs") || l.contains("songs");
     }
 
     private static boolean isLikelyIndonesianTorrent(String titleLow) {
