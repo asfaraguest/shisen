@@ -74,6 +74,9 @@ public class InternetArchiveClient {
                         String metaBody = fetchString(ARCHIVE_BASE + "/metadata/" + URLEncoder.encode(ident, "UTF-8"));
                         StreamSource source = resolveEpisodeFromMetadata(ident, metaBody, episode.number);
                         if (source != null && !source.url.isEmpty()) {
+                            if (source.subtitles.isEmpty()) {
+                                attachArchiveBundleSubtitles(ident, metaBody, episode.number, source);
+                            }
                             callback.onSuccess(source);
                             return;
                         }
@@ -215,6 +218,63 @@ public class InternetArchiveClient {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** Ekstrak daftar subtitle dari arsip .rar/.zip via Archive.org View Archive (/download/{id}/{archive}/). */
+    private static void attachArchiveBundleSubtitles(String identifier, String metadataJson, int targetEp, StreamSource target) {
+        try {
+            JSONObject root = new JSONObject(metadataJson);
+            JSONArray files = root.optJSONArray("files");
+            if (files == null) return;
+            for (int i = 0; i < files.length(); i++) {
+                JSONObject f = files.optJSONObject(i);
+                if (f == null) continue;
+                String name = f.optString("name", "");
+                String low = name.toLowerCase(Locale.US);
+                if (!low.endsWith(".rar") && !low.endsWith(".zip")) continue;
+                String dirUrl = buildDownloadUrl(identifier, name) + "/";
+                try {
+                    String html = fetchString(dirUrl);
+                    List<SubtitleTrack> found = parseViewArchiveHtml(html, name, targetEp);
+                    if (!found.isEmpty()) {
+                        target.subtitles.addAll(found);
+                        return;
+                    }
+                } catch (Exception ignored) {}
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /** Parser murni HTML Archive.org View Archive untuk menemukan berkas .srt/.ass/.vtt episode target. */
+    public static List<SubtitleTrack> parseViewArchiveHtml(String html, String archiveName, int targetEp) {
+        List<SubtitleTrack> tracks = new ArrayList<>();
+        if (html == null || html.isEmpty()) return tracks;
+        org.jsoup.nodes.Document doc = org.jsoup.Jsoup.parse(html);
+        for (org.jsoup.nodes.Element a : doc.select("a[href]")) {
+            String href = a.attr("href").trim();
+            String label = a.text().trim();
+            String check = (label + " " + href).toLowerCase(Locale.US);
+            if (!check.contains(".srt") && !check.contains(".ass") && !check.contains(".vtt")) continue;
+
+            int epNum = extractEpisodeNumber(label.isEmpty() ? href : label);
+            if (epNum != targetEp && !(targetEp == 1 && epNum == 0)) continue;
+
+            String fullUrl = href;
+            if (fullUrl.startsWith("//")) {
+                fullUrl = "https:" + fullUrl;
+            } else if (fullUrl.startsWith("/")) {
+                fullUrl = ARCHIVE_BASE + fullUrl;
+            } else if (!fullUrl.startsWith("http")) {
+                continue;
+            }
+            String displayName = !label.isEmpty() ? label : href;
+            int slash = displayName.lastIndexOf('/');
+            if (slash >= 0) displayName = displayName.substring(slash + 1);
+            String lang = SubtitleTrack.inferLanguage((archiveName != null ? archiveName : "") + " " + displayName, "");
+            String prefix = "ja".equals(lang) ? "[JA] " : "id".equals(lang) ? "[ID] " : "[EN] ";
+            tracks.add(new SubtitleTrack(fullUrl, lang, prefix + displayName, false, ARCHIVE_BASE + "/"));
+        }
+        return tracks;
     }
 
     /** Ekstrak nomor episode dari nama berkas Archive.org sambil mengabaikan tag CRC/codec/tahun. */

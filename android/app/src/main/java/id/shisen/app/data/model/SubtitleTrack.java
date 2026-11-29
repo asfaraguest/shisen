@@ -33,7 +33,7 @@ public class SubtitleTrack implements Serializable {
             "turkish", "hindi", "czech", "danish", "dutch", "finnish", "greek",
             "hungarian", "norwegian", "polish", "romanian", "slovak", "swedish",
             "malay", "tagalog", "filipino", "ukrainian", "bulgarian", "croatian",
-            "japanese", "japan"
+            "japanese", "japan", "sub jp", "[jp]", "jpn", "日本語"
     );
 
     public static String inferLanguage(String label, String rawLang) {
@@ -74,7 +74,9 @@ public class SubtitleTrack implements Serializable {
         if (lab.contains("english") || lab.startsWith("eng") || lab.equals("en")) return "en";
         if (lab.contains("indonesia") || lab.contains("bahasa") || lab.startsWith("ind") || lab.equals("id")) return "id";
         if (lab.contains("arabic") || lab.contains("arab") || lab.startsWith("ara") || lab.equals("ar")) return "ar";
-        if (lab.contains("japanese") || lab.contains("japan") || lab.startsWith("jpn") || lab.equals("ja")) return "ja";
+        if (lab.contains("japanese") || lab.contains("japan") || lab.contains("日本語")
+                || lab.startsWith("jpn") || lab.equals("ja")
+                || lab.matches(".*(?:^|[^a-z])(jp|jpn|ja)(?:[^a-z]|$).*")) return "ja";
         if (lab.contains("spanish") || lab.contains("espanol") || lab.contains("español") || lab.startsWith("spa") || lab.equals("es")) return "es";
         if (lab.contains("portuguese") || lab.contains("português") || lab.startsWith("por") || lab.equals("pt")) return "pt";
         if (lab.contains("french") || lab.contains("français") || lab.contains("francais") || lab.startsWith("fra") || lab.startsWith("fre") || lab.equals("fr")) return "fr";
@@ -199,5 +201,20 @@ public class SubtitleTrack implements Serializable {
 
         // Prioritas 6: Fallback terakhir jika semua track adalah Arabic
         return tracks.get(0);
+    }
+
+    /** Memilih track sumber terjemahan: utamakan English penuh, lalu fallback bahasa lain (mis. Japanese ja). */
+    public static SubtitleTrack findFallbackSourceTrack(List<SubtitleTrack> tracks) {
+        if (tracks == null || tracks.isEmpty()) return null;
+        for (SubtitleTrack t : tracks) {
+            if ((isExactEnglish(t) || isAnyEnglish(t)) && !isSignsOrSongsOnly(t)) return t;
+        }
+        for (SubtitleTrack t : tracks) {
+            if (!isIndonesian(t) && !isArabic(t) && !isSignsOrSongsOnly(t)) return t;
+        }
+        for (SubtitleTrack t : tracks) {
+            if (!isIndonesian(t) && !isArabic(t)) return t;
+        }
+        return findEnglishTrack(tracks);
     }
 }

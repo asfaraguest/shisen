@@ -60,21 +60,37 @@ public class GtxTranslator {
                                       List<String> protectedTerms,
                                       boolean forceRefresh,
                                       TranslateCallback callback) {
+        translateAsync(context, sourceIdentifier, cues, protectedTerms, "en", forceRefresh, callback);
+    }
+
+    public static void translateAsync(Context context,
+                                      String sourceIdentifier,
+                                      List<SubtitleCue> cues,
+                                      List<String> protectedTerms,
+                                      String sourceLang,
+                                      boolean forceRefresh,
+                                      TranslateCallback callback) {
         if (cues == null || cues.isEmpty()) {
             if (callback != null) callback.onError("Tidak ada cue subtitle untuk diterjemahkan");
             return;
         }
+        final String resolvedSourceLang = (sourceLang == null || sourceLang.trim().isEmpty())
+                ? "en" : sourceLang.trim().toLowerCase(java.util.Locale.US);
+        final boolean isEnglishSource = "en".equals(resolvedSourceLang);
 
         final Map<String, String> canonicalLookup = new HashMap<>();
-        final Pattern maskPattern = SmartLexicon.compileSafeGtxMaskPattern(protectedTerms, canonicalLookup);
+        final Pattern maskPattern = isEnglishSource
+                ? SmartLexicon.compileSafeGtxMaskPattern(protectedTerms, canonicalLookup)
+                : null;
         final String glossarySignature = Integer.toHexString(canonicalLookup.keySet().hashCode());
 
         new Thread(() -> {
             try {
-                // 1. Cek Cache Lokal di Disk (v4 dengan masking aman konservatif + leksikon bersih)
+                // 1. Cek Cache Lokal di Disk (v4 dengan masking aman konservatif + kode bahasa sumber)
                 File cacheFile = null;
                 if (context != null) {
-                    String cacheKey = sha1(sourceIdentifier + "|" + glossarySignature + "_gtx_id_v4");
+                    String suffix = isEnglishSource ? "_gtx_id_v4" : ("_gtx_id_" + resolvedSourceLang + "_v4");
+                    String cacheKey = sha1(sourceIdentifier + "|" + glossarySignature + suffix);
                     File cacheDir = new File(context.getCacheDir(), "sub_cache");
                     if (!cacheDir.exists()) cacheDir.mkdirs();
                     cacheFile = new File(cacheDir, cacheKey + ".json");
@@ -131,7 +147,7 @@ public class GtxTranslator {
                         final int eIdx = batchRanges.get(bi)[1];
                         tasks.add(() -> {
                             List<SubtitleCue> batch = cues.subList(sIdx, eIdx);
-                            List<String> translatedBatchTexts = translateBatch(client, batch, maskPattern, canonicalLookup);
+                            List<String> translatedBatchTexts = translateBatch(client, batch, maskPattern, canonicalLookup, resolvedSourceLang);
                             List<SubtitleCue> outBatch = new ArrayList<>(batch.size());
                             int batchTranslatedCount = 0;
                             for (int j = 0; j < batch.size(); j++) {
@@ -235,19 +251,24 @@ public class GtxTranslator {
     private static List<String> translateBatch(OkHttpClient client, List<SubtitleCue> batch) {
         Map<String, String> canonicalLookup = new HashMap<>();
         Pattern maskPattern = SmartLexicon.compileSafeGtxMaskPattern(null, canonicalLookup);
-        return translateBatch(client, batch, maskPattern, canonicalLookup);
+        return translateBatch(client, batch, maskPattern, canonicalLookup, "en");
     }
 
     private static List<String> translateBatch(OkHttpClient client,
                                                List<SubtitleCue> batch,
                                                Pattern maskPattern,
-                                               Map<String, String> canonicalLookup) {
+                                               Map<String, String> canonicalLookup,
+                                               String sourceLang) {
         Map<String, Integer> termIndexMap = new HashMap<>();
         List<String> slotList = new ArrayList<>();
         StringBuilder joined = new StringBuilder();
+        boolean isEn = sourceLang == null || sourceLang.isEmpty() || "en".equalsIgnoreCase(sourceLang);
         for (int i = 0; i < batch.size(); i++) {
-            String pre = SmartLexicon.preprocessEnglishForGtx(batch.get(i).text);
-            String masked = SmartLexicon.maskProtectedTerms(pre, maskPattern, canonicalLookup, termIndexMap, slotList);
+            String rawText = batch.get(i).text;
+            String pre = isEn ? SmartLexicon.preprocessEnglishForGtx(rawText) : rawText;
+            String masked = maskPattern != null
+                    ? SmartLexicon.maskProtectedTerms(pre, maskPattern, canonicalLookup, termIndexMap, slotList)
+                    : pre;
             String escaped = masked.replace("&", "&amp;")
                     .replace("<", "&lt;")
                     .replace(">", "&gt;")
@@ -255,7 +276,12 @@ public class GtxTranslator {
             joined.append("<p id=\"").append(i).append("\">").append(escaped).append("</p>");
         }
 
-        for (String endpoint : ENDPOINTS) {
+        String safeSl = (sourceLang != null && !sourceLang.trim().isEmpty())
+                ? sourceLang.trim().toLowerCase(java.util.Locale.US) : "en";
+        for (String baseEndpoint : ENDPOINTS) {
+            String endpoint = "en".equals(safeSl)
+                    ? baseEndpoint
+                    : baseEndpoint.replace("sl=en", "sl=" + safeSl);
             try {
                 FormBody formBody = new FormBody.Builder()
                         .add("q", joined.toString())
@@ -317,7 +343,7 @@ public class GtxTranslator {
         return fallback;
     }
 
-    private static String extractJsonPayload(String jsonStr) {
+    static String extractJsonPayload(String jsonStr) {
         if (jsonStr == null || jsonStr.trim().isEmpty()) return "";
         String trimmed = jsonStr.trim();
         if (trimmed.startsWith("[")) {
@@ -331,6 +357,9 @@ public class GtxTranslator {
                         if (obj instanceof JSONArray) {
                             JSONArray item = (JSONArray) obj;
                             if (item.length() > 0) sb.append(item.optString(0, ""));
+                        } else if (obj instanceof String && i == 0) {
+                            // Format clients5 sl=auto: [["<terjemahan>", "ja"]]
+                            sb.append((String) obj);
                         }
                     }
                 } else {

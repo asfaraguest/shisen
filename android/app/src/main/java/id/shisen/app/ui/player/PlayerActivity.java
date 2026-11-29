@@ -93,6 +93,7 @@ import java.util.Map;
 
 import id.shisen.app.R;
 import id.shisen.app.data.db.MenatapDatabase;
+import id.shisen.app.data.subtitle.KitsunekkoClient;
 import id.shisen.app.data.model.Anime;
 import id.shisen.app.data.model.Episode;
 import id.shisen.app.data.model.StreamSource;
@@ -1969,10 +1970,16 @@ public class PlayerActivity extends AppCompatActivity {
         return anime != null && "MOVIE".equalsIgnoreCase(anime.format);
     }
 
+    private boolean isCurrentRawProvider() {
+        return currentStreamSource != null && "archive".equalsIgnoreCase(currentStreamSource.provider);
+    }
+
     private void loadDefaultSubtitle(List<SubtitleTrack> subtitles, String title, int episodeNumber) {
         if (!isActivityRunning || subtitleManager == null) return;
         boolean isMovie = isCurrentAnimeMovie();
+        boolean isRaw = isCurrentRawProvider();
         subtitleManager.setMovieContext(isMovie);
+        subtitleManager.setRawFallbackContext(isRaw);
         String defaultLang = AppSettings.getDefaultSubtitleLang(this);
         if (AppSettings.SUB_LANG_OFF.equals(defaultLang)) {
             subtitleManager.setSubEnabled(false);
@@ -1982,12 +1989,12 @@ public class PlayerActivity extends AppCompatActivity {
         subtitleManager.setSubEnabled(true);
         if (AppSettings.SUB_LANG_EN.equals(defaultLang)) {
             SubtitleTrack enTrack = subtitles != null ? SubtitleTrack.findEnglishTrack(subtitles) : null;
-            if (enTrack != null) {
+            if (enTrack != null && SubtitleTrack.isAnyEnglish(enTrack)) {
                 subtitleManager.setMode("en", "raw");
                 subtitleManager.loadRawTrack(enTrack.url, "English (Original)", "en", enTrack.referer);
                 return;
             }
-            if (isMovie) {
+            if (isMovie || isRaw) {
                 subtitleManager.loadEnglishOnlineFallback(title, episodeNumber);
                 return;
             }
@@ -2659,6 +2666,7 @@ public class PlayerActivity extends AppCompatActivity {
         builder.setTitle(R.string.player_dialog_sub_title);
 
         subtitleManager.setMovieContext(isCurrentAnimeMovie());
+        subtitleManager.setRawFallbackContext(isCurrentRawProvider());
         List<String> options = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
 
@@ -2731,11 +2739,12 @@ public class PlayerActivity extends AppCompatActivity {
         options.add(getString(R.string.player_sub_option_native_en) + (isEnSelected ? activeBadge : ""));
         actions.add(() -> {
             subtitleManager.setMovieContext(isCurrentAnimeMovie());
+            subtitleManager.setRawFallbackContext(isCurrentRawProvider());
             subtitleManager.setSubEnabled(true);
             subtitleManager.setMode("en", "raw");
             if (currentStreamSource != null) {
                 SubtitleTrack enTrack = findEnglishTrack(currentStreamSource.subtitles);
-                if (enTrack != null) {
+                if (enTrack != null && SubtitleTrack.isAnyEnglish(enTrack)) {
                     subtitleManager.loadRawTrack(enTrack.url, "English (Original)", "en", enTrack.referer);
                     return;
                 }
@@ -2831,14 +2840,15 @@ public class PlayerActivity extends AppCompatActivity {
 
         final List<AnimeToshoClient.SubtitleSearchResult> atResults = new ArrayList<>();
         final List<OpenSubtitlesClient.SubtitleSearchResult> osResults = new ArrayList<>();
-        final java.util.concurrent.atomic.AtomicInteger pending = new java.util.concurrent.atomic.AtomicInteger(2);
+        final List<KitsunekkoClient.SubtitleSearchResult> kitResults = new ArrayList<>();
+        final java.util.concurrent.atomic.AtomicInteger pending = new java.util.concurrent.atomic.AtomicInteger(3);
         final StringBuilder lastError = new StringBuilder();
 
         Runnable onFinished = () -> {
             if (pending.decrementAndGet() == 0) {
                 runOnUiThread(() -> {
                     if (isFinishing()) return;
-                    if (atResults.isEmpty() && osResults.isEmpty()) {
+                    if (atResults.isEmpty() && osResults.isEmpty() && kitResults.isEmpty()) {
                         String msg = lastError.length() > 0
                                 ? lastError.toString()
                                 : getString(R.string.player_toast_subs_not_found);
@@ -2857,6 +2867,11 @@ public class PlayerActivity extends AppCompatActivity {
                     for (OpenSubtitlesClient.SubtitleSearchResult os : osResults) {
                         labels.add("[OpenSubtitles] " + os.filename);
                         itemActions.add(() -> downloadAndApplyOpenSubtitlesSub(os.downloadUrl, os.filename));
+                    }
+
+                    for (KitsunekkoClient.SubtitleSearchResult kr : kitResults) {
+                        labels.add("[Kitsunekko] " + kr.filename);
+                        itemActions.add(() -> downloadAndApplyKitsunekkoSub(kr.downloadUrl, kr.filename, epNumber));
                     }
 
                     AlertDialog dialog = new AlertDialog.Builder(PlayerActivity.this)
@@ -2916,6 +2931,41 @@ public class PlayerActivity extends AppCompatActivity {
                     }
                 }
                 onFinished.run();
+            }
+        });
+
+        KitsunekkoClient.searchAsync(safeTitle, epNumber, true, new KitsunekkoClient.SearchCallback() {
+            @Override
+            public void onSuccess(List<KitsunekkoClient.SubtitleSearchResult> results) {
+                if (results != null) {
+                    synchronized (kitResults) {
+                        kitResults.addAll(results);
+                    }
+                }
+                onFinished.run();
+            }
+
+            @Override
+            public void onError(String error) {
+                onFinished.run();
+            }
+        });
+    }
+
+    private void downloadAndApplyKitsunekkoSub(String url, String filename, int epNumber) {
+        Toast.makeText(this, getString(R.string.player_toast_downloading_sub, filename), Toast.LENGTH_SHORT).show();
+        KitsunekkoClient.downloadAndParseAsync(url, epNumber, new KitsunekkoClient.DownloadCallback() {
+            @Override
+            public void onSuccess(List<SubtitleCue> cues) {
+                runOnUiThread(() -> {
+                    subtitleManager.setCustomCues(cues, "[Kitsunekko] " + filename);
+                    Toast.makeText(PlayerActivity.this, getString(R.string.player_toast_sub_loaded, cues.size()), Toast.LENGTH_SHORT).show();
+                });
+            }
+
+            @Override
+            public void onError(String error) {
+                runOnUiThread(() -> Toast.makeText(PlayerActivity.this, error, Toast.LENGTH_LONG).show());
             }
         });
     }

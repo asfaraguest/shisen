@@ -6,6 +6,7 @@ import java.util.List;
 
 import id.shisen.app.data.model.Anime;
 import id.shisen.app.data.model.StreamSource;
+import id.shisen.app.data.model.SubtitleTrack;
 
 import static org.junit.Assert.*;
 
@@ -58,5 +59,19 @@ public class InternetArchiveClientTest {
         StreamSource ep20 = InternetArchiveClient.resolveEpisodeFromMetadata("1988-chinmi__tv", meta, 20);
         assertNotNull(ep20);
         assertTrue(ep20.url.contains("%5B20%5D"));
+    }
+
+    @Test
+    public void parseViewArchiveHtml_extractsJapaneseSrtFromRarIndex() {
+        String html = "<pre>"
+                + "<a href=\"//archive.org/download/1988-chinmi__tv/1988-chinmi__tv%20sub%20jp.rar/1988-chinmi__tv%20sub%20jp%2F%5Bkuli%5D%5BTekken_Chinmi%5D%5B01%5D%5BVHSRIP%5D%5B0525F9B0%5D.srt\">1988-chinmi__tv sub jp/[kuli][Tekken_Chinmi][01][VHSRIP][0525F9B0].srt</a>"
+                + "<a href=\"//archive.org/download/1988-chinmi__tv/1988-chinmi__tv%20sub%20jp.rar/1988-chinmi__tv%20sub%20jp%2F%5Bkuli%5D%5BTekken_Chinmi%5D%5B02%5D%5BVHSRIP%5D%5B81BCFF8E%5D.srt\">1988-chinmi__tv sub jp/[kuli][Tekken_Chinmi][02][VHSRIP][81BCFF8E].srt</a>"
+                + "</pre>";
+
+        List<SubtitleTrack> tracks = InternetArchiveClient.parseViewArchiveHtml(html, "1988-chinmi__tv sub jp.rar", 1);
+        assertEquals(1, tracks.size());
+        assertEquals("ja", tracks.get(0).lang);
+        assertTrue(tracks.get(0).url.startsWith("https://archive.org/download/"));
+        assertTrue(tracks.get(0).label.startsWith("[JA]"));
     }
 }

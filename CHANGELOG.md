@@ -8,8 +8,9 @@ Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Se
 - **Pipeline Soft-Sub Anime Movie (`OpenSubtitlesClient.java`, `AnimeToshoClient.java`, `SubtitleManager.java`, `PlayerActivity.java`):**
   - Menambahkan dukungan endpoint Movie pada Cinemeta/Stremio OpenSubtitles (`/catalog/movie/...` & `/subtitles/movie/{imdbId}.json`) dan kueri Movie pada AnimeTosho tanpa mewajibkan pola `SxxExx`, lengkap dengan dukungan track bahasa Inggris (`eng` / `[EN]`).
   - Memastikan Movie yang berformat *hardsub*/tanpa VTT bawaan otomatis mencari soft-sub English/Indonesia untuk opsi `[EN] English (Original)`, `Smart Merge`, dan `Instant AI Sub Indo`.
-- **Fallback Tier 4 Internet Archive untuk Anime Klasik (`InternetArchiveClient.java`, `StreamResolver.java`):**
+- **Fallback Tier 4 Internet Archive & Pipeline Subtitle Anime RAW (`InternetArchiveClient.java`, `StreamResolver.java`, `KitsunekkoClient.java`, `SubtitleTrack.java`, `GtxTranslator.java`, `SubtitleManager.java`, `PlayerActivity.java`):**
   - Menambahkan fallback Tier 4 berbasis Internet Archive (`archive.org`, *guest-only* direct MP4) agar anime klasik seperti *Tekken Chinmi* (20 episode) yang kosong di aggregator modern tetap bisa diputar.
+  - Mengekstrak otomatis file `.srt`/`.ass`/`.vtt` di dalam paket `.rar`/`.zip` sisi server via Archive.org View Archive (`/download/{id}/{archive}/`, termasuk `1988-chinmi__tv sub jp.rar` `[JA]`), terintegrasi dengan `KitsunekkoClient` (EN/JP + `.zip`), serta dukungan terjemahan multi-bahasa `GtxTranslator` (`sl=ja`/`auto` → `id`) & AI Stage 2 untuk seri RAW.
 - **Dynamic Resolution Selector & Mirror Otakudesu (`StreamSource.java`, `OtakudesuScraper.java`, `PlayerActivity.java`, `strings.xml`):**
   - Membaca track video nyata yang didukung perangkat (`isTrackSupported && height > 0`) dan mirror `qualityUrls` Otakudesu (`1080p`/`720p`/`480p`/`360p`), serta menampilkan status jujur (`%dp (Tunggal dari Server)`) pada stream HLS satu varian agar bebas pilihan resolusi palsu (*placebo*).
 
