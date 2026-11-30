@@ -108,7 +108,7 @@ public class GtxTranslator {
                                     same++;
                                 }
                             }
-                            boolean isCorruptEnglishCache = !cues.isEmpty() && (same * 100 / cues.size() > 70);
+                            boolean isCorruptEnglishCache = !cues.isEmpty() && (same * 100 / cues.size() > 80);
                             if (isCorruptEnglishCache) {
                                 cacheFile.delete();
                             } else {

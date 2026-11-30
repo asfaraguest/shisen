@@ -227,6 +227,7 @@ public class PlayerActivity extends AppCompatActivity {
     private final List<Episode> episodeList = new ArrayList<>();
     private int currentIndex = 0;
     private int streamRetryAttempts = 0;
+    private int serverFailoverCount = 0;
     private int streamLoadSeq = 0;
     private EpisodeAdapter episodeAdapter;
     private static final ExecutorService dbExecutor = Executors.newSingleThreadExecutor();
@@ -688,11 +689,8 @@ public class PlayerActivity extends AppCompatActivity {
 
         btnPlayerBack.setOnClickListener(v -> {
             HapticHelper.performClick(v);
-            if (PlayerKeys.handleBack(this)) {
-                return;
-            }
             int orient = getResources().getConfiguration().orientation;
-            if (orient == Configuration.ORIENTATION_LANDSCAPE && !startedInLandscape) {
+            if (!PlayerKeys.isTv() && orient == Configuration.ORIENTATION_LANDSCAPE && !startedInLandscape) {
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
             } else {
                 finish();
@@ -952,6 +950,7 @@ public class PlayerActivity extends AppCompatActivity {
                 }
                 if (playbackState == Player.STATE_READY) {
                     streamRetryAttempts = 0;
+                    serverFailoverCount = 0;
                 }
 
                 if (playbackState == Player.STATE_ENDED) {
@@ -983,6 +982,10 @@ public class PlayerActivity extends AppCompatActivity {
 
             @Override
             public void onTracksChanged(@NonNull androidx.media3.common.Tracks tracks) {
+                if (currentStreamSource != null && currentStreamSource.qualityUrls != null
+                        && currentStreamSource.qualityUrls.size() >= 2) {
+                    return;
+                }
                 String savedQuality = getSharedPreferences("menatap_player_prefs", Context.MODE_PRIVATE)
                         .getString("pref_quality", "auto");
                 if (savedQuality != null && !"auto".equalsIgnoreCase(savedQuality)) {
@@ -1028,7 +1031,10 @@ public class PlayerActivity extends AppCompatActivity {
                     long currentPos = player.getCurrentPosition();
 
                     // Failover otomatis antar tier provider jika stream saat ini terblokir/gagal
-                    if (streamRetryAttempts >= 2 && currentIndex >= 0 && currentIndex < episodeList.size()) {
+                    if (streamRetryAttempts >= 2 && serverFailoverCount < 2
+                            && currentIndex >= 0 && currentIndex < episodeList.size()) {
+                        serverFailoverCount++;
+                        streamRetryAttempts = 0;
                         String fallbackServer = "anichan";
                         if ("anichan".equalsIgnoreCase(preferredServer)) {
                             fallbackServer = "otakudesu";
@@ -1061,7 +1067,12 @@ public class PlayerActivity extends AppCompatActivity {
                     return;
                 }
                 streamRetryAttempts = 0;
-                Toast.makeText(PlayerActivity.this, getString(R.string.player_toast_stream_failed, msg), Toast.LENGTH_LONG).show();
+                String finalMsg = getString(R.string.player_toast_stream_failed, msg);
+                if (PlayerKeys.isTv()) {
+                    showTvStreamErrorDialog(finalMsg);
+                } else {
+                    Toast.makeText(PlayerActivity.this, finalMsg, Toast.LENGTH_LONG).show();
+                }
             }
         });
 
@@ -1302,7 +1313,7 @@ public class PlayerActivity extends AppCompatActivity {
             // 6. Picture-in-Picture (exo_vr)
             btnExoPip = playerView.findViewById(androidx.media3.ui.R.id.exo_vr);
             if (btnExoPip != null) {
-                boolean showPip = isPipSupported();
+                boolean showPip = !PlayerKeys.isTv() && isPipSupported();
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         btnExoPip, AnimeThemeManager.createExoButtonDrawable(this, false));
                 if (btnExoPip instanceof ImageView) {
@@ -1882,6 +1893,8 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     private void playEpisodeWithServer(int index, String server) {
+        serverFailoverCount = 0;
+        streamRetryAttempts = 0;
         playEpisodeWithServer(index, server, -1);
     }
 
@@ -1964,10 +1977,13 @@ public class PlayerActivity extends AppCompatActivity {
                     if (reqSeq != streamLoadSeq || isFinishing() || isDestroyed()) return;
                     if (layoutBuffering != null) layoutBuffering.setVisibility(View.GONE);
                     String raw = t.getMessage() != null ? t.getMessage() : "";
-                    if (raw.contains("CLEARTEXT")) {
-                        Toast.makeText(PlayerActivity.this, "Sumber ini hanya HTTP tanpa enkripsi — diblokir oleh kebijakan keamanan.", Toast.LENGTH_LONG).show();
+                    String errMsg = raw.contains("CLEARTEXT")
+                            ? "Sumber ini hanya HTTP tanpa enkripsi — diblokir oleh kebijakan keamanan."
+                            : "Gagal memuat stream:\n" + raw;
+                    if (PlayerKeys.isTv()) {
+                        showTvStreamErrorDialog(errMsg);
                     } else {
-                        Toast.makeText(PlayerActivity.this, "Gagal memuat stream:\n" + raw, Toast.LENGTH_LONG).show();
+                        Toast.makeText(PlayerActivity.this, errMsg, Toast.LENGTH_LONG).show();
                     }
                 });
             }
@@ -2623,6 +2639,44 @@ public class PlayerActivity extends AppCompatActivity {
         dialog.show();
     }
 
+    private void showTvStreamErrorDialog(String message) {
+        if (isFinishing() || isDestroyed()) return;
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Stream Bermasalah")
+                .setMessage(message)
+                .setPositiveButton("Coba Lagi", (d, w) -> {
+                    if (!episodeList.isEmpty() && currentIndex < episodeList.size()) {
+                        playEpisodeWithServer(currentIndex, preferredServer);
+                    }
+                })
+                .setNeutralButton("Ganti Server", (d, w) -> showServerSelectorDialog())
+                .setNegativeButton("Kembali", (d, w) -> finish())
+                .create();
+        SystemUiHelper.setupDialogBounds(dialog, this);
+        dialog.show();
+    }
+
+    private void showTvEpisodeSelectorDialog() {
+        if (episodeList.isEmpty()) return;
+        CharSequence[] items = new CharSequence[episodeList.size()];
+        for (int i = 0; i < episodeList.size(); i++) {
+            Episode ep = episodeList.get(i);
+            items[i] = "Episode " + ep.number + (i == currentIndex ? " " + getString(R.string.player_badge_active) : "");
+        }
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Pilih Episode")
+                .setSingleChoiceItems(items, currentIndex, (d, which) -> {
+                    d.dismiss();
+                    if (which >= 0 && which < episodeList.size() && which != currentIndex) {
+                        playEpisodeWithServer(which, preferredServer);
+                    }
+                })
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .create();
+        SystemUiHelper.setupDialogBounds(dialog, this);
+        dialog.show();
+    }
+
     private void showSpeedDialog() {
         CharSequence[] speeds = {"0.5x", "0.75x", getString(R.string.player_speed_normal_item), "1.25x", "1.5x", "2.0x"};
         float[] speedVals = {0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f};
@@ -2688,9 +2742,9 @@ public class PlayerActivity extends AppCompatActivity {
         boolean isSmartIdSelected = isSubOn && "id".equals(curLang) && "smart_merge".equals(curEngine);
         options.add(getString(R.string.player_sub_option_smart_id) + (isSmartIdSelected ? activeBadge : ""));
         actions.add(() -> {
-            subtitleManager.setSubEnabled(true);
-            subtitleManager.setMode("id", "smart_merge"); // Set state SEBELUM load
             if (currentStreamSource != null) {
+                subtitleManager.setSubEnabled(true);
+                subtitleManager.setMode("id", "smart_merge"); // Set state SEBELUM load
                 subtitleManager.loadFromTracks(currentStreamSource.subtitles, getSafeAnimeTitle(), getCurrentEpisodeNumberSafe(), false);
             }
         });
@@ -2699,9 +2753,9 @@ public class PlayerActivity extends AppCompatActivity {
         boolean isAiSelected = isSubOn && "id".equals(curLang) && "ai".equals(curEngine);
         options.add(getString(R.string.player_sub_option_ai) + (isAiSelected ? activeBadge : ""));
         actions.add(() -> {
-            subtitleManager.setSubEnabled(true);
-            subtitleManager.setMode("id", "ai");
             if (currentStreamSource != null) {
+                subtitleManager.setSubEnabled(true);
+                subtitleManager.setMode("id", "ai");
                 subtitleManager.loadAiOrMimicSubtitleFromTracks(currentStreamSource.subtitles, getSafeAnimeTitle(), getCurrentEpisodeNumberSafe(), false);
             }
         });
@@ -3481,7 +3535,18 @@ public class PlayerActivity extends AppCompatActivity {
                 .getBoolean("pref_auto_skip", false);
 
         String serverDisplay = "hianimes_se".equalsIgnoreCase(preferredServer) ? "HIANIMES.SE" : preferredServer.toUpperCase();
-        String[] menu = PlayerKeys.isTv() ? new String[]{
+        boolean hasMultiEpisode = episodeList.size() > 1;
+        String[] menu = PlayerKeys.isTv() ? (hasMultiEpisode ? new String[]{
+                getString(R.string.player_settings_item_sub, subLabel),
+                getString(R.string.player_settings_item_style),
+                getString(R.string.player_settings_item_offset),
+                getString(R.string.player_settings_item_quality, btnQuality.getText()),
+                getString(R.string.player_settings_item_server, serverDisplay),
+                getString(R.string.player_settings_item_autoskip, (autoSkip ? getString(R.string.label_enabled) : getString(R.string.label_disabled))),
+                getString(R.string.player_settings_item_speed, btnSpeed.getText()),
+                getString(R.string.player_settings_item_aspect, btnAspect.getText()),
+                "Pilih Episode (" + (currentIndex + 1) + "/" + episodeList.size() + ")"
+        } : new String[]{
                 getString(R.string.player_settings_item_sub, subLabel),
                 getString(R.string.player_settings_item_style),
                 getString(R.string.player_settings_item_offset),
@@ -3490,7 +3555,7 @@ public class PlayerActivity extends AppCompatActivity {
                 getString(R.string.player_settings_item_autoskip, (autoSkip ? getString(R.string.label_enabled) : getString(R.string.label_disabled))),
                 getString(R.string.player_settings_item_speed, btnSpeed.getText()),
                 getString(R.string.player_settings_item_aspect, btnAspect.getText())
-        } : new String[]{
+        }) : new String[]{
                 getString(R.string.player_settings_item_sub, subLabel),
                 getString(R.string.player_settings_item_style),
                 getString(R.string.player_settings_item_offset),
@@ -3520,7 +3585,13 @@ public class PlayerActivity extends AppCompatActivity {
                             break;
                         case 6: showSpeedDialog(); break;
                         case 7: cycleAspectRatio(); break;
-                        case 8: toggleScreenLock(); break;
+                        case 8:
+                            if (PlayerKeys.isTv()) {
+                                showTvEpisodeSelectorDialog();
+                            } else {
+                                toggleScreenLock();
+                            }
+                            break;
                         case 9: enterPipMode(); break;
                     }
                 })

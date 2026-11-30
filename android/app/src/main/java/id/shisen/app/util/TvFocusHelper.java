@@ -42,7 +42,10 @@ public final class TvFocusHelper {
             if (v instanceof MaterialButton) {
                 MaterialButton mb = (MaterialButton) v;
                 if (hasFocus) {
-                    mb.setStrokeColor(ColorStateList.valueOf(AnimeThemeManager.getPrimaryAccentColor(v.getContext())));
+                    int accent = AnimeThemeManager.getPrimaryAccentColor(v.getContext());
+                    ColorStateList bgTint = mb.getBackgroundTintList();
+                    int strokeColor = (bgTint != null && bgTint.getDefaultColor() == accent) ? 0xFFFFFFFF : accent;
+                    mb.setStrokeColor(ColorStateList.valueOf(strokeColor));
                     mb.setStrokeWidth(focusStrokePx);
                 } else {
                     mb.setStrokeColor(origStrokeColor);

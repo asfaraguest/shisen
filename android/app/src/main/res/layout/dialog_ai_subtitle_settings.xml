@@ -168,6 +168,8 @@
                 android:textSize="@dimen/text_caption"
                 android:fontFamily="sans-serif-bold"
                 android:background="?attr/selectableItemBackground"
+                android:focusable="true"
+                android:clickable="true"
                 android:paddingVertical="4dp"
                 android:paddingHorizontal="6dp" />
         </LinearLayout>

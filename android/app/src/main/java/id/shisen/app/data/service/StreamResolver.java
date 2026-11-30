@@ -44,6 +44,7 @@ public class StreamResolver {
         }
 
         if ("hianimes_se".equalsIgnoreCase(preferredServer)) {
+            Callback archiveNext = withArchiveFallback(anime, episode, callback);
             tryHianimesSe(anime, episode, new Callback() {
                 @Override
                 public void onSuccess(StreamSource source) {
@@ -68,7 +69,7 @@ public class StreamResolver {
 
                                 @Override
                                 public void onError(Throwable t3) {
-                                    tryOtakudesu(anime, episode, callback);
+                                    tryOtakudesu(anime, episode, archiveNext);
                                 }
                             });
                         }
@@ -76,6 +77,7 @@ public class StreamResolver {
                 }
             });
         } else if ("anichan".equalsIgnoreCase(preferredServer)) {
+            Callback archiveNext = withArchiveFallback(anime, episode, callback);
             tryAniChan(anime, episode, new Callback() {
                 @Override
                 public void onSuccess(StreamSource source) {
@@ -92,12 +94,13 @@ public class StreamResolver {
 
                         @Override
                         public void onError(Throwable t2) {
-                            tryOtakudesu(anime, episode, callback);
+                            tryOtakudesu(anime, episode, archiveNext);
                         }
                     });
                 }
             });
         } else if ("otakudesu".equalsIgnoreCase(preferredServer)) {
+            Callback archiveNext = withArchiveFallback(anime, episode, callback);
             tryOtakudesu(anime, episode, new Callback() {
                 @Override
                 public void onSuccess(StreamSource source) {
@@ -114,7 +117,7 @@ public class StreamResolver {
 
                         @Override
                         public void onError(Throwable t2) {
-                            tryAniChan(anime, episode, callback);
+                            tryAniChan(anime, episode, archiveNext);
                         }
                     });
                 }
@@ -184,6 +187,30 @@ public class StreamResolver {
                 }
             });
         }
+    }
+
+    private static Callback withArchiveFallback(Anime anime, Episode episode, Callback callback) {
+        return new Callback() {
+            @Override
+            public void onSuccess(StreamSource source) {
+                callback.onSuccess(source);
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                tryInternetArchive(anime, episode, new Callback() {
+                    @Override
+                    public void onSuccess(StreamSource source) {
+                        callback.onSuccess(source);
+                    }
+
+                    @Override
+                    public void onError(Throwable tArchive) {
+                        callback.onError(t);
+                    }
+                });
+            }
+        };
     }
 
     private static void tryHiAnime(Anime anime, Episode episode, Callback callback) {

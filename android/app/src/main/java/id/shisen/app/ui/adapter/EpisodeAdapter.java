@@ -196,6 +196,9 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
                                             return true;
                                         }
                                     }
+                                } else {
+                                    // Tahan DPAD_UP di baris paling atas saat range tabs tidak tampil
+                                    return true;
                                 }
                             }
                         }

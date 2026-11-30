@@ -900,6 +900,7 @@ public class MainActivity extends AppCompatActivity {
 
         btnClearSearch.setOnClickListener(v -> {
             HapticHelper.performClick(v);
+            if (etSearch != null) etSearch.requestFocus();
             etSearch.setText("");
             loadCurrentFeed();
         });
@@ -1885,7 +1886,7 @@ public class MainActivity extends AppCompatActivity {
             layoutEmpty.setVisibility(View.GONE);
             rvGrid.setVisibility(View.VISIBLE);
 
-            if (currentTab == MainTab.MUSIM && currentPage == 1) {
+            if (shouldShowHero()) {
                 Anime hero = result.get(0);
                 List<Anime> gridList = (result.size() > 1) ? result.subList(1, result.size()) : new ArrayList<>();
                 gridAdapter.updateFeed(hero, gridList);
@@ -2347,18 +2348,36 @@ public class MainActivity extends AppCompatActivity {
         };
     }
 
+    private boolean shouldShowHero() {
+        return currentTab == MainTab.MUSIM && currentPage == 1
+                && (etSearch == null || etSearch.getText().toString().trim().isEmpty());
+    }
+
+    private View getActiveNavView() {
+        switch (currentTab) {
+            case AIRING: return menuItemAiring;
+            case KATALOG: return menuItemKatalog;
+            case GENRE: return menuItemGenre;
+            case JADWAL: return menuItemJadwal;
+            case FAVORIT: return menuItemFavorit;
+            case RIWAYAT: return menuItemRiwayat;
+            default: return menuItemMusim;
+        }
+    }
+
     private void applyPendingTvFocus(boolean hasItems) {
         if (!focusGridOnNextLoad) return;
         focusGridOnNextLoad = false;
         if (!id.shisen.app.ui.player.PlayerKeys.isTv()) return;
+        final View fallbackNav = getActiveNavView();
         if (hasItems && rvGrid != null) {
             rvGrid.postDelayed(() -> {
-                if (!focusFirstGridItem() && menuItemMusim != null) {
-                    menuItemMusim.requestFocus();
+                if (!focusFirstGridItem() && fallbackNav != null) {
+                    fallbackNav.requestFocus();
                 }
             }, 150);
-        } else if (menuItemMusim != null) {
-            menuItemMusim.post(menuItemMusim::requestFocus);
+        } else if (fallbackNav != null) {
+            fallbackNav.post(fallbackNav::requestFocus);
         }
     }
 
@@ -2382,7 +2401,7 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 layoutEmpty.setVisibility(View.GONE);
                 rvGrid.setVisibility(View.VISIBLE);
-                if (currentTab == MainTab.MUSIM && currentPage == 1) {
+                if (shouldShowHero()) {
                     Anime hero = list.get(0);
                     List<Anime> gridList = (list.size() > 1) ? list.subList(1, list.size()) : new ArrayList<>();
                     gridAdapter.updateFeed(hero, gridList);
