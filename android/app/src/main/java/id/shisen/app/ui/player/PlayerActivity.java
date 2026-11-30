@@ -982,12 +982,18 @@ public class PlayerActivity extends AppCompatActivity {
 
             @Override
             public void onTracksChanged(@NonNull androidx.media3.common.Tracks tracks) {
+                String savedQuality = getSharedPreferences("menatap_player_prefs", Context.MODE_PRIVATE)
+                        .getString("pref_quality", "auto");
+                if (PlayerKeys.isTv()) {
+                    if (savedQuality != null && !"auto".equalsIgnoreCase(savedQuality)) {
+                        applyHlsTrackSelection(savedQuality);
+                    }
+                    return;
+                }
                 if (currentStreamSource != null && currentStreamSource.qualityUrls != null
                         && currentStreamSource.qualityUrls.size() >= 2) {
                     return;
                 }
-                String savedQuality = getSharedPreferences("menatap_player_prefs", Context.MODE_PRIVATE)
-                        .getString("pref_quality", "auto");
                 if (savedQuality != null && !"auto".equalsIgnoreCase(savedQuality)) {
                     if (!savedQuality.equalsIgnoreCase(lastAppliedQualityKey)) {
                         applyHlsTrackSelection(savedQuality);
@@ -1012,9 +1018,10 @@ public class PlayerActivity extends AppCompatActivity {
                 Throwable cause = error.getCause();
                 String msg = cause != null ? cause.getMessage() : error.getMessage();
 
-                boolean isConnectionOrSslError = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                boolean isConnectionOrSslError = (!PlayerKeys.isTv() && (
+                        error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
                         || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
-                        || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+                        || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT))
                         || (msg != null && (
                         msg.contains("Connection reset")
                         || msg.contains("SSLHandshakeException")
@@ -2101,7 +2108,7 @@ public class PlayerActivity extends AppCompatActivity {
 
         String savedQuality = getSharedPreferences("menatap_player_prefs", Context.MODE_PRIVATE)
                 .getString("pref_quality", "auto");
-        if (source != null && source.qualityUrls != null && source.qualityUrls.size() >= 2
+        if (!PlayerKeys.isTv() && source != null && source.qualityUrls != null && source.qualityUrls.size() >= 2
                 && source.quality != null && !source.quality.isEmpty()) {
             setQualityButtonsText(source.quality);
         } else if (savedQuality != null && !"auto".equalsIgnoreCase(savedQuality)) {
@@ -2424,6 +2431,10 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     private void showQualityDialog() {
+        if (PlayerKeys.isTv()) {
+            showTvLegacyQualityDialog();
+            return;
+        }
         // 1. Jika sumber non-ABR menyediakan mirror URL per resolusi (mis. Otakudesu 720p/480p/360p)
         if (currentStreamSource != null && currentStreamSource.qualityUrls != null
                 && currentStreamSource.qualityUrls.size() >= 2) {
@@ -2529,7 +2540,121 @@ public class PlayerActivity extends AppCompatActivity {
         dialog.show();
     }
 
+    private void showTvLegacyQualityDialog() {
+        CharSequence[] qualities = {
+                getString(R.string.player_quality_auto_item),
+                getString(R.string.player_quality_1080_item),
+                getString(R.string.player_quality_720_item),
+                getString(R.string.player_quality_480_item),
+                getString(R.string.player_quality_360_item)
+        };
+        String[] qKeys = {"auto", "1080", "720", "480", "360"};
+
+        int selectedIndex = 0;
+        String cur = btnQuality.getText().toString();
+        for (int i = 0; i < qKeys.length; i++) {
+            if (cur.toLowerCase().contains(qKeys[i])) {
+                selectedIndex = i;
+                break;
+            }
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.player_dialog_quality_title)
+                .setSingleChoiceItems(qualities, selectedIndex, (d, which) -> {
+                    String key = qKeys[which];
+                    String label = qualities[which].toString().split(" ")[0];
+                    setQualityButtonsText(label);
+                    applyHlsTrackSelection(key);
+                    getSharedPreferences("menatap_player_prefs", Context.MODE_PRIVATE)
+                            .edit().putString("pref_quality", key).apply();
+                    Toast.makeText(this, getString(R.string.player_toast_quality_changed, label), Toast.LENGTH_SHORT).show();
+                    d.dismiss();
+                })
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .create();
+        SystemUiHelper.setupDialogBounds(dialog, this);
+        dialog.show();
+    }
+
+    private void applyTvLegacyTrackSelection(String quality) {
+        if (player == null) return;
+        if (quality == null || quality.isEmpty()) quality = "auto";
+
+        androidx.media3.common.TrackSelectionParameters.Builder builder =
+                player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
+                        .clearVideoSizeConstraints();
+
+        if (!"auto".equalsIgnoreCase(quality)) {
+            int targetH = 1080;
+            if (quality.contains("1080")) {
+                targetH = 1080;
+            } else if (quality.contains("720")) {
+                targetH = 720;
+            } else if (quality.contains("480")) {
+                targetH = 480;
+            } else if (quality.contains("360")) {
+                targetH = 360;
+            }
+
+            androidx.media3.common.Tracks currentTracks = player.getCurrentTracks();
+            androidx.media3.common.TrackGroup targetGroup = null;
+            int targetIndex = -1;
+            int bestDiff = Integer.MAX_VALUE;
+
+            for (androidx.media3.common.Tracks.Group group : currentTracks.getGroups()) {
+                if (group.getType() == androidx.media3.common.C.TRACK_TYPE_VIDEO) {
+                    androidx.media3.common.TrackGroup tg = group.getMediaTrackGroup();
+                    for (int i = 0; i < tg.length; i++) {
+                        androidx.media3.common.Format format = tg.getFormat(i);
+                        int diff = Math.abs(format.height - targetH);
+                        if (diff < bestDiff) {
+                            bestDiff = diff;
+                            targetGroup = tg;
+                            targetIndex = i;
+                        }
+                    }
+                }
+            }
+
+            if (targetGroup != null && targetIndex >= 0) {
+                builder.addOverride(new androidx.media3.common.TrackSelectionOverride(targetGroup, targetIndex));
+            } else {
+                int maxH = Integer.MAX_VALUE;
+                int maxW = Integer.MAX_VALUE;
+                if (quality.contains("1080")) {
+                    maxH = 1080; maxW = 1920;
+                } else if (quality.contains("720")) {
+                    maxH = 720; maxW = 1280;
+                } else if (quality.contains("480")) {
+                    maxH = 480; maxW = 854;
+                } else if (quality.contains("360")) {
+                    maxH = 360; maxW = 640;
+                }
+                builder.setMaxVideoSize(maxW, maxH);
+            }
+        } else {
+            int screenH = getResources().getDisplayMetrics().heightPixels;
+            if (screenH <= 768) {
+                builder.setMaxVideoSize(1280, 720);
+            } else {
+                builder.setMaxVideoSize(1920, 1080);
+            }
+        }
+        player.setTrackSelectionParameters(builder.build());
+        player.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT);
+        if (playerView != null) {
+            playerView.setResizeMode(currentResizeMode);
+            playerView.post(playerView::requestLayout);
+        }
+    }
+
     private void applyHlsTrackSelection(String quality) {
+        if (PlayerKeys.isTv()) {
+            applyTvLegacyTrackSelection(quality);
+            return;
+        }
         if (player == null) return;
         if (quality == null || quality.isEmpty()) quality = "auto";
         lastAppliedQualityKey = quality;
