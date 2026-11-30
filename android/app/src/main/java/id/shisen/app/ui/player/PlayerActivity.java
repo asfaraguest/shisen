@@ -1018,12 +1018,12 @@ public class PlayerActivity extends AppCompatActivity {
                 Throwable cause = error.getCause();
                 String msg = cause != null ? cause.getMessage() : error.getMessage();
 
-                boolean isConnectionOrSslError = (!PlayerKeys.isTv() && (
-                        error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
-                        || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
-                        || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT))
+                boolean isConnectionOrSslError = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+                        || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+                        || (!PlayerKeys.isTv() && error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS)
                         || (msg != null && (
                         msg.contains("Connection reset")
+                        || msg.contains("Failed to connect to")
                         || msg.contains("SSLHandshakeException")
                         || msg.contains("SSL handshake aborted")
                         || msg.contains("I/O error during system call")

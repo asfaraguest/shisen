@@ -1,6 +1,7 @@
 package id.shisen.app.util;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
@@ -13,6 +14,7 @@ import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
 import android.widget.ImageButton;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,20 +28,25 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import id.shisen.app.R;
 import id.shisen.app.data.service.HttpClientProvider;
+import okhttp3.Call;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
 /**
- * Manajer Pembaruan Shisen (100% Pure Native Java).
+ * Manajer In-App Update Shisen (100% Pure Native Java).
  * - Pemeriksaan rilis publik via GitHub Releases API.
- * - Mengunduh APK langsung di dalam aplikasi dan memicu instalasi otomatis via FileProvider.
+ * - Mengunduh streaming APK via dialog progres dengan tombol Batal.
+ * - Memicu instalasi APK otomatis melalui FileProvider + REQUEST_INSTALL_PACKAGES.
  */
 public class AppUpdateManager {
+
+    public static final int REQUEST_CODE_INSTALL_PERMISSION = 7129;
 
     public static final String GITHUB_OWNER = "asfaraguest";
     public static final String GITHUB_REPO = "shisen";
@@ -73,6 +80,11 @@ public class AppUpdateManager {
     private static volatile AppUpdateManager instance;
 
     private volatile boolean isChecking = false;
+    private volatile boolean isDownloading = false;
+    private volatile boolean isDownloadCancelled = false;
+    private volatile Call activeDownloadCall;
+    private volatile Thread activeDownloadThread;
+    private volatile File pendingApkFile;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -301,10 +313,11 @@ public class AppUpdateManager {
             btnNow.setText(R.string.update_now);
             btnNow.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
-                if (downloadUrl != null && !downloadUrl.trim().isEmpty()) {
-                    startInAppDownload(activity, dialog, btnNow, btnLater, latestVer, downloadUrl, sizeBytes, htmlUrl);
+                dialog.dismiss();
+                if (downloadUrl != null && downloadUrl.trim().endsWith(".apk")) {
+                    startStreamingDownload(activity, latestVer, downloadUrl, sizeBytes, htmlUrl);
                 } else {
-                    dialog.dismiss();
+                    Toast.makeText(activity, "File APK belum tersedia untuk rilis ini, membuka browser...", Toast.LENGTH_SHORT).show();
                     openReleaseInBrowser(activity, htmlUrl != null ? htmlUrl : GITHUB_RELEASES_URL);
                 }
             });
@@ -330,14 +343,18 @@ public class AppUpdateManager {
         dialog.show();
     }
 
-    private void startInAppDownload(Activity activity, Dialog dialog, MaterialButton btnNow,
-                                    MaterialButton btnLater, String version, String downloadUrl,
-                                    long expectedSize, String htmlUrl) {
+    private void startStreamingDownload(Activity activity, String latestVer, String downloadUrl,
+                                        long expectedSize, String htmlUrl) {
         if (activity == null || activity.isFinishing()) return;
+
+        if (isDownloading) {
+            Toast.makeText(activity, R.string.update_toast_in_progress, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         final File cacheRoot = activity.getExternalCacheDir() != null ? activity.getExternalCacheDir() : activity.getCacheDir();
-        final File targetApk = UpdateApkStore.apkFile(cacheRoot, version);
+        final File targetApk = UpdateApkStore.apkFile(cacheRoot, latestVer);
         if (targetApk == null) {
-            dialog.dismiss();
             openReleaseInBrowser(activity, downloadUrl);
             return;
         }
@@ -345,19 +362,64 @@ public class AppUpdateManager {
         // Jika APK versi ini sudah terunduh penuh sebelumnya, langsung picu instalasi
         if (targetApk.exists() && targetApk.length() > 100_000
                 && (expectedSize <= 0 || targetApk.length() == expectedSize)) {
-            dialog.dismiss();
-            triggerApkInstall(activity, targetApk, downloadUrl, htmlUrl);
+            installApk(activity, targetApk);
             return;
         }
 
-        btnNow.setEnabled(false);
-        if (btnLater != null) btnLater.setEnabled(false);
-        btnNow.setText("Mengunduh... 0%");
+        Dialog downloadDialog = new Dialog(activity);
+        downloadDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        downloadDialog.setContentView(R.layout.dialog_app_download);
+        downloadDialog.setCancelable(false);
+        SystemUiHelper.setupCustomDialogBounds(downloadDialog, activity);
 
-        new Thread(() -> {
+        TextView tvTarget = downloadDialog.findViewById(R.id.tv_download_target_version);
+        ProgressBar pbHorizontal = downloadDialog.findViewById(R.id.pb_download_horizontal);
+        TextView tvStatus = downloadDialog.findViewById(R.id.tv_download_status);
+        TextView tvPercent = downloadDialog.findViewById(R.id.tv_download_percent);
+        MaterialButton btnCancel = downloadDialog.findViewById(R.id.btn_cancel_download);
+
+        if (tvTarget != null) {
+            tvTarget.setText("Versi Target: v" + latestVer);
+        }
+        if (pbHorizontal != null) {
+            pbHorizontal.setMax(100);
+            pbHorizontal.setProgress(0);
+        }
+        if (tvStatus != null) {
+            tvStatus.setText("Menghubungkan ke GitHub...");
+        }
+
+        isDownloading = true;
+        isDownloadCancelled = false;
+
+        if (btnCancel != null) {
+            if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+                TvFocusHelper.attachFocusScale(btnCancel, 1.05f);
+                btnCancel.post(btnCancel::requestFocus);
+            }
+            btnCancel.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                isDownloadCancelled = true;
+                if (activeDownloadCall != null) {
+                    try {
+                        activeDownloadCall.cancel();
+                    } catch (Throwable ignored) {}
+                }
+                if (activeDownloadThread != null) {
+                    activeDownloadThread.interrupt();
+                }
+                downloadDialog.dismiss();
+                isDownloading = false;
+                Toast.makeText(activity, R.string.update_toast_cancelled, Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        downloadDialog.show();
+
+        activeDownloadThread = new Thread(() -> {
             File tmpFile = new File(targetApk.getParentFile(), targetApk.getName() + ".tmp");
             try {
-                OkHttpClient dlClient = HttpClientProvider.getClient().newBuilder()
+                OkHttpClient client = HttpClientProvider.getClient().newBuilder()
                         .readTimeout(120, TimeUnit.SECONDS)
                         .followRedirects(true)
                         .followSslRedirects(true)
@@ -367,96 +429,169 @@ public class AppUpdateManager {
                         .header("User-Agent", "Shisen-Android")
                         .build();
 
-                try (Response resp = dlClient.newCall(req).execute()) {
+                activeDownloadCall = client.newCall(req);
+                try (Response resp = activeDownloadCall.execute()) {
                     if (!resp.isSuccessful() || resp.body() == null) {
                         throw new Exception("HTTP " + resp.code());
                     }
-                    long total = resp.body().contentLength();
-                    if (total <= 0) total = expectedSize;
 
-                    long downloaded = 0;
-                    int lastPct = -1;
-                    byte[] buf = new byte[16384];
+                    long totalBytes = resp.body().contentLength();
+                    if (totalBytes <= 0) totalBytes = expectedSize;
+                    if (tmpFile.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        tmpFile.delete();
+                    }
+
                     try (InputStream in = resp.body().byteStream();
-                         FileOutputStream out = new FileOutputStream(tmpFile)) {
-                        int read;
-                        while ((read = in.read(buf)) != -1) {
-                            out.write(buf, 0, read);
-                            downloaded += read;
-                            if (total > 0) {
-                                int pct = (int) Math.min(100, (downloaded * 100L) / total);
-                                if (pct != lastPct && (pct % 5 == 0 || pct == 100)) {
-                                    lastPct = pct;
-                                    final int p = pct;
-                                    mainHandler.post(() -> {
-                                        if (dialog.isShowing()) {
-                                            btnNow.setText("Mengunduh... " + p + "%");
+                         FileOutputStream fos = new FileOutputStream(tmpFile)) {
+
+                        byte[] buffer = new byte[16384];
+                        long downloadedBytes = 0;
+                        int bytesRead;
+                        long lastUpdateMs = 0;
+
+                        while ((bytesRead = in.read(buffer)) != -1) {
+                            if (isDownloadCancelled || Thread.currentThread().isInterrupted()) {
+                                if (tmpFile.exists()) tmpFile.delete();
+                                return;
+                            }
+
+                            fos.write(buffer, 0, bytesRead);
+                            downloadedBytes += bytesRead;
+
+                            long now = System.currentTimeMillis();
+                            if (now - lastUpdateMs > 120 || downloadedBytes == totalBytes) {
+                                lastUpdateMs = now;
+                                final long cur = downloadedBytes;
+                                final long tot = totalBytes;
+                                mainHandler.post(() -> {
+                                    if (downloadDialog.isShowing()) {
+                                        if (tot > 0) {
+                                            int pct = (int) Math.min(100, (cur * 100L) / tot);
+                                            if (pbHorizontal != null) pbHorizontal.setProgress(pct);
+                                            if (tvPercent != null) tvPercent.setText(pct + "%");
+                                            double curMB = cur / (1024.0 * 1024.0);
+                                            double totMB = tot / (1024.0 * 1024.0);
+                                            if (tvStatus != null) {
+                                                tvStatus.setText(String.format(Locale.US, "%.1f MB / %.1f MB", curMB, totMB));
+                                            }
+                                        } else {
+                                            if (pbHorizontal != null) pbHorizontal.setIndeterminate(true);
+                                            double curMB = cur / (1024.0 * 1024.0);
+                                            if (tvStatus != null) {
+                                                tvStatus.setText(String.format(Locale.US, "Mengunduh %.1f MB...", curMB));
+                                            }
                                         }
-                                    });
-                                }
+                                    }
+                                });
                             }
                         }
-                        out.flush();
+                        fos.flush();
+                    } finally {
+                        activeDownloadCall = null;
                     }
-                }
 
-                if (targetApk.exists()) {
-                    //noinspection ResultOfMethodCallIgnored
-                    targetApk.delete();
-                }
-                if (!tmpFile.renameTo(targetApk) || !targetApk.exists() || targetApk.length() < 100_000) {
-                    throw new Exception("Berkas APK tidak valid");
-                }
-                UpdateApkStore.deleteOldApks(cacheRoot, targetApk);
+                    if (isDownloadCancelled || Thread.currentThread().isInterrupted()) {
+                        if (tmpFile.exists()) tmpFile.delete();
+                        return;
+                    }
 
-                mainHandler.post(() -> {
-                    if (activity.isFinishing()) return;
-                    if (dialog.isShowing()) dialog.dismiss();
-                    triggerApkInstall(activity, targetApk, downloadUrl, htmlUrl);
-                });
+                    if (targetApk.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        targetApk.delete();
+                    }
+                    if (!tmpFile.renameTo(targetApk) || !targetApk.exists() || targetApk.length() < 100_000) {
+                        throw new Exception("Berkas APK tidak valid");
+                    }
+
+                    mainHandler.post(() -> {
+                        isDownloading = false;
+                        if (downloadDialog.isShowing()) {
+                            downloadDialog.dismiss();
+                        }
+                        if (!isDownloadCancelled && targetApk.exists()) {
+                            installApk(activity, targetApk);
+                        }
+                    });
+                }
             } catch (Exception e) {
+                activeDownloadCall = null;
                 if (tmpFile.exists()) {
                     //noinspection ResultOfMethodCallIgnored
                     tmpFile.delete();
                 }
                 mainHandler.post(() -> {
-                    if (activity.isFinishing()) return;
-                    if (dialog.isShowing()) {
-                        btnNow.setEnabled(true);
-                        btnNow.setText("Coba Lagi");
-                        if (btnLater != null) btnLater.setEnabled(true);
+                    isDownloading = false;
+                    if (downloadDialog.isShowing()) {
+                        downloadDialog.dismiss();
                     }
-                    Toast.makeText(activity, "Gagal mengunduh pembaruan: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    if (!isDownloadCancelled) {
+                        Toast.makeText(activity, activity.getString(R.string.update_toast_failed, e.getMessage()), Toast.LENGTH_LONG).show();
+                    }
                 });
             }
-        }).start();
+        });
+        activeDownloadThread.start();
     }
 
-    private void triggerApkInstall(Activity activity, File apkFile, String downloadUrl, String htmlUrl) {
-        if (activity == null || activity.isFinishing() || apkFile == null || !apkFile.exists()) return;
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                    && !activity.getPackageManager().canRequestPackageInstalls()) {
-                Toast.makeText(activity, "Izinkan instalasi dari Shisen, lalu tekan Perbarui lagi.", Toast.LENGTH_LONG).show();
-                try {
-                    Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                            Uri.parse("package:" + activity.getPackageName()));
-                    permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    activity.startActivity(permIntent);
-                    return;
-                } catch (Exception ignored) {
-                    // Beberapa Android TV tidak punya layar ACTION_MANAGE_UNKNOWN_APP_SOURCES; lanjut coba installer langsung
-                }
-            }
+    public void installApk(Activity activity, File apkFile) {
+        if (activity == null || activity.isFinishing() || apkFile == null || !apkFile.exists()) {
+            return;
+        }
 
-            Uri apkUri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", apkFile);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && !activity.getPackageManager().canRequestPackageInstalls()) {
+            this.pendingApkFile = apkFile;
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.update_permission_title)
+                    .setMessage(R.string.update_permission_desc)
+                    .setPositiveButton(R.string.update_open_settings, (d, w) -> {
+                        try {
+                            Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                            intent.setData(Uri.parse("package:" + activity.getPackageName()));
+                            activity.startActivityForResult(intent, REQUEST_CODE_INSTALL_PERMISSION);
+                        } catch (Exception e) {
+                            try {
+                                Intent fallback = new Intent(Settings.ACTION_SECURITY_SETTINGS);
+                                activity.startActivity(fallback);
+                            } catch (Exception ignored) {}
+                        }
+                    })
+                    .setNegativeButton(R.string.dialog_cancel, null)
+                    .show();
+            return;
+        }
+
+        try {
+            Uri apkUri = FileProvider.getUriForFile(
+                    activity,
+                    activity.getPackageName() + ".fileprovider",
+                    apkFile
+            );
+
             Intent installIntent = new Intent(Intent.ACTION_VIEW);
             installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
             installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             activity.startActivity(installIntent);
+
+            try {
+                File cacheDir = activity.getExternalCacheDir() != null ? activity.getExternalCacheDir() : activity.getCacheDir();
+                UpdateApkStore.deleteOldApks(cacheDir, apkFile);
+            } catch (Exception ignored) {}
         } catch (Exception e) {
-            Toast.makeText(activity, "Gagal membuka installer, membuka browser...", Toast.LENGTH_SHORT).show();
-            openReleaseInBrowser(activity, downloadUrl != null ? downloadUrl : (htmlUrl != null ? htmlUrl : GITHUB_RELEASES_URL));
+            Toast.makeText(activity, "Gagal meluncurkan penginstal paket: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    public void onInstallPermissionResult(Activity activity) {
+        if (activity == null || activity.isFinishing()) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && activity.getPackageManager().canRequestPackageInstalls()) {
+            if (pendingApkFile != null && pendingApkFile.exists()) {
+                File toInstall = pendingApkFile;
+                pendingApkFile = null;
+                installApk(activity, toInstall);
+            }
         }
     }
 

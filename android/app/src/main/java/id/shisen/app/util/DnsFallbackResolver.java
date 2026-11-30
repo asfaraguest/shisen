@@ -35,8 +35,10 @@ public class DnsFallbackResolver implements Dns {
     private final TierResolver cloudflareResolver;
     private final TierResolver googleResolver;
     private final Map<String, String> knownIps;
+    private final boolean preferIpv4;
 
     public DnsFallbackResolver() {
+        this.preferIpv4 = id.shisen.app.ui.player.PlayerKeys.isTv();
         this.knownIps = new HashMap<>();
         this.knownIps.put("hls.dramahot.top", "93.123.109.210");
         this.knownIps.put("dramahot.top", "93.123.109.210");
@@ -92,10 +94,19 @@ public class DnsFallbackResolver implements Dns {
                                TierResolver cloudflareResolver,
                                TierResolver googleResolver,
                                Map<String, String> knownIps) {
+        this(systemResolver, cloudflareResolver, googleResolver, knownIps, false);
+    }
+
+    public DnsFallbackResolver(TierResolver systemResolver,
+                               TierResolver cloudflareResolver,
+                               TierResolver googleResolver,
+                               Map<String, String> knownIps,
+                               boolean preferIpv4) {
         this.systemResolver = systemResolver;
         this.cloudflareResolver = cloudflareResolver;
         this.googleResolver = googleResolver;
         this.knownIps = (knownIps != null) ? new HashMap<>(knownIps) : new HashMap<>();
+        this.preferIpv4 = preferIpv4;
     }
 
     @Override
@@ -120,13 +131,19 @@ public class DnsFallbackResolver implements Dns {
         }
 
         // Tier 2: System DNS with Anti-Poison Sinkhole Filter
+        List<InetAddress> ipv6OnlyFallback = null;
         if (systemResolver != null) {
             try {
                 List<InetAddress> rawSys = systemResolver.resolve(h);
                 List<InetAddress> cleanSys = filterPoisonedIps(rawSys);
                 if (!cleanSys.isEmpty()) {
-                    memoryCache.put(h, cleanSys);
-                    return cleanSys;
+                    if (!preferIpv4 || hasIpv4(cleanSys)) {
+                        List<InetAddress> result = preferIpv4 ? orderIpv4First(cleanSys) : cleanSys;
+                        memoryCache.put(h, result);
+                        return result;
+                    }
+                    // Pada TV (preferIpv4), simpan hasil IPv6-only sebagai cadangan dan coba DoH IPv4 dulu
+                    ipv6OnlyFallback = cleanSys;
                 }
             } catch (Exception ignored) {}
         }
@@ -164,6 +181,11 @@ public class DnsFallbackResolver implements Dns {
             } catch (Exception ignored) {}
         }
 
+        if (ipv6OnlyFallback != null && !ipv6OnlyFallback.isEmpty()) {
+            memoryCache.put(h, ipv6OnlyFallback);
+            return ipv6OnlyFallback;
+        }
+
         throw new UnknownHostException("Unable to resolve host via cache, system, DoH, or fallback: " + h);
     }
 
@@ -186,6 +208,31 @@ public class DnsFallbackResolver implements Dns {
             clean.add(addr);
         }
         return clean;
+    }
+
+    private static boolean hasIpv4(List<InetAddress> list) {
+        for (InetAddress addr : list) {
+            if (addr instanceof java.net.Inet4Address) return true;
+        }
+        return false;
+    }
+
+    private static List<InetAddress> orderIpv4First(List<InetAddress> list) {
+        List<InetAddress> v4 = new ArrayList<>();
+        List<InetAddress> v6 = new ArrayList<>();
+        for (InetAddress addr : list) {
+            if (addr instanceof java.net.Inet4Address) {
+                v4.add(addr);
+            } else {
+                v6.add(addr);
+            }
+        }
+        if (v6.isEmpty()) return v4;
+        if (v4.isEmpty()) return v6;
+        List<InetAddress> ordered = new ArrayList<>(v4.size() + v6.size());
+        ordered.addAll(v4);
+        ordered.addAll(v6);
+        return ordered;
     }
 
     private static boolean isNumericIp(String host) {

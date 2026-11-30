@@ -85,7 +85,7 @@ Lihat `PROJECT_MAP.md`.
   1. **Shisen Mobile (Stable):** Tombol download Mobile WAJIB selalu mengarah langsung ke file APK rilis stabil terakhir yang dipublikasikan (`https://github.com/asfaraguest/shisen/releases/download/vX.Y.Z/shisen-release-vX.Y.Z.apk`), jangan pernah ditimpa dengan versi beta.
   2. **Shisen TV (Beta):** Selama varian TV belum rilis stabil, tombol download Shisen TV WAJIB selalu mengarah langsung ke file APK beta terbaru (`https://github.com/asfaraguest/shisen/releases/download/vX.Y.Z-beta.N/shisen-tv-release-vX.Y.Z-beta.N.apk`).
 - **Aturan Permanen In-App Update (`AppUpdateManager` / `UpdateApkStore`) (WAJIB):**
-  1. Setiap rilis versi WAJIB memastikan fungsi **in-app update** tidak rusak dan tetap berfungsi penuh: deteksi versi rilis (`VERSION` / tag `vX.Y.Z`), unduh APK langsung di dalam aplikasi, serta **auto-trigger instalasi APK** (`REQUEST_INSTALL_PACKAGES` + `FileProvider`).
+  1. Setiap rilis versi WAJIB memastikan fungsi **in-app update** ala `v1.0.0` tidak rusak dan tetap berfungsi penuh: deteksi versi rilis (`VERSION` / tag `vX.Y.Z`), unduh APK streaming langsung di dalam aplikasi dengan dialog progres + tombol **Batal** (`dialog_app_download.xml`), serta **auto-trigger instalasi APK** (`installApk` + `onInstallPermissionResult` via `REQUEST_INSTALL_PACKAGES` + `FileProvider`). Dilarang menyederhanakan ke browser saja.
   2. Pola nama asset APK pada GitHub Release WAJIB tetap `shisen-release-vX.Y.Z.apk` (Mobile) dan `shisen-tv-release-vX.Y.Z.apk` (TV) agar parser `AppUpdateManager` selalu menemukan URL & ukuran unduhan yang valid.
 - Aplikasi guest-only; tanpa telemetri; tidak membypass langganan berbayar.
 - backend_reference adalah rujukan Tatap — jangan dimodifikasi.

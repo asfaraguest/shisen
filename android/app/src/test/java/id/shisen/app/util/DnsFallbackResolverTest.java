@@ -132,4 +132,32 @@ public class DnsFallbackResolverTest {
         assertEquals(1, res.size());
         assertEquals("104.21.5.12", res.get(0).getHostAddress());
     }
+
+    @Test
+    public void testPreferIpv4OrdersIpv4BeforeIpv6() throws Exception {
+        java.util.List<InetAddress> mixed = new java.util.ArrayList<>();
+        mixed.add(InetAddress.getByName("2606:4700:3034::6815:4fd2"));
+        mixed.add(InetAddress.getByName("104.21.79.210"));
+
+        DnsFallbackResolver.TierResolver sys = host -> mixed;
+        DnsFallbackResolver resolver = new DnsFallbackResolver(sys, null, null, null, true);
+
+        List<InetAddress> res = resolver.lookup("fetch.nexabloom.top");
+        assertEquals(2, res.size());
+        assertEquals("104.21.79.210", res.get(0).getHostAddress());
+    }
+
+    @Test
+    public void testPreferIpv4FallsBackToDohWhenSystemReturnsOnlyIpv6() throws Exception {
+        InetAddress sysV6 = InetAddress.getByName("2606:4700:3034::6815:4fd2");
+        InetAddress dohV4 = InetAddress.getByName("104.21.79.210");
+
+        DnsFallbackResolver.TierResolver sys = host -> Collections.singletonList(sysV6);
+        DnsFallbackResolver.TierResolver cf = host -> Collections.singletonList(dohV4);
+        DnsFallbackResolver resolver = new DnsFallbackResolver(sys, cf, null, null, true);
+
+        List<InetAddress> res = resolver.lookup("fetch.nexabloom.top");
+        assertEquals(1, res.size());
+        assertEquals("104.21.79.210", res.get(0).getHostAddress());
+    }
 }
