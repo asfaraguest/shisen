@@ -107,7 +107,7 @@ public class AppUpdateManagerTest {
     }
 
     @Test
-    public void testManifestDoesNotDeclareRequestInstallPackages() throws Exception {
+    public void testManifestDeclaresRequestInstallPackages() throws Exception {
         File dir = new File(System.getProperty("user.dir")).getAbsoluteFile();
         File manifest = new File(dir, "src/main/AndroidManifest.xml");
         while (!manifest.exists() && dir.getParentFile() != null) {
@@ -116,6 +116,6 @@ public class AppUpdateManagerTest {
         }
         assertTrue("AndroidManifest.xml harus ditemukan", manifest.exists());
         String xml = new String(Files.readAllBytes(manifest.toPath()), StandardCharsets.UTF_8);
-        assertFalse("REQUEST_INSTALL_PACKAGES tidak boleh dideklarasikan", xml.contains("REQUEST_INSTALL_PACKAGES"));
+        assertTrue("REQUEST_INSTALL_PACKAGES wajib dideklarasikan untuk in-app update", xml.contains("REQUEST_INSTALL_PACKAGES"));
     }
 }

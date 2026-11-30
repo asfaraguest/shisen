@@ -9,11 +9,14 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.core.content.FileProvider;
 
 import com.google.android.material.button.MaterialButton;
 
@@ -21,6 +24,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.concurrent.TimeUnit;
 
 import id.shisen.app.R;
 import id.shisen.app.data.service.HttpClientProvider;
@@ -31,8 +37,7 @@ import okhttp3.Response;
 /**
  * Manajer Pembaruan Shisen (100% Pure Native Java).
  * - Pemeriksaan rilis publik via GitHub Releases API.
- * - Membuka halaman rilis resmi GitHub / tautan unduhan APK di browser sistem tanpa
- *   meminta izin REQUEST_INSTALL_PACKAGES agar aman dari pemblokiran Google Play Protect.
+ * - Mengunduh APK langsung di dalam aplikasi dan memicu instalasi otomatis via FileProvider.
  */
 public class AppUpdateManager {
 
@@ -296,11 +301,12 @@ public class AppUpdateManager {
             btnNow.setText(R.string.update_now);
             btnNow.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
-                dialog.dismiss();
-                String target = (downloadUrl != null && !downloadUrl.trim().isEmpty())
-                        ? downloadUrl
-                        : (htmlUrl != null ? htmlUrl : GITHUB_RELEASES_URL);
-                openReleaseInBrowser(activity, target);
+                if (downloadUrl != null && !downloadUrl.trim().isEmpty()) {
+                    startInAppDownload(activity, dialog, btnNow, btnLater, latestVer, downloadUrl, sizeBytes, htmlUrl);
+                } else {
+                    dialog.dismiss();
+                    openReleaseInBrowser(activity, htmlUrl != null ? htmlUrl : GITHUB_RELEASES_URL);
+                }
             });
         }
 
@@ -322,6 +328,136 @@ public class AppUpdateManager {
         }
 
         dialog.show();
+    }
+
+    private void startInAppDownload(Activity activity, Dialog dialog, MaterialButton btnNow,
+                                    MaterialButton btnLater, String version, String downloadUrl,
+                                    long expectedSize, String htmlUrl) {
+        if (activity == null || activity.isFinishing()) return;
+        final File cacheRoot = activity.getExternalCacheDir() != null ? activity.getExternalCacheDir() : activity.getCacheDir();
+        final File targetApk = UpdateApkStore.apkFile(cacheRoot, version);
+        if (targetApk == null) {
+            dialog.dismiss();
+            openReleaseInBrowser(activity, downloadUrl);
+            return;
+        }
+
+        // Jika APK versi ini sudah terunduh penuh sebelumnya, langsung picu instalasi
+        if (targetApk.exists() && targetApk.length() > 100_000
+                && (expectedSize <= 0 || targetApk.length() == expectedSize)) {
+            dialog.dismiss();
+            triggerApkInstall(activity, targetApk, downloadUrl, htmlUrl);
+            return;
+        }
+
+        btnNow.setEnabled(false);
+        if (btnLater != null) btnLater.setEnabled(false);
+        btnNow.setText("Mengunduh... 0%");
+
+        new Thread(() -> {
+            File tmpFile = new File(targetApk.getParentFile(), targetApk.getName() + ".tmp");
+            try {
+                OkHttpClient dlClient = HttpClientProvider.getClient().newBuilder()
+                        .readTimeout(120, TimeUnit.SECONDS)
+                        .followRedirects(true)
+                        .followSslRedirects(true)
+                        .build();
+                Request req = new Request.Builder()
+                        .url(downloadUrl)
+                        .header("User-Agent", "Shisen-Android")
+                        .build();
+
+                try (Response resp = dlClient.newCall(req).execute()) {
+                    if (!resp.isSuccessful() || resp.body() == null) {
+                        throw new Exception("HTTP " + resp.code());
+                    }
+                    long total = resp.body().contentLength();
+                    if (total <= 0) total = expectedSize;
+
+                    long downloaded = 0;
+                    int lastPct = -1;
+                    byte[] buf = new byte[16384];
+                    try (InputStream in = resp.body().byteStream();
+                         FileOutputStream out = new FileOutputStream(tmpFile)) {
+                        int read;
+                        while ((read = in.read(buf)) != -1) {
+                            out.write(buf, 0, read);
+                            downloaded += read;
+                            if (total > 0) {
+                                int pct = (int) Math.min(100, (downloaded * 100L) / total);
+                                if (pct != lastPct && (pct % 5 == 0 || pct == 100)) {
+                                    lastPct = pct;
+                                    final int p = pct;
+                                    mainHandler.post(() -> {
+                                        if (dialog.isShowing()) {
+                                            btnNow.setText("Mengunduh... " + p + "%");
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                        out.flush();
+                    }
+                }
+
+                if (targetApk.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    targetApk.delete();
+                }
+                if (!tmpFile.renameTo(targetApk) || !targetApk.exists() || targetApk.length() < 100_000) {
+                    throw new Exception("Berkas APK tidak valid");
+                }
+                UpdateApkStore.deleteOldApks(cacheRoot, targetApk);
+
+                mainHandler.post(() -> {
+                    if (activity.isFinishing()) return;
+                    if (dialog.isShowing()) dialog.dismiss();
+                    triggerApkInstall(activity, targetApk, downloadUrl, htmlUrl);
+                });
+            } catch (Exception e) {
+                if (tmpFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    tmpFile.delete();
+                }
+                mainHandler.post(() -> {
+                    if (activity.isFinishing()) return;
+                    if (dialog.isShowing()) {
+                        btnNow.setEnabled(true);
+                        btnNow.setText("Coba Lagi");
+                        if (btnLater != null) btnLater.setEnabled(true);
+                    }
+                    Toast.makeText(activity, "Gagal mengunduh pembaruan: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
+    }
+
+    private void triggerApkInstall(Activity activity, File apkFile, String downloadUrl, String htmlUrl) {
+        if (activity == null || activity.isFinishing() || apkFile == null || !apkFile.exists()) return;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    && !activity.getPackageManager().canRequestPackageInstalls()) {
+                Toast.makeText(activity, "Izinkan instalasi dari Shisen, lalu tekan Perbarui lagi.", Toast.LENGTH_LONG).show();
+                try {
+                    Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + activity.getPackageName()));
+                    permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(permIntent);
+                    return;
+                } catch (Exception ignored) {
+                    // Beberapa Android TV tidak punya layar ACTION_MANAGE_UNKNOWN_APP_SOURCES; lanjut coba installer langsung
+                }
+            }
+
+            Uri apkUri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", apkFile);
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(installIntent);
+        } catch (Exception e) {
+            Toast.makeText(activity, "Gagal membuka installer, membuka browser...", Toast.LENGTH_SHORT).show();
+            openReleaseInBrowser(activity, downloadUrl != null ? downloadUrl : (htmlUrl != null ? htmlUrl : GITHUB_RELEASES_URL));
+        }
     }
 
     private void openReleaseInBrowser(Activity activity, String url) {
