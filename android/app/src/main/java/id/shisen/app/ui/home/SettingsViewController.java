@@ -620,6 +620,9 @@ public class SettingsViewController {
 
         View.OnKeyListener backToRailListener = (v, keyCode, event) -> {
             if (event.getAction() == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                if (v instanceof android.widget.EditText && ((android.widget.EditText) v).getSelectionStart() > 0) {
+                    return false;
+                }
                 if (host != null && host.menuItemSettings != null) {
                     host.menuItemSettings.requestFocus();
                     return true;

@@ -1072,7 +1072,7 @@ public class PlayerActivity extends AppCompatActivity {
                 playerView.post(this::enforceExoSubButtonReady);
                 if (PlayerKeys.isTv() && btnExoPlayPause != null && !isAnyDialogShowing()) {
                     View curFocus = getCurrentFocus();
-                    if (curFocus == null || curFocus == playerView) {
+                    if (curFocus == null || curFocus == playerView || !curFocus.isShown()) {
                         btnExoPlayPause.post(btnExoPlayPause::requestFocus);
                     }
                 }
@@ -1086,6 +1086,14 @@ public class PlayerActivity extends AppCompatActivity {
                 }
             } else {
                 hideTopBar(false);
+            }
+            // Kembalikan fokus dari tombol overlay tersembunyi ke playerView saat auto-hide di TV
+            if (visibility != View.VISIBLE && PlayerKeys.isTv() && !isAnyDialogShowing()) {
+                View curFocus = getCurrentFocus();
+                boolean keepSkipFocus = curFocus == btnSkipOpEd && btnSkipOpEd != null && btnSkipOpEd.getVisibility() == View.VISIBLE;
+                if (!keepSkipFocus && curFocus != null && curFocus != playerView) {
+                    playerView.requestFocus();
+                }
             }
         });
     }
@@ -3633,7 +3641,7 @@ public class PlayerActivity extends AppCompatActivity {
         playerView.showController();
         showTopBar(false, true);
         if (requestPrimaryFocus && btnExoPlayPause != null) {
-            btnExoPlayPause.requestFocus();
+            btnExoPlayPause.post(btnExoPlayPause::requestFocus);
         }
     }
 

@@ -809,6 +809,7 @@ public class MainActivity extends AppCompatActivity {
             btnPrevPage.setOnClickListener(v -> {
                 if (currentPage > 1) {
                     HapticHelper.performClick(v);
+                    if (id.shisen.app.ui.player.PlayerKeys.isTv()) focusGridOnNextLoad = true;
                     currentPage--;
                     loadCurrentFeed();
                     rvGrid.scrollToPosition(0);
@@ -819,6 +820,7 @@ public class MainActivity extends AppCompatActivity {
         if (btnNextPage != null) {
             btnNextPage.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
+                if (id.shisen.app.ui.player.PlayerKeys.isTv()) focusGridOnNextLoad = true;
                 currentPage++;
                 loadCurrentFeed();
                 rvGrid.scrollToPosition(0);
@@ -1508,6 +1510,7 @@ public class MainActivity extends AppCompatActivity {
                 resetCatalogFilterState();
                 currentTab = MainTab.KATALOG;
                 currentPage = 1;
+                if (id.shisen.app.ui.player.PlayerKeys.isTv()) focusGridOnNextLoad = true;
                 updateTabsUI();
                 updateSubFilterUI();
                 loadCurrentFeed();
@@ -1528,6 +1531,7 @@ public class MainActivity extends AppCompatActivity {
                 filterCatalogStatus = tempStatus[0];
                 currentTab = MainTab.KATALOG;
                 currentPage = 1;
+                if (id.shisen.app.ui.player.PlayerKeys.isTv()) focusGridOnNextLoad = true;
                 updateTabsUI();
                 updateSubFilterUI();
                 loadCurrentFeed();
@@ -1637,6 +1641,7 @@ public class MainActivity extends AppCompatActivity {
         selectedGenre = title;
         currentTab = MainTab.GENRE;
         currentPage = 1;
+        if (id.shisen.app.ui.player.PlayerKeys.isTv()) focusGridOnNextLoad = true;
         updateTabsUI();
         updateSubFilterUI();
         loadCurrentFeed();
@@ -1822,10 +1827,13 @@ public class MainActivity extends AppCompatActivity {
         if (tvPageIndicator != null) {
             tvPageIndicator.setText(getString(R.string.page_indicator_format, currentPage));
         }
+        boolean prevLostFocus = false;
+        boolean nextLostFocus = false;
         if (btnPrevPage != null) {
             btnPrevPage.setText(getString(R.string.page_prev));
             btnPrevPage.setVisibility(View.VISIBLE);
             boolean canPrev = currentPage > 1;
+            prevLostFocus = !canPrev && btnPrevPage.hasFocus();
             btnPrevPage.setEnabled(canPrev);
             btnPrevPage.setFocusable(canPrev);
             btnPrevPage.setAlpha(canPrev ? 1.0f : 0.4f);
@@ -1834,9 +1842,19 @@ public class MainActivity extends AppCompatActivity {
             btnNextPage.setText(getString(R.string.page_next));
             btnNextPage.setVisibility(View.VISIBLE);
             boolean canNext = hasNextPage;
+            nextLostFocus = !canNext && btnNextPage.hasFocus();
             btnNextPage.setEnabled(canNext);
             btnNextPage.setFocusable(canNext);
             btnNextPage.setAlpha(canNext ? 1.0f : 0.4f);
+        }
+        if (id.shisen.app.ui.player.PlayerKeys.isTv() && (prevLostFocus || nextLostFocus)) {
+            if (!focusFirstGridItem()) {
+                if (prevLostFocus && btnNextPage != null && btnNextPage.isFocusable()) {
+                    btnNextPage.requestFocus();
+                } else if (nextLostFocus && btnPrevPage != null && btnPrevPage.isFocusable()) {
+                    btnPrevPage.requestFocus();
+                }
+            }
         }
     }
 
@@ -2384,6 +2402,42 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    private boolean isFocusInTopGridRow(View focus) {
+        if (focus == null || rvGrid == null) return false;
+        View parentCard = focus;
+        while (parentCard != null && parentCard.getParent() != rvGrid) {
+            if (parentCard.getParent() instanceof View) {
+                parentCard = (View) parentCard.getParent();
+            } else {
+                return false;
+            }
+        }
+        if (parentCard == null || parentCard.getParent() != rvGrid) return false;
+        int pos = rvGrid.getChildAdapterPosition(parentCard);
+        if (pos < 0) return false;
+        if (gridAdapter != null && gridAdapter.getItemViewType(0) == AnimeAdapter.VIEW_TYPE_HERO) {
+            return pos == 0;
+        }
+        return pos < calculateGridSpan();
+    }
+
+    private boolean focusTopBarControl() {
+        View[] candidates = {btnNextPage, btnPrevPage, btnClearHistoryAll};
+        for (View v : candidates) {
+            if (v != null && v.isShown() && v.isFocusable() && v.requestFocus()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isViewInside(View child, View container) {
+        for (View cur = child; cur != null; cur = (cur.getParent() instanceof View) ? (View) cur.getParent() : null) {
+            if (cur == container) return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -2407,22 +2461,38 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
                 // Dari item baris paling atas di anime grid, D-Pad Up kembali ke search box
-                if (focus != null && rvGrid != null && keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-                    View parentCard = focus;
-                    while (parentCard != null && parentCard.getParent() != rvGrid) {
-                        if (parentCard.getParent() instanceof View) {
-                            parentCard = (View) parentCard.getParent();
-                        } else {
-                            parentCard = null;
-                            break;
+                if (keyCode == KeyEvent.KEYCODE_DPAD_UP && isFocusInTopGridRow(focus)) {
+                    if (etSearch != null && etSearch.requestFocus()) {
+                        return true;
+                    }
+                }
+            } else if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+                // Pastikan Hero/grid baris atas mudah naik ke pagination/topbar & turun kembali ke konten
+                if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                    boolean subVisible = scrollSubFilters != null && scrollSubFilters.getVisibility() == View.VISIBLE
+                            && layoutSubChips != null && layoutSubChips.getChildCount() > 0;
+                    if (isFocusInTopGridRow(focus)) {
+                        if (!subVisible && focusTopBarControl()) {
+                            return true;
+                        }
+                    } else if (subVisible && isViewInside(focus, layoutSubChips)) {
+                        if (focusTopBarControl()) {
+                            return true;
                         }
                     }
-                    if (parentCard != null && parentCard.getParent() == rvGrid) {
-                        int pos = rvGrid.getChildAdapterPosition(parentCard);
-                        if (pos >= 0 && pos < calculateGridSpan()) {
-                            if (etSearch != null && etSearch.requestFocus()) {
-                                return true;
+                } else if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    if (focus == btnPrevPage || focus == btnNextPage || focus == btnClearHistoryAll) {
+                        if (scrollSubFilters != null && scrollSubFilters.getVisibility() == View.VISIBLE
+                                && layoutSubChips != null && layoutSubChips.getChildCount() > 0) {
+                            for (int i = 0; i < layoutSubChips.getChildCount(); i++) {
+                                View chip = layoutSubChips.getChildAt(i);
+                                if (chip != null && chip.isFocusable() && chip.requestFocus()) {
+                                    return true;
+                                }
                             }
+                        }
+                        if (focusFirstGridItem()) {
+                            return true;
                         }
                     }
                 }

@@ -850,7 +850,9 @@ public class DetailActivity extends AppCompatActivity {
                 });
                 tab.setOnKeyListener((v, keyCode, event) -> {
                     if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
-                        if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT && rangeIdx == 0) {
+                        if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP) {
+                            return true;
+                        } else if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT && rangeIdx == 0) {
                             if (btnBookmark != null && btnBookmark.requestFocus()) {
                                 return true;
                             } else if (btnPlayPrimary != null && btnPlayPrimary.requestFocus()) {

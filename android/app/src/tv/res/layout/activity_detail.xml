@@ -68,6 +68,8 @@
                         android:padding="9dp"
                         android:clickable="true"
                         android:focusable="true"
+                        android:nextFocusDown="@+id/btn_play_primary"
+                        android:nextFocusRight="@+id/rv_detail_episodes"
                         android:contentDescription="Kembali" />
 
                     <TextView
@@ -206,6 +208,8 @@
                         app:cornerRadius="24dp"
                         android:clickable="true"
                         android:focusable="true"
+                        android:nextFocusUp="@+id/btn_detail_back"
+                        android:nextFocusDown="@+id/tv_synopsis_toggle"
                         android:nextFocusRight="@+id/btn_toggle_bookmark"
                         android:stateListAnimator="@null" />
 
@@ -225,6 +229,8 @@
                         android:paddingHorizontal="16dp"
                         android:clickable="true"
                         android:focusable="true"
+                        android:nextFocusUp="@+id/btn_detail_back"
+                        android:nextFocusDown="@+id/tv_synopsis_toggle"
                         android:nextFocusLeft="@+id/btn_play_primary"
                         android:nextFocusRight="@+id/rv_detail_episodes"
                         android:stateListAnimator="@null" />
@@ -283,6 +289,7 @@
                             android:fontFamily="sans-serif-bold"
                             android:clickable="true"
                             android:focusable="true"
+                            android:nextFocusUp="@+id/btn_play_primary"
                             android:nextFocusRight="@+id/rv_detail_episodes"
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp" />
