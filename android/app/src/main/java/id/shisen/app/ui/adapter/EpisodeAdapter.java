@@ -95,11 +95,10 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
         boolean isMobile = !id.shisen.app.ui.player.PlayerKeys.isTv();
 
         if (isMobile) {
-            float d = context.getResources().getDisplayMetrics().density;
             holder.card.setCardBackgroundColor(android.graphics.Color.TRANSPARENT);
             holder.card.setStrokeWidth(0);
             holder.card.setCardElevation(0f);
-            holder.card.setRadius(10f * d);
+            holder.card.setRadius(0f);
             if (holder.layoutBody != null) {
                 holder.layoutBody.setDuplicateParentStateEnabled(true);
                 id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(

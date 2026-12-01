@@ -719,10 +719,10 @@ public class AnimeThemeManager {
         return wrapRipple(base, withAlpha(accent, 0x30), r);
     }
 
-    /** Tile episode frosted glass dengan aksen warna tema aktif khusus untuk flavor Mobile. */
+    /** Tile episode frosted glass 0dp dengan aksen warna tema aktif khusus untuk flavor Mobile. */
     public static Drawable createMobileGlassEpisodeTileDrawable(Context context, boolean isCurrent, boolean isWatched) {
         float d = density(context);
-        float r = 10f * d;
+        float r = 0f;
         int accent = getPrimaryAccentColor(context);
         int surface = getSurfaceColor(context);
         int hpGreen = 0xFF22C55E;
