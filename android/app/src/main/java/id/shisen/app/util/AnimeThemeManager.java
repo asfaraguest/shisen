@@ -719,6 +719,35 @@ public class AnimeThemeManager {
         return wrapRipple(base, withAlpha(accent, 0x30), r);
     }
 
+    /** Tile episode frosted glass dengan aksen warna tema aktif khusus untuk flavor Mobile. */
+    public static Drawable createMobileGlassEpisodeTileDrawable(Context context, boolean isCurrent, boolean isWatched) {
+        float d = density(context);
+        float r = 10f * d;
+        int accent = getPrimaryAccentColor(context);
+        int surface = getSurfaceColor(context);
+        int hpGreen = 0xFF22C55E;
+
+        int[] bgColors;
+        int strokePx;
+        int strokeColor;
+        if (isCurrent) {
+            bgColors = new int[]{withAlpha(accent, 0x52), withAlpha(surface, 0x99)};
+            strokePx = Math.max(2, Math.round(1.5f * d));
+            strokeColor = accent;
+        } else if (isWatched) {
+            bgColors = new int[]{withAlpha(surface, 0x6E), withAlpha(hpGreen, 0x18)};
+            strokePx = Math.max(1, Math.round(1.0f * d));
+            strokeColor = withAlpha(hpGreen, 0x80);
+        } else {
+            bgColors = new int[]{withAlpha(surface, 0x8A), withAlpha(accent, 0x1E)};
+            strokePx = Math.max(1, Math.round(1.1f * d));
+            strokeColor = blendArgb(0x55FFFFFF, accent, 0.55f);
+        }
+
+        LayerDrawable glass = buildGlassLayer(r, bgColors, strokePx, strokeColor);
+        return wrapRipple(glass, withAlpha(accent, 0x38), r);
+    }
+
     /** Menerapkan aksen garis vertikal kiri & siku L-bracket ala System Menu SAO pada MaterialCardView (0dp). */
     public static void applySaoCardAccentFrame(
             com.google.android.material.card.MaterialCardView card,

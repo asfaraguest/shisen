@@ -92,18 +92,19 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
         int border = id.shisen.app.util.AnimeThemeManager.getBorderColor(context);
         int surface = id.shisen.app.util.AnimeThemeManager.getSurfaceColor(context);
         int activeSurface = androidx.core.graphics.ColorUtils.blendARGB(surface, accent, 0.20f);
-        boolean sao = id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled();
+        boolean isMobile = !id.shisen.app.ui.player.PlayerKeys.isTv();
 
-        if (sao) {
+        if (isMobile) {
+            float d = context.getResources().getDisplayMetrics().density;
             holder.card.setCardBackgroundColor(android.graphics.Color.TRANSPARENT);
             holder.card.setStrokeWidth(0);
             holder.card.setCardElevation(0f);
-            holder.card.setRadius(0f);
+            holder.card.setRadius(10f * d);
             if (holder.layoutBody != null) {
                 holder.layoutBody.setDuplicateParentStateEnabled(true);
                 id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                         holder.layoutBody,
-                        id.shisen.app.util.AnimeThemeManager.createSaoEpisodeTileDrawable(
+                        id.shisen.app.util.AnimeThemeManager.createMobileGlassEpisodeTileDrawable(
                                 context, isCurrent, ep.isWatched));
             }
             if (isCurrent) {
