@@ -16,6 +16,18 @@ import id.shisen.app.util.TitleMatcher;
 public class StreamResolver {
 
     private static final Map<String, String> slugCache = new ConcurrentHashMap<>();
+    private static final java.util.Set<String> failedHiAnimeKeys = ConcurrentHashMap.newKeySet();
+
+    private static String buildAnimeCacheKey(Anime anime) {
+        if (anime == null) return "";
+        if (anime.id > 0) return String.valueOf(anime.id);
+        return anime.slug != null ? anime.slug.toLowerCase(Locale.US).trim() : "";
+    }
+
+    private static void markHiAnimeFailed(Anime anime) {
+        String k = buildAnimeCacheKey(anime);
+        if (!k.isEmpty()) failedHiAnimeKeys.add(k);
+    }
 
     public static void cacheSlug(String key, String hiAnimeSlug) {
         if (key != null && hiAnimeSlug != null && !hiAnimeSlug.isEmpty()) {
@@ -230,6 +242,12 @@ public class StreamResolver {
             return;
         }
 
+        String failKey = buildAnimeCacheKey(anime);
+        if (!failKey.isEmpty() && failedHiAnimeKeys.contains(failKey)) {
+            callback.onError(new IOException("HiAnime dilewati (negative cache)"));
+            return;
+        }
+
         // Fast-path 1b: Periksa FeedCache apakah daftar episode anime ini sudah pernah tersimpan dengan epId HiAnime
         FeedCache feedCache = FeedCache.getInstance(null);
         if (feedCache != null && anime.slug != null) {
@@ -342,16 +360,19 @@ public class StreamResolver {
                         if (anime.id > 0) cacheSlug(String.valueOf(anime.id), picked2);
                         fetchHiAnimeEpAndResolve(picked2, anime, episode, callback);
                     } else {
+                        markHiAnimeFailed(anime);
                         callback.onError(new IOException("Judul tidak cocok di HiAnime"));
                     }
                 }
 
                 @Override
                 public void onError(Throwable t) {
+                    markHiAnimeFailed(anime);
                     callback.onError(t);
                 }
             });
         } else {
+            markHiAnimeFailed(anime);
             callback.onError(new IOException("Anime tidak ditemukan di HiAnime"));
         }
     }
@@ -365,6 +386,7 @@ public class StreamResolver {
             @Override
             public void onSuccess(List<Episode> episodes) {
                 if (episodes == null || episodes.isEmpty()) {
+                    markHiAnimeFailed(anime);
                     callback.onError(new IOException("Daftar episode kosong di HiAnime"));
                     return;
                 }
@@ -416,6 +438,7 @@ public class StreamResolver {
 
             @Override
             public void onError(Throwable t) {
+                markHiAnimeFailed(anime);
                 callback.onError(t);
             }
         });

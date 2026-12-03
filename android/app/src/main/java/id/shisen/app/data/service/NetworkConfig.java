@@ -67,7 +67,8 @@ public final class NetworkConfig {
             "eclipseharbor.xyz",
             "silverhaze.xyz",
             "velvet.xyz",
-            "aurora.xyz"
+            "aurora.xyz",
+            "distantdaydreams.org"
     )));
 
     /**

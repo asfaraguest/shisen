@@ -47,5 +47,6 @@ public class NetworkConfigTest {
 
         // Subtitle track pada edge CDN
         assertTrue(NetworkConfig.isMegaCdnHost("sub-edge.shiora.xyz", "/subtitles/eng-1.vtt", "https://sub-edge.shiora.xyz/subtitles/eng-1.vtt"));
+        assertTrue(NetworkConfig.isMegaCdnHost("315nk.distantdaydreams.org", "/anime/abc/subtitles/track_0_DATS_eng.vtt", "https://315nk.distantdaydreams.org/anime/abc/subtitles/track_0_DATS_eng.vtt"));
     }
 }
