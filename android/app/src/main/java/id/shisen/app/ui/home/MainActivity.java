@@ -560,6 +560,13 @@ public class MainActivity extends AppCompatActivity {
         tvCurrentMenuBadge = findViewById(R.id.tv_current_menu_badge);
         pbLoading = findViewById(R.id.pb_header_loading);
         btnSearchTrigger = findViewById(R.id.btn_search_trigger);
+        View btnDownloadsTrigger = findViewById(R.id.btn_downloads_trigger);
+        if (btnDownloadsTrigger != null) {
+            btnDownloadsTrigger.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                id.shisen.app.ui.dialog.DownloadsDialog.show(this);
+            });
+        }
 
         layoutTopSearchFluid = findViewById(R.id.layout_top_search_fluid);
         btnCollapseSearch = findViewById(R.id.btn_collapse_search);

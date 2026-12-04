@@ -485,4 +485,35 @@
     <string name="schedule_tomorrow_format">Mañana, %1$s</string>
     <string name="detail_airing_schedule_format">📅 Horario: Ep %1$d estreno %2$s</string>
     <string name="detail_airing_schedule_no_ep_format">📅 Horario: Estreno %1$s</string>
+
+    <!-- Episode Downloads & Storage Redirection -->
+    <string name="download_channel_name">Descargas de Episodios</string>
+    <string name="download_channel_desc">Progreso de descarga de episodios sin conexión</string>
+    <string name="downloads_manager_title">Gestor de Descargas</string>
+    <string name="downloads_empty">Aún no hay episodios descargados.\nMantén pulsado un episodio en detalles para descargar.</string>
+    <string name="download_action_download">Descargar Offline</string>
+    <string name="download_action_pause">Pausar Descarga</string>
+    <string name="download_action_resume">Reanudar Descarga</string>
+    <string name="download_action_delete">Eliminar Descarga</string>
+    <string name="download_action_play">Reproducir Offline</string>
+    <string name="download_batch_button">Descargar</string>
+    <string name="download_status_queued">En cola…</string>
+    <string name="download_status_downloading">Descargando %1$d%%</string>
+    <string name="download_status_paused">Pausado (%1$d%%)</string>
+    <string name="download_status_completed">Listo Offline</string>
+    <string name="download_status_failed">Error al descargar</string>
+    <string name="download_toast_started">Iniciando descarga del Episodio %1$d…</string>
+    <string name="download_toast_deleted">Descarga del Episodio %1$d eliminada</string>
+    <string name="storage_title">Ubicación de Almacenamiento</string>
+    <string name="storage_internal">Almacenamiento Interno</string>
+    <string name="storage_sdcard">Tarjeta SD Externa</string>
+    <string name="storage_sdcard_unavailable">Tarjeta SD Externa (No detectada)</string>
+    <string name="storage_free_format">Libre: %1$s · Usado: %2$s</string>
+    <string name="storage_migrate_title">¿Mover Datos Descargados?</string>
+    <string name="storage_migrate_message">Hay %1$s de datos descargados. ¿Mover a %2$s ahora?</string>
+    <string name="storage_migrate_now">Mover Datos</string>
+    <string name="storage_migrate_progress">Moviendo descargas (%1$d%%)…</string>
+    <string name="storage_migrate_success">Almacenamiento cambiado a %1$s</string>
+    <string name="storage_migrate_failed">Error al mover: %1$s</string>
+    <string name="settings_manage_downloads">Gestionar Descargas Offline</string>
 </resources>

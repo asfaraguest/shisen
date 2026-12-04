@@ -89,6 +89,8 @@ public class DetailActivity extends AppCompatActivity {
 
     private Anime anime;
     private EpisodeAdapter episodeAdapter;
+    private final id.shisen.app.data.download.EpisodeDownloadManager.DownloadListener downloadListener =
+            this::refreshDownloadStates;
     private final List<Episode> episodeList = new ArrayList<>();
     private final List<Episode> allEpisodeList = new ArrayList<>();
     private HorizontalScrollView scrollEpisodeRanges;
@@ -156,6 +158,8 @@ public class DetailActivity extends AppCompatActivity {
         applyDetailTheme();
         updateBookmarkUI();
         refreshWatchedStates();
+        refreshDownloadStates();
+        id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).addListener(downloadListener);
         restoreFallbackFocus();
     }
 
@@ -681,6 +685,69 @@ public class DetailActivity extends AppCompatActivity {
         rvEpisodes.setAdapter(episodeAdapter);
 
         episodeAdapter.setListener((episode, position) -> launchPlayerForEpisode(episode));
+        episodeAdapter.setLongClickListener((episode, position) -> showEpisodeActionDialog(episode));
+        refreshDownloadStates();
+    }
+
+    private void refreshDownloadStates() {
+        if (episodeAdapter == null || anime == null || anime.slug == null) return;
+        java.util.List<MenatapDatabase.DownloadRecord> list =
+                MenatapDatabase.getInstance(this).getDownloadsByAnime(anime.slug);
+        java.util.Map<Integer, MenatapDatabase.DownloadRecord> map = new java.util.HashMap<>();
+        for (MenatapDatabase.DownloadRecord rec : list) {
+            map.put(rec.epNumber, rec);
+        }
+        episodeAdapter.setDownloadMap(map);
+    }
+
+    private void showEpisodeActionDialog(Episode ep) {
+        if (ep == null || anime == null || isFinishing() || isDestroyed()) return;
+        String dlId = MenatapDatabase.buildDownloadId(anime.slug, ep.number);
+        MenatapDatabase.DownloadRecord rec = MenatapDatabase.getInstance(this).getDownloadById(dlId);
+
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        java.util.List<Runnable> actions = new java.util.ArrayList<>();
+
+        if (rec != null && rec.status == MenatapDatabase.DownloadRecord.STATUS_COMPLETED) {
+            labels.add(getString(R.string.download_action_play));
+            actions.add(() -> launchPlayerForEpisode(ep));
+            labels.add(getString(R.string.download_action_delete));
+            actions.add(() -> {
+                id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).removeDownload(dlId);
+                Toast.makeText(this, getString(R.string.download_toast_deleted, ep.number), Toast.LENGTH_SHORT).show();
+            });
+        } else if (rec != null && (rec.status == MenatapDatabase.DownloadRecord.STATUS_DOWNLOADING
+                || rec.status == MenatapDatabase.DownloadRecord.STATUS_QUEUED)) {
+            labels.add(getString(R.string.download_action_pause));
+            actions.add(() -> id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).pauseDownload(dlId));
+            labels.add(getString(R.string.download_action_delete));
+            actions.add(() -> id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).removeDownload(dlId));
+        } else if (rec != null && rec.status == MenatapDatabase.DownloadRecord.STATUS_PAUSED) {
+            labels.add(getString(R.string.download_action_resume));
+            actions.add(() -> id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).resumeDownload(dlId));
+            labels.add(getString(R.string.download_action_delete));
+            actions.add(() -> id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).removeDownload(dlId));
+        } else {
+            labels.add(getString(R.string.download_action_download));
+            actions.add(() -> {
+                Toast.makeText(this, getString(R.string.download_toast_started, ep.number), Toast.LENGTH_SHORT).show();
+                id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this)
+                        .enqueueDownload(anime, ep, (started, msg) -> {
+                            if (!started && msg != null && !isFinishing()) {
+                                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+                            }
+                        });
+            });
+        }
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Episode " + ep.number)
+                .setItems(labels.toArray(new String[0]), (d, which) -> {
+                    if (which >= 0 && which < actions.size()) {
+                        actions.get(which).run();
+                    }
+                })
+                .show();
     }
 
     @Override
@@ -772,6 +839,8 @@ public class DetailActivity extends AppCompatActivity {
             allEpisodeList.addAll(fullList);
         }
         refreshWatchedStates();
+        refreshDownloadStates();
+        id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).addListener(downloadListener);
         restoreFallbackFocus();
 
         if (allEpisodeList.size() <= 50) {
@@ -1335,6 +1404,7 @@ public class DetailActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).removeListener(downloadListener);
         if (isFinishing()) {
             DetailDataHolder.clear();
         }

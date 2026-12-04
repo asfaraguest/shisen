@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_chip_frost_inactive"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="10dp"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_dl_anime_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/text_frost_bright"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-bold" />
+
+        <TextView
+            android:id="@+id/tv_dl_ep_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/text_frost_dim"
+            android:textSize="11sp" />
+
+        <ProgressBar
+            android:id="@+id/pb_dl_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="6dp"
+            android:max="100"
+            android:progressTint="@color/accent_glacial" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/btn_dl_action"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_chip_frost_inactive"
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:textColor="@color/accent_glacial"
+        android:textSize="11sp"
+        android:fontFamily="sans-serif-bold"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <TextView
+        android:id="@+id/btn_dl_delete"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_badge_danger"
+        android:gravity="center"
+        android:text="✕"
+        android:textColor="#EF4444"
+        android:textSize="12sp"
+        android:fontFamily="sans-serif-bold"
+        android:clickable="true"
+        android:focusable="true" />
+
+</LinearLayout>

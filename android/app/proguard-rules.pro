@@ -13,6 +13,7 @@
 -keep class id.shisen.app.data.db.** { *; }
 -keep class id.shisen.app.data.service.** { *; }
 -keep class id.shisen.app.data.subtitle.** { *; }
+-keep class id.shisen.app.data.download.** { *; }
 -keep class id.shisen.app.util.** { *; }
 -keep class id.shisen.app.ui.** { *; }
 

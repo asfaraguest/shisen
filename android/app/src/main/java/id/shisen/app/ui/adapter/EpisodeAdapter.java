@@ -29,10 +29,16 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
         void onEpisodeClick(Episode episode, int position);
     }
 
+    public interface OnEpisodeLongClickListener {
+        void onEpisodeLongClick(Episode episode, int position);
+    }
+
     private final Context context;
     private final List<Episode> items = new ArrayList<>();
+    private final java.util.Map<Integer, id.shisen.app.data.db.MenatapDatabase.DownloadRecord> downloadMap = new java.util.HashMap<>();
     private int currentPlayingNumber = -1;
     private OnEpisodeClickListener listener;
+    private OnEpisodeLongClickListener longClickListener;
 
     public EpisodeAdapter(Context context) {
         this.context = context;
@@ -40,6 +46,18 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
 
     public void setListener(OnEpisodeClickListener listener) {
         this.listener = listener;
+    }
+
+    public void setLongClickListener(OnEpisodeLongClickListener longClickListener) {
+        this.longClickListener = longClickListener;
+    }
+
+    public void setDownloadMap(java.util.Map<Integer, id.shisen.app.data.db.MenatapDatabase.DownloadRecord> map) {
+        downloadMap.clear();
+        if (map != null) {
+            downloadMap.putAll(map);
+        }
+        notifyDataSetChanged();
     }
 
     public void setData(List<Episode> newItems) {
@@ -162,6 +180,24 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
 
         attachSpringTouchFeedback(holder.card);
 
+        id.shisen.app.data.db.MenatapDatabase.DownloadRecord dl = downloadMap.get(ep.number);
+        if (dl != null && !isCurrent) {
+            holder.tvStatusBadge.setVisibility(View.VISIBLE);
+            if (dl.status == id.shisen.app.data.db.MenatapDatabase.DownloadRecord.STATUS_COMPLETED) {
+                holder.tvStatusBadge.setText(ep.isWatched ? "✓ OFFLINE" : "OFFLINE");
+                holder.tvStatusBadge.setTextColor(accent);
+            } else if (dl.status == id.shisen.app.data.db.MenatapDatabase.DownloadRecord.STATUS_DOWNLOADING) {
+                holder.tvStatusBadge.setText("↓ " + dl.progress + "%");
+                holder.tvStatusBadge.setTextColor(accent);
+            } else if (dl.status == id.shisen.app.data.db.MenatapDatabase.DownloadRecord.STATUS_QUEUED) {
+                holder.tvStatusBadge.setText("↓ …");
+                holder.tvStatusBadge.setTextColor(accent);
+            } else if (dl.status == id.shisen.app.data.db.MenatapDatabase.DownloadRecord.STATUS_PAUSED) {
+                holder.tvStatusBadge.setText("❚❚ " + dl.progress + "%");
+                holder.tvStatusBadge.setTextColor(ContextCompat.getColor(context, R.color.text_frost_subtle));
+            }
+        }
+
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
             holder.card.setOnKeyListener((v, keyCode, event) -> {
                 if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
@@ -214,6 +250,15 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
             if (listener != null) {
                 listener.onEpisodeClick(ep, holder.getBindingAdapterPosition());
             }
+        });
+
+        holder.card.setOnLongClickListener(v -> {
+            if (longClickListener != null) {
+                HapticHelper.performClick(v);
+                longClickListener.onEpisodeLongClick(ep, holder.getBindingAdapterPosition());
+                return true;
+            }
+            return false;
         });
     }
 

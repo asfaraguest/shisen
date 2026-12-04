@@ -485,4 +485,35 @@
     <string name="schedule_tomorrow_format">Besok, %1$s</string>
     <string name="detail_airing_schedule_format">📅 Jadwal Rilis: Ep %1$d tayang %2$s</string>
     <string name="detail_airing_schedule_no_ep_format">📅 Jadwal Rilis: Tayang %1$s</string>
+
+    <!-- Episode Downloads & Storage Redirection -->
+    <string name="download_channel_name">Unduhan Episode</string>
+    <string name="download_channel_desc">Progres pengunduhan episode anime untuk mode offline</string>
+    <string name="downloads_manager_title">Manajer Unduhan</string>
+    <string name="downloads_empty">Belum ada episode yang diunduh.\nTahan lama (long-press) episode di halaman detail untuk mengunduh.</string>
+    <string name="download_action_download">Unduh Offline</string>
+    <string name="download_action_pause">Jeda Unduhan</string>
+    <string name="download_action_resume">Lanjutkan Unduhan</string>
+    <string name="download_action_delete">Hapus Unduhan</string>
+    <string name="download_action_play">Putar Offline</string>
+    <string name="download_batch_button">Unduh</string>
+    <string name="download_status_queued">Mengantre…</string>
+    <string name="download_status_downloading">Mengunduh %1$d%%</string>
+    <string name="download_status_paused">Dijeda (%1$d%%)</string>
+    <string name="download_status_completed">Offline Siap</string>
+    <string name="download_status_failed">Gagal Unduh</string>
+    <string name="download_toast_started">Memulai unduhan Episode %1$d…</string>
+    <string name="download_toast_deleted">Unduhan Episode %1$d dihapus</string>
+    <string name="storage_title">Lokasi Penyimpanan Unduhan</string>
+    <string name="storage_internal">Penyimpanan Internal</string>
+    <string name="storage_sdcard">SD Card Eksternal</string>
+    <string name="storage_sdcard_unavailable">SD Card Eksternal (Tidak Terdeteksi)</string>
+    <string name="storage_free_format">Tersedia: %1$s · Terpakai Shisen: %2$s</string>
+    <string name="storage_migrate_title">Pindahkan Data Unduhan?</string>
+    <string name="storage_migrate_message">Terdapat data unduhan sebesar %1$s. Pindahkan ke %2$s sekarang?</string>
+    <string name="storage_migrate_now">Pindahkan</string>
+    <string name="storage_migrate_progress">Memindahkan unduhan (%1$d%%)…</string>
+    <string name="storage_migrate_success">Penyimpanan dialihkan ke %1$s</string>
+    <string name="storage_migrate_failed">Gagal memindahkan: %1$s</string>
+    <string name="settings_manage_downloads">Kelola Unduhan Offline</string>
 </resources>

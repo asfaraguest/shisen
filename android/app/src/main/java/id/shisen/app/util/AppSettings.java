@@ -18,6 +18,10 @@ public class AppSettings {
     public static final String KEY_SAFE_MODE = "safe_mode_enabled";
     public static final String KEY_HAPTIC_ENABLED = "haptic_enabled";
     public static final String KEY_DEFAULT_SUB_LANG = "pref_default_sub_lang";
+    public static final String KEY_DOWNLOAD_STORAGE_TYPE = "pref_download_storage_type";
+
+    public static final String STORAGE_INTERNAL = "internal";
+    public static final String STORAGE_SDCARD = "sdcard";
 
     public static final String SUB_LANG_ID = "id";
     public static final String SUB_LANG_EN = "en";
@@ -147,5 +151,18 @@ public class AppSettings {
             }
         }
         return filtered;
+    }
+
+    public static String getDownloadStorageType(Context context) {
+        SharedPreferences sp = getPrefs(context);
+        return sp != null ? sp.getString(KEY_DOWNLOAD_STORAGE_TYPE, STORAGE_INTERNAL) : STORAGE_INTERNAL;
+    }
+
+    public static void setDownloadStorageType(Context context, String storageType) {
+        SharedPreferences sp = getPrefs(context);
+        if (sp != null) {
+            sp.edit().putString(KEY_DOWNLOAD_STORAGE_TYPE,
+                    STORAGE_SDCARD.equals(storageType) ? STORAGE_SDCARD : STORAGE_INTERNAL).apply();
+        }
     }
 }

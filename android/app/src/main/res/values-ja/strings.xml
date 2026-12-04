@@ -485,4 +485,35 @@
     <string name="schedule_tomorrow_format">明日 %1$s</string>
     <string name="detail_airing_schedule_format">📅 放送予定: 第%1$d話 %2$s</string>
     <string name="detail_airing_schedule_no_ep_format">📅 放送予定: %1$s</string>
+
+    <!-- Episode Downloads & Storage Redirection -->
+    <string name="download_channel_name">エピソードのダウンロード</string>
+    <string name="download_channel_desc">オフライン再生用アニメのダウンロード進行状況</string>
+    <string name="downloads_manager_title">ダウンロード管理</string>
+    <string name="downloads_empty">ダウンロード済みのエピソードはありません。\n詳細画面でエピソードを長押ししてダウンロードできます。</string>
+    <string name="download_action_download">オフライン保存</string>
+    <string name="download_action_pause">一時停止</string>
+    <string name="download_action_resume">再開</string>
+    <string name="download_action_delete">削除</string>
+    <string name="download_action_play">オフライン再生</string>
+    <string name="download_batch_button">保存</string>
+    <string name="download_status_queued">待機中…</string>
+    <string name="download_status_downloading">ダウンロード中 %1$d%%</string>
+    <string name="download_status_paused">一時停止 (%1$d%%)</string>
+    <string name="download_status_completed">オフライン再生可能</string>
+    <string name="download_status_failed">ダウンロード失敗</string>
+    <string name="download_toast_started">第%1$d話のダウンロードを開始します…</string>
+    <string name="download_toast_deleted">第%1$d話のダウンロードを削除しました</string>
+    <string name="storage_title">保存先ストレージ</string>
+    <string name="storage_internal">内部ストレージ</string>
+    <string name="storage_sdcard">外部 SD カード</string>
+    <string name="storage_sdcard_unavailable">外部 SD カード (未検出)</string>
+    <string name="storage_free_format">空き: %1$s · 使用中: %2$s</string>
+    <string name="storage_migrate_title">データを移動しますか？</string>
+    <string name="storage_migrate_message">%1$s のデータがあります。%2$s へ移動しますか？</string>
+    <string name="storage_migrate_now">移動する</string>
+    <string name="storage_migrate_progress">データを移動中 (%1$d%%)…</string>
+    <string name="storage_migrate_success">保存先を %1$s に変更しました</string>
+    <string name="storage_migrate_failed">移動に失敗しました: %1$s</string>
+    <string name="settings_manage_downloads">オフラインダウンロード管理</string>
 </resources>

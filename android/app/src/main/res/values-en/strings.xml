@@ -485,4 +485,35 @@
     <string name="schedule_tomorrow_format">Tomorrow, %1$s</string>
     <string name="detail_airing_schedule_format">📅 Schedule: Ep %1$d airs %2$s</string>
     <string name="detail_airing_schedule_no_ep_format">📅 Schedule: Airs %1$s</string>
+
+    <!-- Episode Downloads & Storage Redirection -->
+    <string name="download_channel_name">Episode Downloads</string>
+    <string name="download_channel_desc">Offline anime episode download progress</string>
+    <string name="downloads_manager_title">Downloads Manager</string>
+    <string name="downloads_empty">No downloaded episodes yet.\nLong-press any episode on the detail page to download.</string>
+    <string name="download_action_download">Download Offline</string>
+    <string name="download_action_pause">Pause Download</string>
+    <string name="download_action_resume">Resume Download</string>
+    <string name="download_action_delete">Delete Download</string>
+    <string name="download_action_play">Play Offline</string>
+    <string name="download_batch_button">Download</string>
+    <string name="download_status_queued">Queued…</string>
+    <string name="download_status_downloading">Downloading %1$d%%</string>
+    <string name="download_status_paused">Paused (%1$d%%)</string>
+    <string name="download_status_completed">Offline Ready</string>
+    <string name="download_status_failed">Download Failed</string>
+    <string name="download_toast_started">Starting download for Episode %1$d…</string>
+    <string name="download_toast_deleted">Episode %1$d download deleted</string>
+    <string name="storage_title">Download Storage Location</string>
+    <string name="storage_internal">Internal Storage</string>
+    <string name="storage_sdcard">External SD Card</string>
+    <string name="storage_sdcard_unavailable">External SD Card (Not Detected)</string>
+    <string name="storage_free_format">Free: %1$s · Shisen Used: %2$s</string>
+    <string name="storage_migrate_title">Move Downloaded Data?</string>
+    <string name="storage_migrate_message">Found %1$s of downloaded data. Move it to %2$s now?</string>
+    <string name="storage_migrate_now">Move Data</string>
+    <string name="storage_migrate_progress">Moving downloads (%1$d%%)…</string>
+    <string name="storage_migrate_success">Storage switched to %1$s</string>
+    <string name="storage_migrate_failed">Migration failed: %1$s</string>
+    <string name="settings_manage_downloads">Manage Offline Downloads</string>
 </resources>

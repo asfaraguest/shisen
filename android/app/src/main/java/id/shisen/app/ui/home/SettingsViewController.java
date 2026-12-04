@@ -75,6 +75,9 @@ public class SettingsViewController {
     private TextView btnAiSave;
 
     // Section 5: Sistem & Pembaruan
+    private View cardSettingStorage;
+    private TextView tvCurrentStorageName;
+    private TextView btnManageDownloads;
     private View btnTrakteer;
     private TextView btnCheckUpdate;
     private TextView btnClearCache;
@@ -122,6 +125,9 @@ public class SettingsViewController {
         btnAiSave = root.findViewById(R.id.btn_settings_ai_save);
 
         // Support & Update
+        cardSettingStorage = root.findViewById(R.id.card_setting_storage);
+        tvCurrentStorageName = root.findViewById(R.id.tv_current_storage_name);
+        btnManageDownloads = root.findViewById(R.id.btn_settings_manage_downloads);
         btnTrakteer = root.findViewById(R.id.btn_settings_trakteer);
         btnCheckUpdate = root.findViewById(R.id.btn_settings_check_update);
         btnClearCache = root.findViewById(R.id.btn_settings_clear_cache);
@@ -572,6 +578,20 @@ public class SettingsViewController {
             });
         }
 
+        if (cardSettingStorage != null) {
+            cardSettingStorage.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                SettingsDialog.showStorageLocationDialog(host, this::refreshUI);
+            });
+        }
+
+        if (btnManageDownloads != null) {
+            btnManageDownloads.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                id.shisen.app.ui.dialog.DownloadsDialog.show(host);
+            });
+        }
+
         if (btnCheckUpdate != null) {
             btnCheckUpdate.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
@@ -608,6 +628,7 @@ public class SettingsViewController {
                 etAiKey, etAiModel,
                 btnTogglePromptBox, etAiPrompt, btnResetPrompt,
                 btnAiClear, btnAiSave,
+                cardSettingStorage, btnManageDownloads,
                 btnCheckUpdate, btnClearCache
         };
 
@@ -640,6 +661,7 @@ public class SettingsViewController {
                 switchSafeMode,
                 etAiKey, etAiModel,
                 btnTogglePromptBox, etAiPrompt, btnResetPrompt,
+                cardSettingStorage, btnManageDownloads,
                 btnCheckUpdate, btnClearCache
         };
 
@@ -707,6 +729,10 @@ public class SettingsViewController {
         // Safe mode & Haptic switches
         if (switchSafeMode != null) switchSafeMode.setChecked(AppSettings.isSafeMode(host));
         if (switchHaptic != null) switchHaptic.setChecked(AppSettings.isHapticEnabled(host));
+
+        if (tvCurrentStorageName != null) {
+            tvCurrentStorageName.setText(SettingsDialog.formatActiveStorageSummary(host));
+        }
 
         applyTheme();
     }

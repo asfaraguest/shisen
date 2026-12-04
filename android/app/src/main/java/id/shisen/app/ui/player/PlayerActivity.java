@@ -1941,6 +1941,21 @@ public class PlayerActivity extends AppCompatActivity {
         }
 
         final int reqSeq = ++streamLoadSeq;
+        if (preferredServer == null && anime != null) {
+            MenatapDatabase.DownloadRecord offlineRec = MenatapDatabase.getInstance(this).getDownload(anime.slug, ep.number);
+            if (offlineRec != null
+                    && offlineRec.status == MenatapDatabase.DownloadRecord.STATUS_COMPLETED
+                    && offlineRec.streamUrl != null && !offlineRec.streamUrl.isEmpty()) {
+                StreamSource offlineSource = new StreamSource(offlineRec.streamUrl, "Offline", "Offline", offlineRec.isHls);
+                offlineSource.headers = id.shisen.app.data.download.EpisodeDownloadManager.parseHeadersJson(offlineRec.headersJson);
+                currentStreamSource = offlineSource;
+                tvPortraitCurrentEp.setText("Episode " + ep.number + " · Offline");
+                tvSubStatus.setText("Offline Cache");
+                startExoPlayback(offlineSource, ep, explicitResumeMs);
+                loadLocalOfflineSubtitleIfPresent(offlineRec.subtitlePath);
+                return;
+            }
+        }
         StreamResolver.resolveWithServer(anime, ep, preferredServer, new StreamResolver.Callback() {
             @Override
             public void onSuccess(StreamSource source) {
@@ -2003,6 +2018,27 @@ public class PlayerActivity extends AppCompatActivity {
 
     private boolean isCurrentRawProvider() {
         return currentStreamSource != null && "archive".equalsIgnoreCase(currentStreamSource.provider);
+    }
+
+    private void loadLocalOfflineSubtitleIfPresent(String subtitlePath) {
+        if (subtitlePath == null || subtitlePath.isEmpty() || subtitleManager == null) return;
+        java.io.File f = new java.io.File(subtitlePath);
+        if (!f.exists() || !f.isFile()) return;
+        new Thread(() -> {
+            try {
+                byte[] bytes = java.nio.file.Files.readAllBytes(f.toPath());
+                String raw = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+                List<id.shisen.app.data.subtitle.SubtitleCue> cues =
+                        id.shisen.app.data.subtitle.SubtitleParser.parse(raw);
+                if (!cues.isEmpty()) {
+                    runOnUiThread(() -> {
+                        if (isActivityRunning && subtitleManager != null) {
+                            subtitleManager.setCustomCues(cues, "Offline");
+                        }
+                    });
+                }
+            } catch (Throwable ignored) {}
+        }).start();
     }
 
     private void loadDefaultSubtitle(List<SubtitleTrack> subtitles, String title, int episodeNumber) {
@@ -2071,7 +2107,12 @@ public class PlayerActivity extends AppCompatActivity {
                 .setDefaultRequestProperties(headers)
                 .setTransferListener(bandwidthMeter);
 
-        DefaultMediaSourceFactory msFactory = new DefaultMediaSourceFactory(okHttpFactory);
+        androidx.media3.datasource.DataSource.Factory mediaDataSourceFactory = new androidx.media3.datasource.cache.CacheDataSource.Factory()
+                .setCache(id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).getCache())
+                .setUpstreamDataSourceFactory(okHttpFactory)
+                .setCacheWriteDataSinkFactory(null);
+
+        DefaultMediaSourceFactory msFactory = new DefaultMediaSourceFactory(mediaDataSourceFactory);
         MediaItem.Builder mediaItemBuilder = new MediaItem.Builder().setUri(Uri.parse(source.url));
 
         MediaMetadata.Builder metaBuilder = new MediaMetadata.Builder();

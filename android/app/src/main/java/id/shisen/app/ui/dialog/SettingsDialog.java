@@ -312,7 +312,24 @@ public class SettingsDialog {
             if (btnClear instanceof com.google.android.material.button.MaterialButton) {
                 ((com.google.android.material.button.MaterialButton) btnClear).setStrokeColor(borderTint);
             }
-            Button btnCheckUpdate = root.findViewById(R.id.btn_settings_check_update);
+            Button btnStorageLoc = root.findViewById(R.id.btn_settings_storage_location);
+        if (btnStorageLoc != null) {
+            btnStorageLoc.setText(formatActiveStorageSummary(activity));
+            btnStorageLoc.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                showStorageLocationDialog(activity, () -> btnStorageLoc.setText(formatActiveStorageSummary(activity)));
+            });
+        }
+
+        Button btnManageDownloads = root.findViewById(R.id.btn_settings_manage_downloads);
+        if (btnManageDownloads != null) {
+            btnManageDownloads.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                DownloadsDialog.show(activity);
+            });
+        }
+
+        Button btnCheckUpdate = root.findViewById(R.id.btn_settings_check_update);
             if (btnCheckUpdate instanceof com.google.android.material.button.MaterialButton) {
                 ((com.google.android.material.button.MaterialButton) btnCheckUpdate).setStrokeColor(borderTint);
             }
@@ -580,6 +597,23 @@ public class SettingsDialog {
             tvVersion.setText("Shisen v" + BuildConfig.VERSION_NAME);
         }
 
+        Button btnStorageLoc = root.findViewById(R.id.btn_settings_storage_location);
+        if (btnStorageLoc != null) {
+            btnStorageLoc.setText(formatActiveStorageSummary(activity));
+            btnStorageLoc.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                showStorageLocationDialog(activity, () -> btnStorageLoc.setText(formatActiveStorageSummary(activity)));
+            });
+        }
+
+        Button btnManageDownloads = root.findViewById(R.id.btn_settings_manage_downloads);
+        if (btnManageDownloads != null) {
+            btnManageDownloads.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                DownloadsDialog.show(activity);
+            });
+        }
+
         Button btnCheckUpdate = root.findViewById(R.id.btn_settings_check_update);
         if (btnCheckUpdate != null) {
             btnCheckUpdate.setOnClickListener(v -> {
@@ -612,9 +646,137 @@ public class SettingsDialog {
         }
 
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+            if (btnStorageLoc != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnStorageLoc, 1.04f);
+            if (btnManageDownloads != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnManageDownloads, 1.04f);
             if (btnCheckUpdate != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnCheckUpdate, 1.04f);
             if (btnClearCache != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnClearCache, 1.04f);
             if (btnTrakteer != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnTrakteer, 1.04f);
         }
+    }
+
+    public static String formatActiveStorageSummary(Context ctx) {
+        String activeType = id.shisen.app.util.DownloadStorageHelper.getEffectiveStorageType(ctx);
+        String label = AppSettings.STORAGE_SDCARD.equals(activeType)
+                ? ctx.getString(R.string.storage_sdcard)
+                : ctx.getString(R.string.storage_internal);
+        String free = id.shisen.app.util.DownloadStorageHelper.formatBytes(
+                id.shisen.app.util.DownloadStorageHelper.getAvailableFreeBytes(ctx));
+        String used = id.shisen.app.util.DownloadStorageHelper.formatBytes(
+                id.shisen.app.util.DownloadStorageHelper.getUsedDownloadBytes(ctx));
+        return label + " · " + ctx.getString(R.string.storage_free_format, free, used);
+    }
+
+    public static void showStorageLocationDialog(Activity activity, Runnable onUpdated) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+
+        java.util.List<id.shisen.app.util.DownloadStorageHelper.StorageOption> options =
+                id.shisen.app.util.DownloadStorageHelper.getAvailableStorages(activity);
+        String currentType = id.shisen.app.util.DownloadStorageHelper.getEffectiveStorageType(activity);
+
+        String[] labels = new String[options.size()];
+        for (int i = 0; i < options.size(); i++) {
+            id.shisen.app.util.DownloadStorageHelper.StorageOption opt = options.get(i);
+            String baseLabel;
+            if (AppSettings.STORAGE_SDCARD.equals(opt.type)) {
+                baseLabel = opt.available
+                        ? activity.getString(R.string.storage_sdcard)
+                        : activity.getString(R.string.storage_sdcard_unavailable);
+            } else {
+                baseLabel = activity.getString(R.string.storage_internal);
+            }
+            if (opt.available) {
+                baseLabel += " (" + id.shisen.app.util.DownloadStorageHelper.formatBytes(opt.availableBytes) + " free)";
+            }
+            if (opt.type.equals(currentType)) {
+                baseLabel = "✓ " + baseLabel;
+            }
+            labels[i] = baseLabel;
+        }
+
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.storage_title)
+                .setItems(labels, (d, which) -> {
+                    id.shisen.app.util.DownloadStorageHelper.StorageOption picked = options.get(which);
+                    if (!picked.available) {
+                        Toast.makeText(activity, R.string.storage_sdcard_unavailable, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (picked.type.equals(currentType)) return;
+
+                    long usedBytes = id.shisen.app.util.DownloadStorageHelper.getUsedDownloadBytes(activity);
+                    String targetLabel = AppSettings.STORAGE_SDCARD.equals(picked.type)
+                            ? activity.getString(R.string.storage_sdcard)
+                            : activity.getString(R.string.storage_internal);
+
+                    if (usedBytes <= 0L) {
+                        id.shisen.app.data.download.EpisodeDownloadManager.getInstance(activity).releaseForMigration();
+                        AppSettings.setDownloadStorageType(activity, picked.type);
+                        id.shisen.app.data.download.EpisodeDownloadManager.getInstance(activity).reinitAfterMigration(picked.type);
+                        Toast.makeText(activity, activity.getString(R.string.storage_migrate_success, targetLabel), Toast.LENGTH_SHORT).show();
+                        if (onUpdated != null) onUpdated.run();
+                        return;
+                    }
+
+                    new AlertDialog.Builder(activity)
+                            .setTitle(R.string.storage_migrate_title)
+                            .setMessage(activity.getString(R.string.storage_migrate_message,
+                                    id.shisen.app.util.DownloadStorageHelper.formatBytes(usedBytes), targetLabel))
+                            .setPositiveButton(R.string.storage_migrate_now, (md, mw) ->
+                                    executeStorageMigration(activity, currentType, picked.type, targetLabel, onUpdated))
+                            .setNegativeButton(R.string.dialog_cancel, null)
+                            .show();
+                })
+                .setNegativeButton(R.string.dialog_close, null)
+                .show();
+    }
+
+    private static void executeStorageMigration(Activity activity, String fromType, String toType,
+                                                String targetLabel, Runnable onUpdated) {
+        AlertDialog progressDialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.storage_title)
+                .setMessage(activity.getString(R.string.storage_migrate_progress, 0))
+                .setCancelable(false)
+                .create();
+        progressDialog.show();
+
+        new Thread(() -> {
+            id.shisen.app.data.download.EpisodeDownloadManager edm =
+                    id.shisen.app.data.download.EpisodeDownloadManager.getInstance(activity);
+            edm.releaseForMigration();
+            boolean ok = id.shisen.app.util.DownloadStorageHelper.migrateDownloads(
+                    activity, fromType, toType,
+                    new id.shisen.app.util.DownloadStorageHelper.MigrationCallback() {
+                        @Override
+                        public void onProgress(int percent, String currentItem) {
+                            activity.runOnUiThread(() -> {
+                                if (progressDialog.isShowing()) {
+                                    progressDialog.setMessage(activity.getString(R.string.storage_migrate_progress, percent));
+                                }
+                            });
+                        }
+
+                        @Override
+                        public void onComplete(boolean success, String errorMessage) {
+                            edm.reinitAfterMigration(success ? toType : fromType);
+                            activity.runOnUiThread(() -> {
+                                if (progressDialog.isShowing()) progressDialog.dismiss();
+                                if (success) {
+                                    Toast.makeText(activity,
+                                            activity.getString(R.string.storage_migrate_success, targetLabel),
+                                            Toast.LENGTH_SHORT).show();
+                                    if (onUpdated != null) onUpdated.run();
+                                } else {
+                                    Toast.makeText(activity,
+                                            activity.getString(R.string.storage_migrate_failed,
+                                                    errorMessage != null ? errorMessage : "Error"),
+                                            Toast.LENGTH_LONG).show();
+                                }
+                            });
+                        }
+                    });
+            if (!ok && progressDialog.isShowing()) {
+                activity.runOnUiThread(progressDialog::dismiss);
+            }
+        }).start();
     }
 }

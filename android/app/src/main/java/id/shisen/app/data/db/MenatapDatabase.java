@@ -17,7 +17,7 @@ import id.shisen.app.data.model.Anime;
 public class MenatapDatabase extends SQLiteOpenHelper {
     private static final String TAG = "ShisenDatabase";
     private static final String DATABASE_NAME = "menatap.db";
-    private static final int DATABASE_VERSION = 3; // Dinaikkan untuk tabel watch_progress (paritas Tatap)
+    private static final int DATABASE_VERSION = 4; // Dinaikkan untuk tabel downloads
 
     private static volatile MenatapDatabase instance;
 
@@ -77,6 +77,26 @@ public class MenatapDatabase extends SQLiteOpenHelper {
                 "updated_at INTEGER, " +
                 "PRIMARY KEY(slug, ep))");
 
+        // Tabel downloads: daftar unduhan episode offline
+        db.execSQL("CREATE TABLE IF NOT EXISTS downloads (" +
+                "id TEXT PRIMARY KEY, " +
+                "slug TEXT, " +
+                "anime_title TEXT, " +
+                "poster TEXT, " +
+                "ep_number INTEGER, " +
+                "ep_title TEXT, " +
+                "stream_url TEXT, " +
+                "headers_json TEXT, " +
+                "is_hls INTEGER DEFAULT 1, " +
+                "subtitle_path TEXT, " +
+                "status INTEGER DEFAULT 0, " +
+                "progress INTEGER DEFAULT 0, " +
+                "bytes_downloaded INTEGER DEFAULT 0, " +
+                "total_bytes INTEGER DEFAULT 0, " +
+                "storage_type TEXT, " +
+                "created_at INTEGER, " +
+                "updated_at INTEGER)");
+
         // Optimal Indexes untuk lookup cepat
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_history_slug ON history (slug)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_bookmarks_slug ON bookmarks (slug)");
@@ -84,6 +104,7 @@ public class MenatapDatabase extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_bookmarks_mal_id ON bookmarks (mal_id)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_watched_eps_slug ON watched_eps (slug)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_watch_progress_slug ON watch_progress (slug)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_downloads_slug ON downloads (slug)");
     }
 
     @Override
@@ -122,6 +143,31 @@ public class MenatapDatabase extends SQLiteOpenHelper {
                     db.execSQL("CREATE INDEX IF NOT EXISTS idx_watch_progress_slug ON watch_progress (slug)");
                 } catch (Exception e) {
                     android.util.Log.w(TAG, "Gagal membuat index idx_watch_progress_slug: " + e.getMessage());
+                }
+            }
+            if (oldVersion < 4) {
+                try {
+                    db.execSQL("CREATE TABLE IF NOT EXISTS downloads (" +
+                            "id TEXT PRIMARY KEY, " +
+                            "slug TEXT, " +
+                            "anime_title TEXT, " +
+                            "poster TEXT, " +
+                            "ep_number INTEGER, " +
+                            "ep_title TEXT, " +
+                            "stream_url TEXT, " +
+                            "headers_json TEXT, " +
+                            "is_hls INTEGER DEFAULT 1, " +
+                            "subtitle_path TEXT, " +
+                            "status INTEGER DEFAULT 0, " +
+                            "progress INTEGER DEFAULT 0, " +
+                            "bytes_downloaded INTEGER DEFAULT 0, " +
+                            "total_bytes INTEGER DEFAULT 0, " +
+                            "storage_type TEXT, " +
+                            "created_at INTEGER, " +
+                            "updated_at INTEGER)");
+                    db.execSQL("CREATE INDEX IF NOT EXISTS idx_downloads_slug ON downloads (slug)");
+                } catch (Exception e) {
+                    android.util.Log.w(TAG, "Gagal membuat tabel downloads: " + e.getMessage());
                 }
             }
             db.setTransactionSuccessful();
@@ -483,5 +529,165 @@ public class MenatapDatabase extends SQLiteOpenHelper {
     /** Cek apakah ada mapping AniList untuk slug */
     public boolean hasAniListMapping(String slug) {
         return getAniListId(slug) > 0;
+    }
+
+    // --- Offline Episode Downloads Methods ---
+
+    public static class DownloadRecord {
+        public static final int STATUS_QUEUED = 0;
+        public static final int STATUS_DOWNLOADING = 1;
+        public static final int STATUS_PAUSED = 2;
+        public static final int STATUS_COMPLETED = 3;
+        public static final int STATUS_FAILED = 4;
+
+        public String id;
+        public String slug;
+        public String animeTitle;
+        public String poster;
+        public int epNumber;
+        public String epTitle;
+        public String streamUrl;
+        public String headersJson;
+        public boolean isHls;
+        public String subtitlePath;
+        public int status;
+        public int progress;
+        public long bytesDownloaded;
+        public long totalBytes;
+        public String storageType;
+        public long createdAt;
+        public long updatedAt;
+    }
+
+    public static String buildDownloadId(String slug, int epNumber) {
+        return (slug != null ? slug : "unknown") + "_ep_" + epNumber;
+    }
+
+    public void upsertDownload(DownloadRecord rec) {
+        if (rec == null || rec.id == null) return;
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("id", rec.id);
+        cv.put("slug", rec.slug != null ? rec.slug : "");
+        cv.put("anime_title", rec.animeTitle != null ? rec.animeTitle : "");
+        cv.put("poster", rec.poster != null ? rec.poster : "");
+        cv.put("ep_number", rec.epNumber);
+        cv.put("ep_title", rec.epTitle != null ? rec.epTitle : "");
+        cv.put("stream_url", rec.streamUrl != null ? rec.streamUrl : "");
+        cv.put("headers_json", rec.headersJson != null ? rec.headersJson : "{}");
+        cv.put("is_hls", rec.isHls ? 1 : 0);
+        cv.put("subtitle_path", rec.subtitlePath != null ? rec.subtitlePath : "");
+        cv.put("status", rec.status);
+        cv.put("progress", rec.progress);
+        cv.put("bytes_downloaded", rec.bytesDownloaded);
+        cv.put("total_bytes", rec.totalBytes);
+        cv.put("storage_type", rec.storageType != null ? rec.storageType : "internal");
+        long now = System.currentTimeMillis();
+        cv.put("created_at", rec.createdAt > 0 ? rec.createdAt : now);
+        cv.put("updated_at", now);
+        db.insertWithOnConflict("downloads", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    public void updateDownloadState(String id, int status, int progress, long bytesDownloaded, long totalBytes) {
+        if (id == null) return;
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("status", status);
+        cv.put("progress", Math.max(0, Math.min(100, progress)));
+        cv.put("bytes_downloaded", Math.max(0L, bytesDownloaded));
+        cv.put("total_bytes", Math.max(0L, totalBytes));
+        cv.put("updated_at", System.currentTimeMillis());
+        db.update("downloads", cv, "id = ?", new String[]{id});
+    }
+
+    public void updateDownloadSubtitlePath(String id, String subtitlePath) {
+        if (id == null) return;
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("subtitle_path", subtitlePath != null ? subtitlePath : "");
+        cv.put("updated_at", System.currentTimeMillis());
+        db.update("downloads", cv, "id = ?", new String[]{id});
+    }
+
+    public void updateAllDownloadsStorageType(String newStorageType) {
+        if (newStorageType == null) return;
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("storage_type", newStorageType);
+        cv.put("updated_at", System.currentTimeMillis());
+        db.update("downloads", cv, null, null);
+    }
+
+    public DownloadRecord getDownload(String slug, int epNumber) {
+        return getDownloadById(buildDownloadId(slug, epNumber));
+    }
+
+    public DownloadRecord getDownloadById(String id) {
+        if (id == null) return null;
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM downloads WHERE id = ? LIMIT 1", new String[]{id});
+        DownloadRecord rec = null;
+        if (c != null) {
+            if (c.moveToFirst()) {
+                rec = readDownloadCursor(c);
+            }
+            c.close();
+        }
+        return rec;
+    }
+
+    public List<DownloadRecord> getAllDownloads() {
+        List<DownloadRecord> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM downloads ORDER BY updated_at DESC", null);
+        if (c != null) {
+            while (c.moveToNext()) {
+                list.add(readDownloadCursor(c));
+            }
+            c.close();
+        }
+        return list;
+    }
+
+    public List<DownloadRecord> getDownloadsByAnime(String slug) {
+        List<DownloadRecord> list = new ArrayList<>();
+        if (slug == null) return list;
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM downloads WHERE slug = ? ORDER BY ep_number ASC", new String[]{slug});
+        if (c != null) {
+            while (c.moveToNext()) {
+                list.add(readDownloadCursor(c));
+            }
+            c.close();
+        }
+        return list;
+    }
+
+    public void deleteDownload(String id) {
+        if (id == null) return;
+        SQLiteDatabase db = getWritableDatabase();
+        db.delete("downloads", "id = ?", new String[]{id});
+    }
+
+    private DownloadRecord readDownloadCursor(Cursor c) {
+        DownloadRecord rec = new DownloadRecord();
+        rec.id = c.getString(c.getColumnIndexOrThrow("id"));
+        rec.slug = c.getString(c.getColumnIndexOrThrow("slug"));
+        rec.animeTitle = c.getString(c.getColumnIndexOrThrow("anime_title"));
+        rec.poster = c.getString(c.getColumnIndexOrThrow("poster"));
+        rec.epNumber = c.getInt(c.getColumnIndexOrThrow("ep_number"));
+        rec.epTitle = c.getString(c.getColumnIndexOrThrow("ep_title"));
+        rec.streamUrl = c.getString(c.getColumnIndexOrThrow("stream_url"));
+        rec.headersJson = c.getString(c.getColumnIndexOrThrow("headers_json"));
+        rec.isHls = c.getInt(c.getColumnIndexOrThrow("is_hls")) == 1;
+        rec.subtitlePath = c.getString(c.getColumnIndexOrThrow("subtitle_path"));
+        rec.status = c.getInt(c.getColumnIndexOrThrow("status"));
+        rec.progress = c.getInt(c.getColumnIndexOrThrow("progress"));
+        rec.bytesDownloaded = c.getLong(c.getColumnIndexOrThrow("bytes_downloaded"));
+        rec.totalBytes = c.getLong(c.getColumnIndexOrThrow("total_bytes"));
+        rec.storageType = c.getString(c.getColumnIndexOrThrow("storage_type"));
+        rec.createdAt = c.getLong(c.getColumnIndexOrThrow("created_at"));
+        rec.updatedAt = c.getLong(c.getColumnIndexOrThrow("updated_at"));
+        return rec;
     }
 }
