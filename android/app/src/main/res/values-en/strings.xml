@@ -157,6 +157,10 @@
     <string name="settings_close">Close</string>
 
     <!-- Settings Dialog: Theme Cards -->
+    <string name="settings_theme_neon_blue_title">Neon Blue (Default SAO)</string>
+    <string name="settings_theme_neon_blue_desc">Dark Steel SAO · Electric Neon Blue · Clean</string>
+    <string name="settings_theme_classic_title">Shisen Classic (Original Build)</string>
+    <string name="settings_theme_classic_desc">Nordic Cold-Frost · Twilight Sky · Rounded Cards</string>
     <string name="settings_theme_shinkai_title">Twilight Shinkai (Your Name)</string>
     <string name="settings_theme_shinkai_desc">Starry night sky · Glacial Cyan · Iris Violet</string>
     <string name="settings_theme_sakura_title">Sakura Blossom (Hyouka)</string>

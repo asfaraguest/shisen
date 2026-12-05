@@ -157,6 +157,10 @@
     <string name="settings_close">Tutup</string>
 
     <!-- Settings Dialog: Kartu Tema -->
+    <string name="settings_theme_neon_blue_title">Biru Neon (Default SAO)</string>
+    <string name="settings_theme_neon_blue_desc">Dark Steel SAO · Biru Neon Elektrik · Minimalis</string>
+    <string name="settings_theme_classic_title">Shisen Classic (Build Awal)</string>
+    <string name="settings_theme_classic_desc">Nordic Cold-Frost · Langit Senja · Kartu Rounded</string>
     <string name="settings_theme_shinkai_title">Twilight Shinkai (君の名は)</string>
     <string name="settings_theme_shinkai_desc">Langit malam berbintang · Glacial Cyan · Iris Violet</string>
     <string name="settings_theme_sakura_title">Sakura Blossom (氷菓)</string>

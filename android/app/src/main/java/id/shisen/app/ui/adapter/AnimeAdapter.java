@@ -262,6 +262,8 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 && id.shisen.app.util.AnimeThemeManager.isTensuraTheme(context);
         boolean liquidGlass = !id.shisen.app.ui.player.PlayerKeys.isTv()
                 && id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context);
+        boolean classic = !id.shisen.app.ui.player.PlayerKeys.isTv()
+                && id.shisen.app.util.AnimeThemeManager.isClassicTheme(context);
         float d = context.getResources().getDisplayMetrics().density;
         if (holder.cardHero instanceof com.google.android.material.card.MaterialCardView) {
             com.google.android.material.card.MaterialCardView card =
@@ -272,6 +274,8 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 id.shisen.app.util.AnimeThemeManager.applyTensuraCardFrame(card, context, true);
             } else if (liquidGlass) {
                 id.shisen.app.util.AnimeThemeManager.applyLiquidGlassCardFrame(card, context, true);
+            } else if (classic) {
+                id.shisen.app.util.AnimeThemeManager.applyClassicCardFrame(card, context, true);
             } else {
                 card.setCardBackgroundColor(surface);
                 card.setStrokeColor(border);
@@ -300,10 +304,12 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 holder.viewHeroScrim.setVisibility(View.VISIBLE);
                 if (sao) {
                     holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
+                } else {
+                    holder.viewHeroScrim.setBackgroundResource(R.drawable.bg_hero_gradient_scrim);
                 }
             }
         }
-        if ((sao || tensura || liquidGlass) && holder.layoutHeroTopChip != null) {
+        if ((sao || tensura || liquidGlass || classic) && holder.layoutHeroTopChip != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                     holder.layoutHeroTopChip, id.shisen.app.util.AnimeThemeManager.createBadgeFrostDrawable(context));
         }
@@ -338,7 +344,16 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                         id.shisen.app.util.AnimeThemeManager.createFrostedGlassButtonDrawable(context, true));
                 holder.btnHeroPlay.setTextColor(liquidGlass ? 0xFFF0FAFF : 0xFF051224);
             } else {
+                if (holder.btnHeroPlay instanceof com.google.android.material.button.MaterialButton) {
+                    com.google.android.material.button.MaterialButton playMb =
+                            (com.google.android.material.button.MaterialButton) holder.btnHeroPlay;
+                    playMb.setIcon(null);
+                    playMb.setCornerRadius(Math.round(21f * d));
+                    playMb.setStrokeWidth(0);
+                }
+                holder.btnHeroPlay.setBackground(null);
                 holder.btnHeroPlay.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
+                holder.btnHeroPlay.setTextColor(0xFF090D16);
             }
         }
         if (holder.btnHeroInfo instanceof com.google.android.material.button.MaterialButton) {
@@ -363,6 +378,10 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                         id.shisen.app.util.AnimeThemeManager.createFrostedGlassButtonDrawable(context, false));
             } else {
                 infoBtn.setIcon(null);
+                infoBtn.setCornerRadius(Math.round(21f * d));
+                infoBtn.setBackground(null);
+                infoBtn.setBackgroundTintList(android.content.res.ColorStateList.valueOf(surface));
+                infoBtn.setStrokeWidth(Math.max(1, Math.round(d)));
                 infoBtn.setStrokeColor(android.content.res.ColorStateList.valueOf(border));
             }
         }
@@ -455,6 +474,8 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 && id.shisen.app.util.AnimeThemeManager.isTensuraTheme(context);
         boolean liquidGlass = !id.shisen.app.ui.player.PlayerKeys.isTv()
                 && id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context);
+        boolean classic = !id.shisen.app.ui.player.PlayerKeys.isTv()
+                && id.shisen.app.util.AnimeThemeManager.isClassicTheme(context);
         float d = context.getResources().getDisplayMetrics().density;
         if (holder.cardAnime instanceof com.google.android.material.card.MaterialCardView) {
             com.google.android.material.card.MaterialCardView card =
@@ -468,6 +489,8 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 id.shisen.app.util.AnimeThemeManager.applyTensuraCardFrame(card, context, false);
             } else if (liquidGlass) {
                 id.shisen.app.util.AnimeThemeManager.applyLiquidGlassCardFrame(card, context, false);
+            } else if (classic) {
+                id.shisen.app.util.AnimeThemeManager.applyClassicCardFrame(card, context, false);
             } else {
                 card.setCardBackgroundColor(surface);
                 if (!card.isFocused()) {
@@ -486,6 +509,8 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 holder.viewPosterScrim.setVisibility(View.VISIBLE);
                 if (sao) {
                     holder.viewPosterScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
+                } else {
+                    holder.viewPosterScrim.setBackgroundResource(R.drawable.bg_poster_frost_scrim);
                 }
             }
         }

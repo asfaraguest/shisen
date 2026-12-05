@@ -157,6 +157,10 @@
     <string name="settings_close">Cerrar</string>
 
     <!-- Settings Dialog: Tema Cards -->
+    <string name="settings_theme_neon_blue_title">Azul Neón (SAO por defecto)</string>
+    <string name="settings_theme_neon_blue_desc">Acero Oscuro SAO · Azul Neón Eléctrico</string>
+    <string name="settings_theme_classic_title">Shisen Clásico (Build Inicial)</string>
+    <string name="settings_theme_classic_desc">Escarcha Nórdica · Cielo Crepuscular · Tarjetas</string>
     <string name="settings_theme_shinkai_title">Twilight Shinsei (Kimi no Na wa)</string>
     <string name="settings_theme_shinkai_desc">Cielo estrellado · Cian Glacial · Morado Iris</string>
     <string name="settings_theme_sakura_title">Sakura Blossom (Kanikoku)</string>

@@ -157,6 +157,10 @@
     <string name="settings_close">閉じる</string>
 
     <!-- Settings Dialog: テーマカード -->
+    <string name="settings_theme_neon_blue_title">ネオンブルー (標準 SAO)</string>
+    <string name="settings_theme_neon_blue_desc">ダークスチール SAO · エレクトリックブルー</string>
+    <string name="settings_theme_classic_title">Shisen クラシック (初期ビルド)</string>
+    <string name="settings_theme_classic_desc">ノルディックフロスト · 黄昏の空 · 角丸カード</string>
     <string name="settings_theme_shinkai_title">トワイライト新海 (君の名は)</string>
     <string name="settings_theme_shinkai_desc">満天の星空 · 氷河シアン · アイリス紫</string>
     <string name="settings_theme_sakura_title">サクラ・ブロッサム (氷菓)</string>

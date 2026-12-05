@@ -119,7 +119,8 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
             holder.card.setCardElevation(2f * d);
             holder.card.setRadius(id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context)
                     ? 12f * d
-                    : (id.shisen.app.util.AnimeThemeManager.isTensuraTheme(context) ? 10f * d : 0f));
+                    : ((id.shisen.app.util.AnimeThemeManager.isTensuraTheme(context)
+                        || id.shisen.app.util.AnimeThemeManager.isClassicTheme(context)) ? 10f * d : 0f));
             if (holder.layoutBody != null) {
                 holder.layoutBody.setDuplicateParentStateEnabled(true);
                 id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(

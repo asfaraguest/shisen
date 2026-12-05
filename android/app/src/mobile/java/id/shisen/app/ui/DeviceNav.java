@@ -222,6 +222,8 @@ public final class DeviceNav {
                 scrimFoldedMenu.setBackgroundColor(0xC8050E22);
             } else if (isLiquidGlass) {
                 scrimFoldedMenu.setBackgroundColor(0x4D040810);
+            } else {
+                scrimFoldedMenu.setBackgroundColor(0xB30A0D18);
             }
         }
         applyLiquidGlassBackdropBlur(isFoldedMenuOpen && isLiquidGlass);

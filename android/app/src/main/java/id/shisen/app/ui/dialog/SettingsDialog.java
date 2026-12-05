@@ -139,29 +139,23 @@ public class SettingsDialog {
 
     private static void setupThemeSection(View root, Activity activity, OnSettingsChangeListener listener) {
         int[] cardIds = {
-                R.id.card_theme_shinkai,
+                R.id.card_theme_neon_blue,
                 R.id.card_theme_aincrad,
-                R.id.card_theme_sakura,
-                R.id.card_theme_cyber,
-                R.id.card_theme_ghibli,
+                R.id.card_theme_classic,
                 R.id.card_theme_tensura,
                 R.id.card_theme_liquid_glass
         };
         int[] radioIds = {
-                R.id.rb_theme_shinkai,
+                R.id.rb_theme_neon_blue,
                 R.id.rb_theme_aincrad,
-                R.id.rb_theme_sakura,
-                R.id.rb_theme_cyber,
-                R.id.rb_theme_ghibli,
+                R.id.rb_theme_classic,
                 R.id.rb_theme_tensura,
                 R.id.rb_theme_liquid_glass
         };
         String[] themeKeys = {
-                AnimeThemeManager.THEME_SHINKAI,
+                AnimeThemeManager.THEME_NEON_BLUE,
                 AnimeThemeManager.THEME_AINCRAD,
-                AnimeThemeManager.THEME_SAKURA,
-                AnimeThemeManager.THEME_CYBER,
-                AnimeThemeManager.THEME_GHIBLI,
+                AnimeThemeManager.THEME_CLASSIC,
                 AnimeThemeManager.THEME_TENSURA,
                 AnimeThemeManager.THEME_LIQUID_GLASS
         };
@@ -226,30 +220,24 @@ public class SettingsDialog {
         boolean sao = AnimeThemeManager.isMobileSaoEnabled();
         String current = AnimeThemeManager.getTheme(activity);
         int[] cardIds = {
-                R.id.card_theme_shinkai,
+                R.id.card_theme_neon_blue,
                 R.id.card_theme_aincrad,
-                R.id.card_theme_sakura,
-                R.id.card_theme_cyber,
-                R.id.card_theme_ghibli,
+                R.id.card_theme_classic,
                 R.id.card_theme_tensura,
                 R.id.card_theme_liquid_glass
         };
         int[] swatchIds = {
-                R.id.swatch_theme_shinkai,
+                R.id.swatch_theme_neon_blue,
                 R.id.swatch_theme_aincrad,
-                R.id.swatch_theme_sakura,
-                R.id.swatch_theme_cyber,
-                R.id.swatch_theme_ghibli,
+                R.id.swatch_theme_classic,
                 R.id.swatch_theme_tensura,
                 R.id.swatch_theme_liquid_glass
         };
-        int[] swatchColors = {0xFF38BDF8, 0xFFF59E0B, 0xFFFB7185, 0xFF00F0FF, 0xFF10B981, 0xFF4DC3FF, 0xFF67E8F9};
+        int[] swatchColors = {0xFF00F0FF, 0xFFF59E0B, 0xFF38BDF8, 0xFF4DC3FF, 0xFF67E8F9};
         String[] themeKeys = {
-                AnimeThemeManager.THEME_SHINKAI,
+                AnimeThemeManager.THEME_NEON_BLUE,
                 AnimeThemeManager.THEME_AINCRAD,
-                AnimeThemeManager.THEME_SAKURA,
-                AnimeThemeManager.THEME_CYBER,
-                AnimeThemeManager.THEME_GHIBLI,
+                AnimeThemeManager.THEME_CLASSIC,
                 AnimeThemeManager.THEME_TENSURA,
                 AnimeThemeManager.THEME_LIQUID_GLASS
         };

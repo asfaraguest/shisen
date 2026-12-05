@@ -58,16 +58,16 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- 1. Twilight Shinkai (Default) -->
+        <!-- 1. Biru Neon (Default SAO) -->
         <RadioButton
-            android:id="@+id/rb_theme_shinkai"
+            android:id="@+id/rb_theme_neon_blue"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
             android:background="@drawable/bg_folded_menu_pill"
             android:padding="12dp"
-            android:buttonTint="@color/accent_glacial"
-            android:text="Twilight Shinkai (Default)\nLangit malam berbintang · Glacial Cyan"
+            android:buttonTint="@color/anime_cyan_neon"
+            android:text="Biru Neon (Default SAO)\nSAO Night-Clean · Electric Cyan Neon"
             android:textColor="@color/text_frost_bright"
             android:textSize="12.5sp"
             android:fontFamily="sans-serif-medium"
@@ -88,46 +88,16 @@
             android:fontFamily="sans-serif-medium"
             android:lineSpacingExtra="2dp" />
 
-        <!-- 3. Sakura Blossom -->
+        <!-- 3. Shisen Classic (Build Awal) -->
         <RadioButton
-            android:id="@+id/rb_theme_sakura"
+            android:id="@+id/rb_theme_classic"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
             android:background="@drawable/bg_folded_menu_pill"
             android:padding="12dp"
-            android:buttonTint="@color/anime_sakura_pink"
-            android:text="Sakura Blossom\nMusim semi anime Jepang · Sakura Pink"
-            android:textColor="@color/text_frost_bright"
-            android:textSize="12.5sp"
-            android:fontFamily="sans-serif-medium"
-            android:lineSpacingExtra="2dp" />
-
-        <!-- 4. Cyber Neo-Tokyo -->
-        <RadioButton
-            android:id="@+id/rb_theme_cyber"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_folded_menu_pill"
-            android:padding="12dp"
-            android:buttonTint="@color/anime_cyan_neon"
-            android:text="Cyber Neo-Tokyo\nSci-Fi / Mecha · Electric Cyan"
-            android:textColor="@color/text_frost_bright"
-            android:textSize="12.5sp"
-            android:fontFamily="sans-serif-medium"
-            android:lineSpacingExtra="2dp" />
-
-        <!-- 5. Ghibli Forest Night -->
-        <RadioButton
-            android:id="@+id/rb_theme_ghibli"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_folded_menu_pill"
-            android:padding="12dp"
-            android:buttonTint="@color/anime_mint_miku"
-            android:text="Ghibli Forest Night\nSuasana alam malam · Emerald Mint"
+            android:buttonTint="@color/accent_glacial"
+            android:text="Shisen Classic (Build Awal)\nCold-Frost · Glacial Cyan"
             android:textColor="@color/text_frost_bright"
             android:textSize="12.5sp"
             android:fontFamily="sans-serif-medium"

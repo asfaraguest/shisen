@@ -32,20 +32,20 @@ public class AnimeThemeManager {
     private static final String PREF_NAME = "menatap_theme_prefs";
     private static final String KEY_CURRENT_THEME = "current_anime_theme";
 
-    public static final String THEME_SHINKAI = "shinkai";
+    public static final String THEME_NEON_BLUE = "neon_blue";
     public static final String THEME_AINCRAD = "aincrad";
-    public static final String THEME_SAKURA = "sakura";
-    public static final String THEME_CYBER = "cyber";
-    public static final String THEME_GHIBLI = "ghibli";
+    public static final String THEME_CLASSIC = "classic";
     public static final String THEME_TENSURA = "tensura";
     public static final String THEME_LIQUID_GLASS = "liquid_glass";
 
     private static volatile boolean tensuraActiveCache = false;
     private static volatile boolean liquidGlassActiveCache = false;
+    private static volatile boolean classicActiveCache = false;
 
-    /** Aktifkan estetika SAO S1 (Aincrad Night-Clean) khusus Shisen Mobile non-Tensura/non-LiquidGlass; TV tetap original 10-foot UI. */
+    /** Aktifkan estetika SAO S1 (Aincrad Night-Clean) khusus Shisen Mobile untuk tema SAO (Biru Neon & Aincrad). */
     public static boolean isMobileSaoEnabled() {
-        return !id.shisen.app.ui.player.PlayerKeys.isTv() && !tensuraActiveCache && !liquidGlassActiveCache;
+        return !id.shisen.app.ui.player.PlayerKeys.isTv()
+                && !tensuraActiveCache && !liquidGlassActiveCache && !classicActiveCache;
     }
 
     public static boolean isTensuraTheme() {
@@ -70,21 +70,44 @@ public class AnimeThemeManager {
         return liquidGlassActiveCache;
     }
 
+    public static boolean isClassicTheme() {
+        return classicActiveCache;
+    }
+
+    public static boolean isClassicTheme(Context context) {
+        if (context != null) {
+            return THEME_CLASSIC.equals(getTheme(context));
+        }
+        return classicActiveCache;
+    }
+
+    private static String normalizeThemeKey(String raw) {
+        if (THEME_AINCRAD.equals(raw) || THEME_CLASSIC.equals(raw)
+                || THEME_TENSURA.equals(raw) || THEME_LIQUID_GLASS.equals(raw)) {
+            return raw;
+        }
+        // Migrasi otomatis tema lama yang dihapus ("shinkai", "cyber", "sakura", "ghibli") ke Biru Neon (Default)
+        return THEME_NEON_BLUE;
+    }
+
     public static String getTheme(Context context) {
-        if (context == null) return THEME_SHINKAI;
+        if (context == null) return THEME_NEON_BLUE;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String theme = sp.getString(KEY_CURRENT_THEME, THEME_SHINKAI);
+        String theme = normalizeThemeKey(sp.getString(KEY_CURRENT_THEME, THEME_NEON_BLUE));
         tensuraActiveCache = THEME_TENSURA.equals(theme);
         liquidGlassActiveCache = THEME_LIQUID_GLASS.equals(theme);
+        classicActiveCache = THEME_CLASSIC.equals(theme);
         return theme;
     }
 
     public static void setTheme(Context context, String themeKey) {
         if (context == null) return;
-        tensuraActiveCache = THEME_TENSURA.equals(themeKey);
-        liquidGlassActiveCache = THEME_LIQUID_GLASS.equals(themeKey);
+        String normalized = normalizeThemeKey(themeKey);
+        tensuraActiveCache = THEME_TENSURA.equals(normalized);
+        liquidGlassActiveCache = THEME_LIQUID_GLASS.equals(normalized);
+        classicActiveCache = THEME_CLASSIC.equals(normalized);
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putString(KEY_CURRENT_THEME, themeKey).apply();
+        sp.edit().putString(KEY_CURRENT_THEME, normalized).apply();
     }
 
     public static int getCanvasBackgroundResId(Context context) {
@@ -92,19 +115,17 @@ public class AnimeThemeManager {
     }
 
     public static int getCanvasBackgroundResIdForTheme(String theme) {
-        if (theme == null) theme = THEME_SHINKAI;
-        switch (theme) {
-            case THEME_SAKURA:
-                return R.drawable.bg_anime_canvas_sakura;
-            case THEME_CYBER:
-                return R.drawable.bg_anime_canvas_cyber;
-            case THEME_GHIBLI:
-                return R.drawable.bg_anime_canvas_ghibli;
+        String normalized = normalizeThemeKey(theme);
+        switch (normalized) {
             case THEME_TENSURA:
                 return R.drawable.bg_tensura_canvas;
-            case THEME_SHINKAI:
-            default:
+            case THEME_CLASSIC:
+            case THEME_AINCRAD:
                 return R.drawable.bg_anime_canvas_shinkai;
+            case THEME_LIQUID_GLASS:
+            case THEME_NEON_BLUE:
+            default:
+                return R.drawable.bg_anime_canvas_cyber;
         }
     }
 
@@ -113,23 +134,19 @@ public class AnimeThemeManager {
     }
 
     public static int getPrimaryAccentColorForTheme(String theme) {
-        if (theme == null) theme = THEME_SHINKAI;
-        switch (theme) {
+        String normalized = normalizeThemeKey(theme);
+        switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFFF59E0B;
-            case THEME_SAKURA:
-                return 0xFFFB7185;
-            case THEME_CYBER:
-                return 0xFF00F0FF;
-            case THEME_GHIBLI:
-                return 0xFF10B981;
+            case THEME_CLASSIC:
+                return 0xFF38BDF8;
             case THEME_TENSURA:
                 return 0xFF4DC3FF;
             case THEME_LIQUID_GLASS:
                 return 0xFF67E8F9;
-            case THEME_SHINKAI:
+            case THEME_NEON_BLUE:
             default:
-                return 0xFF38BDF8;
+                return 0xFF00F0FF;
         }
     }
 
@@ -138,23 +155,19 @@ public class AnimeThemeManager {
     }
 
     public static int getSecondaryAccentColorForTheme(String theme) {
-        if (theme == null) theme = THEME_SHINKAI;
-        switch (theme) {
+        String normalized = normalizeThemeKey(theme);
+        switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFFFBBF24;
-            case THEME_SAKURA:
-                return 0xFFFDA4AF;
-            case THEME_CYBER:
-                return 0xFFA855F7;
-            case THEME_GHIBLI:
-                return 0xFF34D399;
+            case THEME_CLASSIC:
+                return 0xFF818CF8;
             case THEME_TENSURA:
                 return 0xFF38BDF8;
             case THEME_LIQUID_GLASS:
                 return 0xFF38BDF8;
-            case THEME_SHINKAI:
+            case THEME_NEON_BLUE:
             default:
-                return 0xFF818CF8;
+                return 0xFF38BDF8;
         }
     }
 
@@ -164,23 +177,19 @@ public class AnimeThemeManager {
 
     public static int getSurfaceColorForTheme(String theme) {
         if (isMobileSaoEnabled()) return getSaoSurfaceColor();
-        if (theme == null) theme = THEME_SHINKAI;
-        switch (theme) {
+        String normalized = normalizeThemeKey(theme);
+        switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFF191C22;
-            case THEME_SAKURA:
-                return 0xFF1C1226;
-            case THEME_CYBER:
-                return 0xFF0E1424;
-            case THEME_GHIBLI:
-                return 0xFF0E211E;
+            case THEME_CLASSIC:
+                return 0xFF10162A;
             case THEME_TENSURA:
                 return 0xC40A1B38;
             case THEME_LIQUID_GLASS:
                 return 0x6B121E33;
-            case THEME_SHINKAI:
+            case THEME_NEON_BLUE:
             default:
-                return 0xFF10162A;
+                return 0xFF0E1424;
         }
     }
 
@@ -190,23 +199,19 @@ public class AnimeThemeManager {
 
     public static int getBorderColorForTheme(String theme) {
         if (isMobileSaoEnabled()) return getSaoHairlineColor();
-        if (theme == null) theme = THEME_SHINKAI;
-        switch (theme) {
+        String normalized = normalizeThemeKey(theme);
+        switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFF2E3440;
-            case THEME_SAKURA:
-                return 0xFF381D47;
-            case THEME_CYBER:
-                return 0xFF1E2C4A;
-            case THEME_GHIBLI:
-                return 0xFF1B3D37;
+            case THEME_CLASSIC:
+                return 0xFF233252;
             case THEME_TENSURA:
                 return 0x6638BDF8;
             case THEME_LIQUID_GLASS:
                 return 0x59FFFFFF;
-            case THEME_SHINKAI:
+            case THEME_NEON_BLUE:
             default:
-                return 0xFF233252;
+                return 0xFF1E2C4A;
         }
     }
 
@@ -221,23 +226,19 @@ public class AnimeThemeManager {
 
     public static int getVoidColorForTheme(String theme) {
         if (isMobileSaoEnabled()) return getSaoVoidColor();
-        if (theme == null) theme = THEME_SHINKAI;
-        switch (theme) {
+        String normalized = normalizeThemeKey(theme);
+        switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFF111317;
-            case THEME_SAKURA:
-                return 0xFF0F0815;
-            case THEME_CYBER:
-                return 0xFF060810;
-            case THEME_GHIBLI:
-                return 0xFF06100E;
+            case THEME_CLASSIC:
+                return 0xFF0A0D18;
             case THEME_TENSURA:
                 return 0xFF050E22;
             case THEME_LIQUID_GLASS:
                 return 0xFF060B14;
-            case THEME_SHINKAI:
+            case THEME_NEON_BLUE:
             default:
-                return 0xFF0A0D18;
+                return 0xFF060810;
         }
     }
 
@@ -942,10 +943,11 @@ public class AnimeThemeManager {
         return wrapRipple(base, withAlpha(accent, 0x30), r);
     }
 
-    /** Tile episode flat frosted glass 0dp (atau rounded 10dp/12dp untuk Tensura/Liquid Glass) dengan aksen tema aktif. */
+    /** Tile episode flat frosted glass 0dp (atau rounded 10dp/12dp untuk Classic/Tensura/Liquid Glass). */
     public static Drawable createMobileGlassEpisodeTileDrawable(Context context, boolean isCurrent, boolean isWatched) {
         float d = density(context);
-        float r = isLiquidGlassTheme(context) ? 12f * d : (isTensuraTheme(context) ? 10f * d : 0f);
+        float r = isLiquidGlassTheme(context) ? 12f * d
+                : ((isTensuraTheme(context) || isClassicTheme(context)) ? 10f * d : 0f);
         int accent = getPrimaryAccentColor(context);
         int surface = getSurfaceColor(context);
         int hpGreen = 0xFF22C55E;
@@ -1028,6 +1030,23 @@ public class AnimeThemeManager {
         card.setCardBackgroundColor(isHero ? 0x73121E33 : 0x6B121E33);
         card.setStrokeWidth(Math.max(1, Math.round(1.1f * d)));
         card.setStrokeColor(isHero ? 0x73FFFFFF : 0x59FFFFFF);
+        if (card.getForeground() instanceof SaoAccentFrameForegroundDrawable) {
+            card.setForeground(null);
+        }
+    }
+
+    /** Memulihkan frame kartu Nordic Cold-Frost build awal Shisen (12dp/16dp rounded). */
+    public static void applyClassicCardFrame(
+            com.google.android.material.card.MaterialCardView card,
+            Context context,
+            boolean isHero) {
+        if (card == null) return;
+        float d = density(context);
+        card.setRadius((isHero ? 16f : 12f) * d);
+        card.setCardElevation((isHero ? 4f : 2f) * d);
+        card.setCardBackgroundColor(0xFF10162A);
+        card.setStrokeWidth(Math.max(1, Math.round(1f * d)));
+        card.setStrokeColor(0xFF233252);
         if (card.getForeground() instanceof SaoAccentFrameForegroundDrawable) {
             card.setForeground(null);
         }
@@ -1580,23 +1599,19 @@ public class AnimeThemeManager {
             return getSaoVoidColor();
         }
         if (context == null) return Color.parseColor("#0A0D18");
-        if (theme == null) theme = THEME_SHINKAI;
-        switch (theme) {
+        String normalized = normalizeThemeKey(theme);
+        switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFF111317;
-            case THEME_SAKURA:
-                return ContextCompat.getColor(context, R.color.anime_void_sakura);
-            case THEME_CYBER:
-                return ContextCompat.getColor(context, R.color.anime_void_cyber);
-            case THEME_GHIBLI:
-                return ContextCompat.getColor(context, R.color.anime_void_ghibli);
+            case THEME_CLASSIC:
+                return 0xFF0A0D18;
             case THEME_TENSURA:
                 return 0xFF050E22;
             case THEME_LIQUID_GLASS:
                 return 0xFF060B14;
-            case THEME_SHINKAI:
+            case THEME_NEON_BLUE:
             default:
-                return ContextCompat.getColor(context, R.color.anime_void_shinkai);
+                return 0xFF060810;
         }
     }
 
@@ -1612,11 +1627,9 @@ public class AnimeThemeManager {
         applyCustomDialogTheme(view, activity);
 
         RadioGroup rgThemes = view.findViewById(R.id.rg_anime_themes);
-        RadioButton rbShinkai = view.findViewById(R.id.rb_theme_shinkai);
+        RadioButton rbNeonBlue = view.findViewById(R.id.rb_theme_neon_blue);
         RadioButton rbAincrad = view.findViewById(R.id.rb_theme_aincrad);
-        RadioButton rbSakura = view.findViewById(R.id.rb_theme_sakura);
-        RadioButton rbCyber = view.findViewById(R.id.rb_theme_cyber);
-        RadioButton rbGhibli = view.findViewById(R.id.rb_theme_ghibli);
+        RadioButton rbClassic = view.findViewById(R.id.rb_theme_classic);
         RadioButton rbTensura = view.findViewById(R.id.rb_theme_tensura);
         RadioButton rbLiquidGlass = view.findViewById(R.id.rb_theme_liquid_glass);
         View btnClose = view.findViewById(R.id.btn_close_theme_dialog);
@@ -1624,30 +1637,22 @@ public class AnimeThemeManager {
         String current = getTheme(activity);
         if (THEME_AINCRAD.equals(current) && rbAincrad != null) {
             rbAincrad.setChecked(true);
-        } else if (THEME_SAKURA.equals(current)) {
-            rbSakura.setChecked(true);
-        } else if (THEME_CYBER.equals(current)) {
-            rbCyber.setChecked(true);
-        } else if (THEME_GHIBLI.equals(current)) {
-            rbGhibli.setChecked(true);
+        } else if (THEME_CLASSIC.equals(current) && rbClassic != null) {
+            rbClassic.setChecked(true);
         } else if (THEME_TENSURA.equals(current) && rbTensura != null) {
             rbTensura.setChecked(true);
         } else if (THEME_LIQUID_GLASS.equals(current) && rbLiquidGlass != null) {
             rbLiquidGlass.setChecked(true);
-        } else {
-            rbShinkai.setChecked(true);
+        } else if (rbNeonBlue != null) {
+            rbNeonBlue.setChecked(true);
         }
 
         rgThemes.setOnCheckedChangeListener((group, checkedId) -> {
-            String selected = THEME_SHINKAI;
+            String selected = THEME_NEON_BLUE;
             if (checkedId == R.id.rb_theme_aincrad) {
                 selected = THEME_AINCRAD;
-            } else if (checkedId == R.id.rb_theme_sakura) {
-                selected = THEME_SAKURA;
-            } else if (checkedId == R.id.rb_theme_cyber) {
-                selected = THEME_CYBER;
-            } else if (checkedId == R.id.rb_theme_ghibli) {
-                selected = THEME_GHIBLI;
+            } else if (checkedId == R.id.rb_theme_classic) {
+                selected = THEME_CLASSIC;
             } else if (checkedId == R.id.rb_theme_tensura) {
                 selected = THEME_TENSURA;
             } else if (checkedId == R.id.rb_theme_liquid_glass) {
@@ -1914,11 +1919,11 @@ public class AnimeThemeManager {
         if (view == null) return;
         int id = view.getId();
         // Jangan ubah swatch pratinjau kartu tema di dialog pengaturan/pemilih tema
-        if (id == R.id.rb_theme_shinkai || id == R.id.rb_theme_aincrad
-                || id == R.id.rb_theme_sakura || id == R.id.rb_theme_cyber
-                || id == R.id.rb_theme_ghibli || id == R.id.swatch_theme_shinkai
-                || id == R.id.swatch_theme_aincrad || id == R.id.swatch_theme_sakura
-                || id == R.id.swatch_theme_cyber || id == R.id.swatch_theme_ghibli) {
+        if (id == R.id.rb_theme_neon_blue || id == R.id.rb_theme_aincrad
+                || id == R.id.rb_theme_classic || id == R.id.rb_theme_tensura
+                || id == R.id.rb_theme_liquid_glass || id == R.id.swatch_theme_neon_blue
+                || id == R.id.swatch_theme_aincrad || id == R.id.swatch_theme_classic
+                || id == R.id.swatch_theme_tensura || id == R.id.swatch_theme_liquid_glass) {
             return;
         }
 
