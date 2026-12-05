@@ -8,8 +8,11 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.media3.common.C;
+import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
+import androidx.media3.common.TrackGroup;
+import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.database.DatabaseProvider;
 import androidx.media3.database.StandaloneDatabaseProvider;
 import androidx.media3.datasource.DataSource;
@@ -18,12 +21,14 @@ import androidx.media3.datasource.cache.Cache;
 import androidx.media3.datasource.cache.NoOpCacheEvictor;
 import androidx.media3.datasource.cache.SimpleCache;
 import androidx.media3.datasource.okhttp.OkHttpDataSource;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.offline.Download;
 import androidx.media3.exoplayer.offline.DownloadCursor;
 import androidx.media3.exoplayer.offline.DownloadHelper;
 import androidx.media3.exoplayer.offline.DownloadManager;
 import androidx.media3.exoplayer.offline.DownloadRequest;
 import androidx.media3.exoplayer.offline.DownloadService;
+import androidx.media3.exoplayer.source.TrackGroupArray;
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 
 import org.json.JSONObject;
@@ -82,6 +87,37 @@ public class EpisodeDownloadManager {
     private DataSource.Factory headerInjectingFactory;
     private DownloadManager media3DownloadManager;
     private volatile boolean initialized = false;
+    private volatile boolean isPollingProgress = false;
+
+    private final Runnable progressPollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!initialized || media3DownloadManager == null) {
+                isPollingProgress = false;
+                return;
+            }
+            List<Download> current = media3DownloadManager.getCurrentDownloads();
+            if (current.isEmpty()) {
+                isPollingProgress = false;
+                return;
+            }
+            for (Download d : current) {
+                syncDownloadToDb(d);
+            }
+            notifyListeners();
+            mainHandler.postDelayed(this, 1000L);
+        }
+    };
+
+    private void ensureProgressPolling() {
+        mainHandler.post(() -> {
+            if (isPollingProgress || !initialized || media3DownloadManager == null) return;
+            if (!media3DownloadManager.getCurrentDownloads().isEmpty()) {
+                isPollingProgress = true;
+                mainHandler.postDelayed(progressPollRunnable, 1000L);
+            }
+        });
+    }
 
     public interface DownloadListener {
         void onDownloadsChanged();
@@ -184,6 +220,9 @@ public class EpisodeDownloadManager {
                                           Exception finalException) {
                 syncDownloadToDb(download);
                 notifyListeners();
+                if (download.state == Download.STATE_DOWNLOADING || download.state == Download.STATE_QUEUED) {
+                    ensureProgressPolling();
+                }
             }
 
             @Override
@@ -195,6 +234,7 @@ public class EpisodeDownloadManager {
 
         syncAllExistingFromMedia3();
         initialized = true;
+        ensureProgressPolling();
     }
 
     public synchronized DownloadManager getMedia3DownloadManager() {
@@ -373,13 +413,18 @@ public class EpisodeDownloadManager {
                 DownloadHelper helper = DownloadHelper.forMediaItem(
                         mediaItem,
                         params,
-                        null,
+                        new DefaultRenderersFactory(appContext),
                         headerInjectingFactory
                 );
                 helper.prepare(new DownloadHelper.Callback() {
                     @Override
                     public void onPrepared(@NonNull DownloadHelper preparedHelper) {
                         DownloadRequest request = preparedHelper.getDownloadRequest(id, null);
+                        if (request.streamKeys.isEmpty()) {
+                            applyExplicitSingleTrackSelection(preparedHelper, params);
+                            request = preparedHelper.getDownloadRequest(id, null);
+                        }
+                        Log.d(TAG, "HLS DownloadRequest siap: id=" + id + " streamKeys=" + request.streamKeys.size());
                         preparedHelper.release();
                         DownloadService.sendAddDownload(
                                 appContext,
@@ -423,6 +468,49 @@ public class EpisodeDownloadManager {
                 if (callback != null) callback.onResult(true, null);
             }
         });
+    }
+
+    /** Fallback eksplisit memilih 1 track video tertinggi & 1 track audio jika mapper default kosong. */
+    private static void applyExplicitSingleTrackSelection(
+            DownloadHelper helper,
+            DefaultTrackSelector.Parameters baseParams) {
+        int periodCount = helper.getPeriodCount();
+        for (int p = 0; p < periodCount; p++) {
+            TrackGroupArray groups = helper.getTrackGroups(p);
+            TrackGroup bestVideoGroup = null;
+            int bestVideoIndex = -1;
+            int bestScore = -1;
+            TrackGroup firstAudioGroup = null;
+            int firstAudioIndex = -1;
+
+            for (int g = 0; g < groups.length; g++) {
+                TrackGroup tg = groups.get(g);
+                for (int t = 0; t < tg.length; t++) {
+                    Format f = tg.getFormat(t);
+                    if (MimeTypes.isVideo(f.sampleMimeType)) {
+                        int score = (Math.max(0, f.height) * 100_000) + Math.max(0, f.bitrate / 1000);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestVideoGroup = tg;
+                            bestVideoIndex = t;
+                        }
+                    } else if (firstAudioGroup == null && MimeTypes.isAudio(f.sampleMimeType)) {
+                        firstAudioGroup = tg;
+                        firstAudioIndex = t;
+                    }
+                }
+            }
+
+            if (bestVideoGroup != null) {
+                DefaultTrackSelector.Parameters.Builder b = baseParams.buildUpon()
+                        .clearOverrides()
+                        .addOverride(new TrackSelectionOverride(bestVideoGroup, bestVideoIndex));
+                if (firstAudioGroup != null) {
+                    b.addOverride(new TrackSelectionOverride(firstAudioGroup, firstAudioIndex));
+                }
+                helper.replaceTrackSelections(p, b.build());
+            }
+        }
     }
 
     private String downloadBestSubtitle(String slug, int epNumber, StreamSource source, String referer) {
@@ -616,6 +704,8 @@ public class EpisodeDownloadManager {
      */
     public synchronized void releaseForMigration() {
         if (!initialized) return;
+        mainHandler.removeCallbacks(progressPollRunnable);
+        isPollingProgress = false;
         try {
             if (media3DownloadManager != null) {
                 media3DownloadManager.pauseDownloads();
