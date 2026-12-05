@@ -36,14 +36,22 @@
             android:layout_gravity="bottom"
             android:background="@drawable/bg_hero_gradient_scrim" />
 
+        <!-- Scrim Horizontal Kiri->Kanan khusus tema Tensura agar teks hero tajam -->
+        <View
+            android:id="@+id/view_hero_scrim_horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
         <!-- Aksen Slime Rimuru halus (hanya tampil pada tema Tensura) -->
         <ImageView
             android:id="@+id/iv_hero_slime_accent"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_gravity="top|end"
-            android:layout_margin="10dp"
-            android:alpha="0.45"
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="2dp"
+            android:alpha="0.32"
             android:src="@drawable/ic_tensura_slime_emblem"
             android:visibility="gone"
             android:contentDescription="@null" />

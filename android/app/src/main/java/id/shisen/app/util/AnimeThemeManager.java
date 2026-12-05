@@ -840,7 +840,15 @@ public class AnimeThemeManager {
     public static Drawable createTensuraPosterScrimDrawable() {
         return new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x00000000, 0x800A1B38, 0xE60A1B38}
+                new int[]{0x00081834, 0x80081834, 0xEB081834}
+        );
+    }
+
+    /** Scrim horizontal kiri->kanan untuk Hero Banner Tensura agar teks kiri terbaca jelas di atas poster. */
+    public static Drawable createTensuraHeroHorizontalScrimDrawable() {
+        return new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xE606152D, 0x99081B38, 0x1A081B38}
         );
     }
 
@@ -853,9 +861,9 @@ public class AnimeThemeManager {
         float d = density(context);
         card.setRadius((isHero ? 16f : 14f) * d);
         card.setCardElevation(0f);
-        card.setCardBackgroundColor(0xC40A1B38);
-        card.setStrokeWidth(Math.max(1, Math.round((isHero ? 1.3f : 1.0f) * d)));
-        card.setStrokeColor(isHero ? 0x804DC3FF : 0x5938BDF8);
+        card.setCardBackgroundColor(isHero ? 0xC4081A38 : 0xB8081834);
+        card.setStrokeWidth(Math.max(1, Math.round((isHero ? 1.3f : 1.1f) * d)));
+        card.setStrokeColor(isHero ? 0x884DC3FF : 0x664DC3FF);
         if (card.getForeground() instanceof SaoAccentFrameForegroundDrawable) {
             card.setForeground(null);
         }
@@ -1057,6 +1065,9 @@ public class AnimeThemeManager {
         if (isMobileSaoEnabled()) {
             return createPillDrawable(context, getSaoSurfaceColor(), getSaoHairlineColor(), 1f, 0f);
         }
+        if (isTensuraTheme(context)) {
+            return new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT);
+        }
         int accent = getPrimaryAccentColor(context);
         int surface = getSurfaceColor(context);
 
@@ -1072,6 +1083,9 @@ public class AnimeThemeManager {
         float d = density(context);
         if (isMobileSaoEnabled()) {
             return createPillDrawable(context, getSaoVoidColor(), withAlpha(getSaoHairlineColor(), 0x80), 1f, 0f);
+        }
+        if (isTensuraTheme(context)) {
+            return createPillDrawable(context, 0xCC0D284D, 0xCC4DC3FF, 1.3f, 18f);
         }
         int accent = getPrimaryAccentColor(context);
         int surface = getSurfaceColor(context);
@@ -1090,6 +1104,10 @@ public class AnimeThemeManager {
         if (isMobileSaoEnabled()) {
             Drawable btn = createPillDrawable(context, getSaoElevatedColor(), getSaoHairlineColor(), 1f, 0f);
             return wrapRipple(btn, withAlpha(accent, 0x38), 0f);
+        }
+        if (isTensuraTheme(context)) {
+            Drawable pill = createPillDrawable(context, 0xCC071630, 0x664DC3FF, 1.1f, 18f);
+            return wrapRipple(pill, withAlpha(accent, 0x4D), 18f * d);
         }
 
         GradientDrawable gd = new GradientDrawable();
@@ -1236,11 +1254,16 @@ public class AnimeThemeManager {
         }
         if (isTensuraTheme(context)) {
             float r = 22f * d;
+            if (isPrimaryAccent) {
+                GradientDrawable gd = new GradientDrawable(
+                        GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{0xFF67E8F9, 0xFF4DC3FF, 0xFF38BDF8});
+                gd.setCornerRadius(r);
+                return wrapRipple(gd, 0x40FFFFFF, r);
+            }
             GradientDrawable gd = new GradientDrawable();
             gd.setCornerRadius(r);
-            if (isPrimaryAccent) {
-                gd.setColor(accent);
-            } else if (isActiveState) {
+            if (isActiveState) {
                 gd.setColor(withAlpha(accent, 0x38));
                 gd.setStroke(Math.max(1, Math.round(1.2f * d)), accent);
             } else {
@@ -1466,7 +1489,7 @@ public class AnimeThemeManager {
             return createPillDrawable(context, withAlpha(getSaoVoidColor(), 0xCC), withAlpha(getSaoHairlineColor(), 0x99), 1f, 0f);
         }
         if (isTensuraTheme(context)) {
-            return createPillDrawable(context, 0xCC061329, 0x5938BDF8, 1f, 10f);
+            return createPillDrawable(context, 0xCC06142B, 0x664DC3FF, 1f, 12f);
         }
         return createPillDrawable(context, withAlpha(getVoidColor(context), 0xCC), getBorderColor(context), 1f, 6f);
     }

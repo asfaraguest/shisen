@@ -276,6 +276,15 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         if (holder.ivHeroSlimeAccent != null) {
             holder.ivHeroSlimeAccent.setVisibility(tensura ? View.VISIBLE : View.GONE);
         }
+        if (holder.viewHeroScrimHorizontal != null) {
+            if (tensura) {
+                holder.viewHeroScrimHorizontal.setBackground(
+                        id.shisen.app.util.AnimeThemeManager.createTensuraHeroHorizontalScrimDrawable());
+                holder.viewHeroScrimHorizontal.setVisibility(View.VISIBLE);
+            } else {
+                holder.viewHeroScrimHorizontal.setVisibility(View.GONE);
+            }
+        }
         if (holder.viewHeroScrim != null) {
             if (sao) {
                 holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
@@ -291,7 +300,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             holder.tvHeroTopRank.setTextColor(accent);
         }
         if (holder.tvHeroGenres != null) {
-            holder.tvHeroGenres.setTextColor(accent);
+            holder.tvHeroGenres.setTextColor(tensura ? 0xFF7DD3FC : accent);
         }
         if (holder.btnHeroPlay != null) {
             if (sao || tensura) {
@@ -302,7 +311,16 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                             (com.google.android.material.button.MaterialButton) holder.btnHeroPlay;
                     playMb.setCornerRadius(tensura ? Math.round(22f * d) : 0);
                     playMb.setStrokeWidth(0);
-                    playMb.setIconTint(android.content.res.ColorStateList.valueOf(0xFF051224));
+                    if (tensura) {
+                        playMb.setIconResource(R.drawable.ic_play);
+                        playMb.setIconSize(Math.round(16f * d));
+                        playMb.setIconPadding(Math.round(6f * d));
+                        playMb.setIconGravity(com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START);
+                        playMb.setIconTint(android.content.res.ColorStateList.valueOf(0xFF051224));
+                    } else {
+                        playMb.setIcon(null);
+                        playMb.setIconTint(android.content.res.ColorStateList.valueOf(0xFF051224));
+                    }
                 }
                 id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                         holder.btnHeroPlay,
@@ -320,10 +338,20 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 infoBtn.setCornerRadius(tensura ? Math.round(22f * d) : 0);
                 infoBtn.setStrokeWidth(0);
                 infoBtn.setStateListAnimator(null);
+                if (tensura) {
+                    infoBtn.setIconResource(R.drawable.ic_info);
+                    infoBtn.setIconSize(Math.round(15f * d));
+                    infoBtn.setIconPadding(Math.round(6f * d));
+                    infoBtn.setIconGravity(com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START);
+                    infoBtn.setIconTint(android.content.res.ColorStateList.valueOf(0xFFE8F4FF));
+                } else {
+                    infoBtn.setIcon(null);
+                }
                 id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                         infoBtn,
                         id.shisen.app.util.AnimeThemeManager.createFrostedGlassButtonDrawable(context, false));
             } else {
+                infoBtn.setIcon(null);
                 infoBtn.setStrokeColor(android.content.res.ColorStateList.valueOf(border));
             }
         }
@@ -540,7 +568,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
     }
 
     public static class HeroViewHolder extends RecyclerView.ViewHolder {
-        View cardHero, viewHeroScrim, layoutHeroTopChip;
+        View cardHero, viewHeroScrim, viewHeroScrimHorizontal, layoutHeroTopChip;
         ImageView ivHeroBackdrop, ivHeroSlimeAccent;
         TextView tvHeroTopRank, tvHeroTrendingTag, tvHeroGenres, tvHeroTitle, tvHeroAltTitle, tvHeroFormat, tvHeroScore, tvHeroEps;
         Button btnHeroPlay, btnHeroInfo;
@@ -549,6 +577,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             super(itemView);
             cardHero = itemView.findViewById(R.id.card_hero);
             viewHeroScrim = itemView.findViewById(R.id.view_hero_scrim);
+            viewHeroScrimHorizontal = itemView.findViewById(R.id.view_hero_scrim_horizontal);
             layoutHeroTopChip = itemView.findViewById(R.id.layout_hero_top_chip);
             ivHeroBackdrop = itemView.findViewById(R.id.iv_hero_backdrop);
             ivHeroSlimeAccent = itemView.findViewById(R.id.iv_hero_slime_accent);

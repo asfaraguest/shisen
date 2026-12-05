@@ -85,7 +85,7 @@
             <ImageView
                 android:layout_width="18dp"
                 android:layout_height="18dp"
-                android:src="@android:drawable/stat_sys_download_done"
+                android:src="@drawable/ic_download"
                 app:tint="@color/accent_glacial"
                 android:contentDescription="@string/downloads_manager_title" />
 

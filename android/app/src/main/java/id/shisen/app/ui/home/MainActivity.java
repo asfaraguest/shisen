@@ -403,13 +403,30 @@ public class MainActivity extends AppCompatActivity {
         SystemUiHelper.applySystemBarsTheme(this);
 
         if (ivHeaderEmblem != null && !isTv) {
+            float d = getResources().getDisplayMetrics().density;
+            android.view.ViewGroup.LayoutParams lp = ivHeaderEmblem.getLayoutParams();
             if (isTensura) {
+                if (lp != null) {
+                    int sz = Math.round(28f * d);
+                    if (lp.width != sz) {
+                        lp.width = sz;
+                        lp.height = sz;
+                        ivHeaderEmblem.setLayoutParams(lp);
+                    }
+                }
                 ivHeaderEmblem.setImageResource(R.drawable.ic_tensura_slime_emblem);
                 ivHeaderEmblem.setImageTintList(null);
                 ivHeaderEmblem.setPadding(0, 0, 0, 0);
                 ivHeaderEmblem.setBackground(null);
             } else {
-                float d = getResources().getDisplayMetrics().density;
+                if (lp != null) {
+                    int sz = Math.round(24f * d);
+                    if (lp.width != sz) {
+                        lp.width = sz;
+                        lp.height = sz;
+                        ivHeaderEmblem.setLayoutParams(lp);
+                    }
+                }
                 int pad = Math.round(4f * d);
                 ivHeaderEmblem.setImageResource(R.drawable.ic_sword_cross);
                 ivHeaderEmblem.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
@@ -428,7 +445,8 @@ public class MainActivity extends AppCompatActivity {
         }
         View btnDownloads = findViewById(R.id.btn_downloads_trigger);
         if (btnDownloads instanceof ImageView && !isTv) {
-            ((ImageView) btnDownloads).setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+            ((ImageView) btnDownloads).setImageTintList(
+                    android.content.res.ColorStateList.valueOf(isTensura ? 0xFFE2F1FF : accent));
             AnimeThemeManager.applyBackgroundPreservingPadding(
                     btnDownloads, AnimeThemeManager.createFrostedIconButtonDrawable(this));
         }
@@ -444,7 +462,7 @@ public class MainActivity extends AppCompatActivity {
                     !isTv ? AnimeThemeManager.createSaoHeaderBadgeDrawable(this)
                           : AnimeThemeManager.createSearchCapsuleDrawable(this));
             if (!isTv) {
-                tvCurrentMenuBadge.setTextColor(accent);
+                tvCurrentMenuBadge.setTextColor(isTensura ? 0xFFE8F4FF : accent);
             }
         }
         if (pbLoading != null) {
@@ -522,6 +540,8 @@ public class MainActivity extends AppCompatActivity {
             }
         } else {
             if (layoutPagination != null) {
+                float d = getResources().getDisplayMetrics().density;
+                layoutPagination.setElevation(isTensura ? 0f : 18f * d);
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         layoutPagination, AnimeThemeManager.createPaginationBarDrawable(this));
             }
