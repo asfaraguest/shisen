@@ -169,6 +169,8 @@
     <string name="settings_theme_aincrad_desc">ダークスチール · ゴールデンアンバー · カーディナルUI</string>
     <string name="settings_theme_tensura_title">転スラ (リムル・スライム)</string>
     <string name="settings_theme_tensura_desc">蒼氷グラス · 星夜の城 · スライムマスコット</string>
+    <string name="settings_theme_liquid_glass_title">リキッドグラス (Liquid Glass)</string>
+    <string name="settings_theme_liquid_glass_desc">透明クリスタル · スペキュラ反射 · ブラーメニュー</string>
 
     <!-- Settings Dialog: AI字幕設定 -->
     <string name="settings_ai_key_label">APIキー / エンドポイントURL</string>

@@ -169,6 +169,8 @@
     <string name="settings_theme_aincrad_desc">Dark Steel Matte · Amber Emas · Cardinal Minimalist</string>
     <string name="settings_theme_tensura_title">Tensura Slime (転スラ)</string>
     <string name="settings_theme_tensura_desc">Azure Glass · Kastil Malam · Maskot Slime Rimuru</string>
+    <string name="settings_theme_liquid_glass_title">Liquid Glass</string>
+    <string name="settings_theme_liquid_glass_desc">Crystal Obsidian · Kaca Spekular · Floating Menu Blur</string>
 
     <!-- Settings Dialog: Bagian AI Subtitle -->
     <string name="settings_ai_key_label">API Key / Endpoint URL</string>

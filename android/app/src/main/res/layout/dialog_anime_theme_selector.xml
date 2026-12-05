@@ -138,11 +138,26 @@
             android:id="@+id/rb_theme_tensura"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="10dp"
             android:background="@drawable/bg_folded_menu_pill"
             android:padding="12dp"
             android:buttonTint="#4DC3FF"
             android:text="Tensura Slime (転スラ)\nAzure Glass · Kastil Malam · Maskot Slime Rimuru"
+            android:textColor="@color/text_frost_bright"
+            android:textSize="12.5sp"
+            android:fontFamily="sans-serif-medium"
+            android:lineSpacingExtra="2dp" />
+
+        <!-- 7. Liquid Glass -->
+        <RadioButton
+            android:id="@+id/rb_theme_liquid_glass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_folded_menu_pill"
+            android:padding="12dp"
+            android:buttonTint="#67E8F9"
+            android:text="Liquid Glass\nCrystal Obsidian · Kaca Spekular · Floating Menu Blur"
             android:textColor="@color/text_frost_bright"
             android:textSize="12.5sp"
             android:fontFamily="sans-serif-medium"

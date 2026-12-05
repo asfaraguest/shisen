@@ -290,6 +290,7 @@ public class DetailActivity extends AppCompatActivity {
     private void applyDetailTheme() {
         boolean sao = AnimeThemeManager.isMobileSaoEnabled();
         boolean tensura = !id.shisen.app.ui.player.PlayerKeys.isTv() && AnimeThemeManager.isTensuraTheme(this);
+        boolean liquidGlass = !id.shisen.app.ui.player.PlayerKeys.isTv() && AnimeThemeManager.isLiquidGlassTheme(this);
         int accent = AnimeThemeManager.getPrimaryAccentColor(this);
         int surface = AnimeThemeManager.getSurfaceColor(this);
         int border = AnimeThemeManager.getBorderColor(this);
@@ -302,6 +303,8 @@ public class DetailActivity extends AppCompatActivity {
                 layoutDetailRoot.setBackgroundColor(0xFF060912);
             } else if (sao) {
                 layoutDetailRoot.setBackground(AnimeThemeManager.createSaoCanvasDrawable(this));
+            } else if (liquidGlass) {
+                layoutDetailRoot.setBackground(AnimeThemeManager.createLiquidGlassCanvasDrawable(this));
             } else {
                 layoutDetailRoot.setBackgroundResource(AnimeThemeManager.getCanvasBackgroundResId(this));
             }
@@ -331,14 +334,14 @@ public class DetailActivity extends AppCompatActivity {
         }
         if (btnPlayPrimary != null) {
             btnPlayPrimary.setBackgroundTintList(null);
-            if (sao || tensura) {
+            if (sao || tensura || liquidGlass) {
                 btnPlayPrimary.setStateListAnimator(null);
                 if (btnPlayPrimary instanceof com.google.android.material.button.MaterialButton) {
                     com.google.android.material.button.MaterialButton playMb =
                             (com.google.android.material.button.MaterialButton) btnPlayPrimary;
-                    playMb.setCornerRadius(tensura ? Math.round(22f * d) : 0);
+                    playMb.setCornerRadius((tensura || liquidGlass) ? Math.round(22f * d) : 0);
                     playMb.setStrokeWidth(0);
-                    playMb.setIconTint(android.content.res.ColorStateList.valueOf(0xFF051224));
+                    playMb.setIconTint(android.content.res.ColorStateList.valueOf(liquidGlass ? 0xFFF0FAFF : 0xFF051224));
                 }
             }
             AnimeThemeManager.applyBackgroundPreservingPadding(
@@ -350,12 +353,12 @@ public class DetailActivity extends AppCompatActivity {
                 updateBookmarkUI();
             } else {
                 btnBookmark.setBackgroundTintList(null);
-                if (sao || tensura) {
+                if (sao || tensura || liquidGlass) {
                     btnBookmark.setStateListAnimator(null);
                     if (btnBookmark instanceof com.google.android.material.button.MaterialButton) {
                         com.google.android.material.button.MaterialButton bmMb =
                                 (com.google.android.material.button.MaterialButton) btnBookmark;
-                        bmMb.setCornerRadius(tensura ? Math.round(22f * d) : 0);
+                        bmMb.setCornerRadius((tensura || liquidGlass) ? Math.round(22f * d) : 0);
                         bmMb.setStrokeWidth(0);
                     }
                 }
@@ -374,13 +377,13 @@ public class DetailActivity extends AppCompatActivity {
                 cardPoster.setCardElevation(0f);
                 cardPoster.setStrokeWidth(0);
             } else {
-                cardPoster.setStrokeColor(AnimeThemeManager.withAlpha(accent, sao ? 0x80 : 0x99));
+                cardPoster.setStrokeColor(liquidGlass ? border : AnimeThemeManager.withAlpha(accent, sao ? 0x80 : 0x99));
                 if (sao) {
                     cardPoster.setRadius(0f);
                     cardPoster.setCardElevation(0f);
                     cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
-                } else if (tensura) {
-                    cardPoster.setRadius(12f * d);
+                } else if (tensura || liquidGlass) {
+                    cardPoster.setRadius((liquidGlass ? 16f : 12f) * d);
                     cardPoster.setCardElevation(0f);
                     cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
                 }
@@ -394,8 +397,8 @@ public class DetailActivity extends AppCompatActivity {
                 cardSynopsis.setRadius(0f);
                 cardSynopsis.setCardElevation(0f);
                 cardSynopsis.setStrokeWidth(Math.max(1, Math.round(d)));
-            } else if (tensura) {
-                cardSynopsis.setRadius(12f * d);
+            } else if (tensura || liquidGlass) {
+                cardSynopsis.setRadius((liquidGlass ? 16f : 12f) * d);
                 cardSynopsis.setCardElevation(0f);
                 cardSynopsis.setStrokeWidth(Math.max(1, Math.round(d)));
             }

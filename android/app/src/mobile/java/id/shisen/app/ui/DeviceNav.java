@@ -189,6 +189,9 @@ public final class DeviceNav {
     public void applyTheme() {
         if (host == null) return;
         int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
+        boolean isLiquidGlass = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host);
+        float d = host.getResources().getDisplayMetrics().density;
+
         if (layoutSideRail != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                     layoutSideRail,
@@ -201,20 +204,34 @@ public final class DeviceNav {
         if (railDividerSettings != null) {
             railDividerSettings.setBackgroundColor(id.shisen.app.util.AnimeThemeManager.getSaoHairlineColor());
         }
+        if (layoutFoldedMenu != null) {
+            if (isLiquidGlass) {
+                int pad = Math.round(10f * d);
+                layoutFoldedMenu.setPadding(pad, pad, pad, pad);
+                layoutFoldedMenu.setBackground(
+                        id.shisen.app.util.AnimeThemeManager.createLiquidGlassFloatingPanelDrawable(host));
+            } else {
+                layoutFoldedMenu.setPadding(0, 0, 0, 0);
+                layoutFoldedMenu.setBackground(null);
+            }
+        }
         if (scrimFoldedMenu != null) {
             if (id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled()) {
                 scrimFoldedMenu.setBackgroundColor(0xC40E1014);
             } else if (id.shisen.app.util.AnimeThemeManager.isTensuraTheme(host)) {
                 scrimFoldedMenu.setBackgroundColor(0xC8050E22);
+            } else if (isLiquidGlass) {
+                scrimFoldedMenu.setBackgroundColor(0x4D040810);
             }
         }
+        applyLiquidGlassBackdropBlur(isFoldedMenuOpen && isLiquidGlass);
         if (fabMenuTrigger != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                     fabMenuTrigger,
                     id.shisen.app.util.AnimeThemeManager.createFabTriggerDrawable(host));
         }
         if (ivFabIcon != null) {
-            ivFabIcon.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+            ivFabIcon.setImageTintList(android.content.res.ColorStateList.valueOf(isLiquidGlass ? 0xFFF0FAFF : accent));
         }
         if (host.menuItemSettings != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
@@ -225,18 +242,32 @@ public final class DeviceNav {
         updateFoldedMenuHighlight(host.getCurrentTab());
     }
 
+    private void applyLiquidGlassBackdropBlur(boolean enable) {
+        if (host == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return;
+        android.graphics.RenderEffect effect = enable
+                ? android.graphics.RenderEffect.createBlurEffect(20f, 20f, android.graphics.Shader.TileMode.CLAMP)
+                : null;
+        View content = host.findViewById(R.id.swipe_refresh);
+        View topBar = host.findViewById(R.id.layout_aurora_top);
+        if (content != null) content.setRenderEffect(effect);
+        if (topBar != null) topBar.setRenderEffect(effect);
+    }
+
     private void tintMenuIcon(View item, int accentColor, boolean isActive) {
         if (!(item instanceof ViewGroup) || host == null) return;
         ViewGroup vg = (ViewGroup) item;
         boolean sao = id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled();
-        int iconTint = (sao && !isActive) ? 0xFFCBD5E1 : accentColor;
+        boolean liquidGlass = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host);
+        int iconTint = liquidGlass
+                ? (isActive ? accentColor : 0xFFEAF6FF)
+                : ((sao && !isActive) ? 0xFFCBD5E1 : accentColor);
         for (int i = 0; i < vg.getChildCount(); i++) {
             View child = vg.getChildAt(i);
             if (child instanceof ImageView) {
                 ImageView iv = (ImageView) child;
                 iv.setImageTintList(android.content.res.ColorStateList.valueOf(iconTint));
-                if (sao) {
-                    float d = host.getResources().getDisplayMetrics().density;
+                float d = host.getResources().getDisplayMetrics().density;
+                if (sao || liquidGlass) {
                     int badgeSize = Math.round(24f * d);
                     ViewGroup.LayoutParams lp = iv.getLayoutParams();
                     if (lp != null && lp.width != badgeSize) {
@@ -246,14 +277,24 @@ public final class DeviceNav {
                     }
                     int pad = Math.round(4f * d);
                     iv.setPadding(pad, pad, pad, pad);
-                    int fill = isActive
-                            ? id.shisen.app.util.AnimeThemeManager.withAlpha(accentColor, 0x24)
-                            : id.shisen.app.util.AnimeThemeManager.getSaoElevatedColor();
-                    int stroke = isActive
-                            ? accentColor
-                            : id.shisen.app.util.AnimeThemeManager.getSaoHairlineColor();
-                    iv.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoSquareBadgeDrawable(
-                            host, fill, stroke, 1f));
+                    if (liquidGlass) {
+                        int fill = isActive ? 0x4D67E8F9 : 0x26FFFFFF;
+                        int stroke = isActive ? 0xB3FFFFFF : 0x4DFFFFFF;
+                        iv.setBackground(id.shisen.app.util.AnimeThemeManager.createPillDrawable(
+                                host, fill, stroke, 1f, 12f));
+                    } else {
+                        int fill = isActive
+                                ? id.shisen.app.util.AnimeThemeManager.withAlpha(accentColor, 0x24)
+                                : id.shisen.app.util.AnimeThemeManager.getSaoElevatedColor();
+                        int stroke = isActive
+                                ? accentColor
+                                : id.shisen.app.util.AnimeThemeManager.getSaoHairlineColor();
+                        iv.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoSquareBadgeDrawable(
+                                host, fill, stroke, 1f));
+                    }
+                } else {
+                    iv.setPadding(0, 0, 0, 0);
+                    iv.setBackground(null);
                 }
                 break;
             }
@@ -369,6 +410,7 @@ public final class DeviceNav {
         if (isFoldedMenuOpen == open) return;
         isFoldedMenuOpen = open;
         HapticHelper.performTick();
+        applyLiquidGlassBackdropBlur(open && id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host));
 
         if (scrimFoldedMenu != null) {
             if (open) {

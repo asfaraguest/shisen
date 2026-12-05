@@ -144,7 +144,8 @@ public class SettingsDialog {
                 R.id.card_theme_sakura,
                 R.id.card_theme_cyber,
                 R.id.card_theme_ghibli,
-                R.id.card_theme_tensura
+                R.id.card_theme_tensura,
+                R.id.card_theme_liquid_glass
         };
         int[] radioIds = {
                 R.id.rb_theme_shinkai,
@@ -152,7 +153,8 @@ public class SettingsDialog {
                 R.id.rb_theme_sakura,
                 R.id.rb_theme_cyber,
                 R.id.rb_theme_ghibli,
-                R.id.rb_theme_tensura
+                R.id.rb_theme_tensura,
+                R.id.rb_theme_liquid_glass
         };
         String[] themeKeys = {
                 AnimeThemeManager.THEME_SHINKAI,
@@ -160,7 +162,8 @@ public class SettingsDialog {
                 AnimeThemeManager.THEME_SAKURA,
                 AnimeThemeManager.THEME_CYBER,
                 AnimeThemeManager.THEME_GHIBLI,
-                AnimeThemeManager.THEME_TENSURA
+                AnimeThemeManager.THEME_TENSURA,
+                AnimeThemeManager.THEME_LIQUID_GLASS
         };
 
         Runnable updateRadios = () -> {
@@ -228,7 +231,8 @@ public class SettingsDialog {
                 R.id.card_theme_sakura,
                 R.id.card_theme_cyber,
                 R.id.card_theme_ghibli,
-                R.id.card_theme_tensura
+                R.id.card_theme_tensura,
+                R.id.card_theme_liquid_glass
         };
         int[] swatchIds = {
                 R.id.swatch_theme_shinkai,
@@ -236,16 +240,18 @@ public class SettingsDialog {
                 R.id.swatch_theme_sakura,
                 R.id.swatch_theme_cyber,
                 R.id.swatch_theme_ghibli,
-                R.id.swatch_theme_tensura
+                R.id.swatch_theme_tensura,
+                R.id.swatch_theme_liquid_glass
         };
-        int[] swatchColors = {0xFF38BDF8, 0xFFF59E0B, 0xFFFB7185, 0xFF00F0FF, 0xFF10B981, 0xFF4DC3FF};
+        int[] swatchColors = {0xFF38BDF8, 0xFFF59E0B, 0xFFFB7185, 0xFF00F0FF, 0xFF10B981, 0xFF4DC3FF, 0xFF67E8F9};
         String[] themeKeys = {
                 AnimeThemeManager.THEME_SHINKAI,
                 AnimeThemeManager.THEME_AINCRAD,
                 AnimeThemeManager.THEME_SAKURA,
                 AnimeThemeManager.THEME_CYBER,
                 AnimeThemeManager.THEME_GHIBLI,
-                AnimeThemeManager.THEME_TENSURA
+                AnimeThemeManager.THEME_TENSURA,
+                AnimeThemeManager.THEME_LIQUID_GLASS
         };
         float cardRadius = sao ? 0f : 12f;
         for (int i = 0; i < cardIds.length; i++) {

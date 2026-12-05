@@ -391,6 +391,56 @@
                     android:clickable="false"
                     android:buttonTint="#4DC3FF" />
             </LinearLayout>
+
+            <!-- Theme Liquid Glass (Crystal Obsidian-Cyan) -->
+            <LinearLayout
+                android:id="@+id/card_theme_liquid_glass"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_chip_frost_inactive"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/swatch_theme_liquid_glass"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="#67E8F9" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_liquid_glass_title"
+                        android:textColor="@color/text_frost_bright"
+                        android:textSize="12.5sp"
+                        android:fontFamily="sans-serif-bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_liquid_glass_desc"
+                        android:textColor="@color/text_frost_subtle"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <RadioButton
+                    android:id="@+id/rb_theme_liquid_glass"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:buttonTint="#67E8F9" />
+            </LinearLayout>
         </LinearLayout>
 
         <View
