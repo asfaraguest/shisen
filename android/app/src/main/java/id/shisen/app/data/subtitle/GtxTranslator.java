@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
@@ -36,7 +37,13 @@ public class GtxTranslator {
         default void onPartialSuccess(List<SubtitleCue> partialCues) {}
     }
 
+    public interface TextTranslateCallback {
+        void onSuccess(String translatedText);
+        void onError();
+    }
+
     private static final int BATCH_SIZE = 25;
+    private static final ConcurrentHashMap<String, String> TEXT_CACHE = new ConcurrentHashMap<>();
     private static final Pattern P_TAG_RE = Pattern.compile("<p\\s+id=[\"']?\\s*(\\d+)\\s*[\"']?\\s*>(.*?)</p>", Pattern.DOTALL);
 
     private static final String[] ENDPOINTS = {
@@ -341,6 +348,110 @@ public class GtxTranslator {
             fallback.add(c.text);
         }
         return fallback;
+    }
+
+    public static String toGtxTargetLang(String appLang) {
+        if (appLang == null) return "id";
+        String norm = appLang.trim().toLowerCase(java.util.Locale.US);
+        if ("en".equals(norm)) return "en";
+        if ("ja".equals(norm)) return "ja";
+        if ("es".equals(norm)) return "es";
+        return "id";
+    }
+
+    public static String getCachedText(Context context, String sourceText, String targetLang) {
+        if (sourceText == null || sourceText.trim().isEmpty()) return null;
+        String safeTarget = toGtxTargetLang("id".equals(targetLang) ? "in" : targetLang);
+        String key = safeTarget + "|" + sourceText;
+        String mem = TEXT_CACHE.get(key);
+        if (mem != null && !mem.isEmpty()) return mem;
+        if (context == null) return null;
+        try {
+            File f = getTextCacheFile(context, key);
+            if (f.exists() && f.length() > 0 && f.length() < 65536) {
+                String disk = readFile(f).trim();
+                if (!disk.isEmpty()) {
+                    TEXT_CACHE.put(key, disk);
+                    return disk;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    public static void translateTextAsync(Context context,
+                                          String sourceText,
+                                          String targetLang,
+                                          TextTranslateCallback callback) {
+        if (sourceText == null || sourceText.trim().isEmpty()) {
+            if (callback != null) callback.onError();
+            return;
+        }
+        final String safeTarget = toGtxTargetLang("id".equals(targetLang) ? "in" : targetLang);
+        if ("en".equals(safeTarget)) {
+            if (callback != null) callback.onSuccess(sourceText);
+            return;
+        }
+        String cached = getCachedText(context, sourceText, safeTarget);
+        if (cached != null && !cached.isEmpty()) {
+            if (callback != null) callback.onSuccess(cached);
+            return;
+        }
+
+        final Context appCtx = context != null ? context.getApplicationContext() : null;
+        final String cacheKey = safeTarget + "|" + sourceText;
+        new Thread(() -> {
+            OkHttpClient client = HttpClientProvider.getClient().newBuilder()
+                    .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+                    .readTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
+                    .build();
+            for (String baseEndpoint : ENDPOINTS) {
+                String endpoint = baseEndpoint
+                        .replace("sl=en", "sl=auto")
+                        .replace("tl=id", "tl=" + safeTarget);
+                try {
+                    FormBody formBody = new FormBody.Builder()
+                            .add("q", sourceText)
+                            .build();
+                    Request request = new Request.Builder()
+                            .url(endpoint)
+                            .post(formBody)
+                            .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0")
+                            .header("Sec-Fetch-Site", "none")
+                            .header("Sec-Fetch-Mode", "no-cors")
+                            .header("Accept", "*/*")
+                            .build();
+                    try (Response response = client.newCall(request).execute()) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            String respBody = response.body().string();
+                            if (respBody != null && respBody.trim().startsWith("[")) {
+                                String translated = extractJsonPayload(respBody).trim();
+                                if (!translated.isEmpty() && !translated.startsWith("[")) {
+                                    TEXT_CACHE.put(cacheKey, translated);
+                                    if (appCtx != null) {
+                                        try {
+                                            File f = getTextCacheFile(appCtx, cacheKey);
+                                            if (f.getParentFile() != null && !f.getParentFile().exists()) {
+                                                f.getParentFile().mkdirs();
+                                            }
+                                            writeFile(f, translated);
+                                        } catch (Throwable ignored) {}
+                                    }
+                                    if (callback != null) callback.onSuccess(translated);
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+            if (callback != null) callback.onError();
+        }).start();
+    }
+
+    private static File getTextCacheFile(Context context, String cacheKey) {
+        File cacheDir = new File(context.getCacheDir(), "sub_cache");
+        return new File(cacheDir, "syn_" + sha1(cacheKey) + ".txt");
     }
 
     static String extractJsonPayload(String jsonStr) {

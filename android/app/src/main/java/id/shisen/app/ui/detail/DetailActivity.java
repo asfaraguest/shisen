@@ -42,6 +42,7 @@ import id.shisen.app.data.service.AniListClient;
 import id.shisen.app.data.service.HiAnimeClient;
 import id.shisen.app.data.service.OtakudesuScraper;
 import id.shisen.app.data.service.StreamResolver;
+import id.shisen.app.data.subtitle.GtxTranslator;
 import id.shisen.app.ui.adapter.AnimeAdapter;
 import id.shisen.app.ui.adapter.EpisodeAdapter;
 import id.shisen.app.ui.adapter.RelatedAnimeAdapter;
@@ -102,6 +103,9 @@ public class DetailActivity extends AppCompatActivity {
     private boolean isSynopsisExpanded = false;
     private boolean pendingAutoPlay = false;
     private AniListClient.RelationsResult cachedRelationsResult;
+    private String lastSynopsisSource = null;
+    private String lastSynopsisTargetLang = null;
+    private int synopsisBindSeq = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -160,6 +164,12 @@ public class DetailActivity extends AppCompatActivity {
         refreshWatchedStates();
         refreshDownloadStates();
         id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).addListener(downloadListener);
+        if (lastSynopsisSource != null && !lastSynopsisSource.isEmpty()) {
+            String activeTarget = GtxTranslator.toGtxTargetLang(LocaleHelper.getLanguage(this));
+            if (!activeTarget.equals(lastSynopsisTargetLang)) {
+                bindSynopsis(lastSynopsisSource);
+            }
+        }
         restoreFallbackFocus();
     }
 
@@ -644,12 +654,51 @@ public class DetailActivity extends AppCompatActivity {
 
         if (anime.synopsis != null && !anime.synopsis.isEmpty() && !"null".equalsIgnoreCase(anime.synopsis)) {
             String clean = Html.fromHtml(anime.synopsis, Html.FROM_HTML_MODE_LEGACY).toString().trim();
-            tvSynopsis.setText(clean);
+            bindSynopsis(clean);
         } else {
+            lastSynopsisSource = null;
+            lastSynopsisTargetLang = null;
             tvSynopsis.setText(R.string.detail_synopsis_empty);
         }
 
         updateBookmarkUI();
+    }
+
+    private void bindSynopsis(String cleanSynopsis) {
+        if (tvSynopsis == null) return;
+        String targetLang = GtxTranslator.toGtxTargetLang(LocaleHelper.getLanguage(this));
+        lastSynopsisSource = cleanSynopsis;
+        lastSynopsisTargetLang = targetLang;
+        final int bindSeq = ++synopsisBindSeq;
+
+        if ("en".equals(targetLang)) {
+            tvSynopsis.setText(cleanSynopsis);
+            return;
+        }
+
+        String cached = GtxTranslator.getCachedText(this, cleanSynopsis, targetLang);
+        if (cached != null && !cached.isEmpty()) {
+            tvSynopsis.setText(cached);
+            return;
+        }
+
+        tvSynopsis.setText(cleanSynopsis);
+        GtxTranslator.translateTextAsync(this, cleanSynopsis, targetLang, new GtxTranslator.TextTranslateCallback() {
+            @Override
+            public void onSuccess(String translatedText) {
+                mainHandler.post(() -> {
+                    if (isFinishing() || isDestroyed() || bindSeq != synopsisBindSeq) return;
+                    if (tvSynopsis != null && translatedText != null && !translatedText.isEmpty()) {
+                        tvSynopsis.setText(translatedText);
+                    }
+                });
+            }
+
+            @Override
+            public void onError() {
+                // Pertahankan fallback sinopsis asli jika offline/gagal
+            }
+        });
     }
 
     private void updateBookmarkUI() {
