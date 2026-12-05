@@ -7,6 +7,8 @@ import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
+import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.database.DatabaseProvider;
 import androidx.media3.database.StandaloneDatabaseProvider;
@@ -18,9 +20,11 @@ import androidx.media3.datasource.cache.SimpleCache;
 import androidx.media3.datasource.okhttp.OkHttpDataSource;
 import androidx.media3.exoplayer.offline.Download;
 import androidx.media3.exoplayer.offline.DownloadCursor;
+import androidx.media3.exoplayer.offline.DownloadHelper;
 import androidx.media3.exoplayer.offline.DownloadManager;
 import androidx.media3.exoplayer.offline.DownloadRequest;
 import androidx.media3.exoplayer.offline.DownloadService;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 
 import org.json.JSONObject;
 
@@ -75,6 +79,7 @@ public class EpisodeDownloadManager {
 
     private DatabaseProvider databaseProvider;
     private SimpleCache downloadCache;
+    private DataSource.Factory headerInjectingFactory;
     private DownloadManager media3DownloadManager;
     private volatile boolean initialized = false;
 
@@ -113,7 +118,7 @@ public class EpisodeDownloadManager {
         OkHttpDataSource.Factory baseOkHttp = new OkHttpDataSource.Factory(HttpClientProvider.getClient())
                 .setUserAgent(HttpClientProvider.USER_AGENT);
 
-        DataSource.Factory headerInjectingFactory = () -> {
+        headerInjectingFactory = () -> {
             DataSource upstream = baseOkHttp.createDataSource();
             return new DataSource() {
                 @Override
@@ -319,6 +324,10 @@ public class EpisodeDownloadManager {
             MenatapDatabase.getInstance(appContext).upsertDownload(rec);
 
             String mimeType = rec.isHls ? MimeTypes.APPLICATION_M3U8 : MimeTypes.VIDEO_MP4;
+            if (rec.isHls) {
+                enqueueHlsSingleVariantDownload(id, uri, callback);
+                return;
+            }
             DownloadRequest request = new DownloadRequest.Builder(id, uri)
                     .setMimeType(mimeType)
                     .build();
@@ -342,6 +351,78 @@ public class EpisodeDownloadManager {
                 mainHandler.post(() -> callback.onResult(false, e.getMessage()));
             }
         }
+    }
+
+    /**
+     * Memilih hanya 1 track video kualitas tertinggi dan 1 audio utama pada playlist HLS multi-varian
+     * agar ukuran unduhan hemat tanpa menurunkan kualitas visual asli.
+     */
+    private void enqueueHlsSingleVariantDownload(String id, Uri uri, EnqueueCallback callback) {
+        mainHandler.post(() -> {
+            try {
+                if (!initialized) initLocked();
+                MediaItem mediaItem = new MediaItem.Builder()
+                        .setUri(uri)
+                        .setMimeType(MimeTypes.APPLICATION_M3U8)
+                        .build();
+                DefaultTrackSelector.Parameters params = new DefaultTrackSelector.Parameters.Builder(appContext)
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                        .setForceHighestSupportedBitrate(true)
+                        .build();
+
+                DownloadHelper helper = DownloadHelper.forMediaItem(
+                        mediaItem,
+                        params,
+                        null,
+                        headerInjectingFactory
+                );
+                helper.prepare(new DownloadHelper.Callback() {
+                    @Override
+                    public void onPrepared(@NonNull DownloadHelper preparedHelper) {
+                        DownloadRequest request = preparedHelper.getDownloadRequest(id, null);
+                        preparedHelper.release();
+                        DownloadService.sendAddDownload(
+                                appContext,
+                                EpisodeDownloadService.class,
+                                request,
+                                false
+                        );
+                        notifyListeners();
+                        if (callback != null) callback.onResult(true, null);
+                    }
+
+                    @Override
+                    public void onPrepareError(@NonNull DownloadHelper preparedHelper, @NonNull java.io.IOException e) {
+                        Log.w(TAG, "DownloadHelper prepare gagal, fallback standar: " + e.getMessage());
+                        preparedHelper.release();
+                        DownloadRequest fallback = new DownloadRequest.Builder(id, uri)
+                                .setMimeType(MimeTypes.APPLICATION_M3U8)
+                                .build();
+                        DownloadService.sendAddDownload(
+                                appContext,
+                                EpisodeDownloadService.class,
+                                fallback,
+                                false
+                        );
+                        notifyListeners();
+                        if (callback != null) callback.onResult(true, null);
+                    }
+                });
+            } catch (Throwable e) {
+                Log.w(TAG, "Gagal init DownloadHelper, fallback standar: " + e.getMessage());
+                DownloadRequest fallback = new DownloadRequest.Builder(id, uri)
+                        .setMimeType(MimeTypes.APPLICATION_M3U8)
+                        .build();
+                DownloadService.sendAddDownload(
+                        appContext,
+                        EpisodeDownloadService.class,
+                        fallback,
+                        false
+                );
+                notifyListeners();
+                if (callback != null) callback.onResult(true, null);
+            }
+        });
     }
 
     private String downloadBestSubtitle(String slug, int epNumber, StreamSource source, String referer) {
