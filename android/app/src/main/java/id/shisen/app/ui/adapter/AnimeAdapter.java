@@ -280,8 +280,12 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         if (holder.ivHeroSlimeAccent != null) {
             holder.ivHeroSlimeAccent.setVisibility(tensura ? View.VISIBLE : View.GONE);
         }
+        if (holder.ivHeroBackdrop instanceof id.shisen.app.ui.widget.FadingPosterImageView) {
+            ((id.shisen.app.ui.widget.FadingPosterImageView) holder.ivHeroBackdrop)
+                    .setBottomFadeEnabled(tensura || liquidGlass, 0.42f);
+        }
         if (holder.viewHeroScrimHorizontal != null) {
-            if (tensura) {
+            if (tensura || liquidGlass) {
                 holder.viewHeroScrimHorizontal.setBackground(
                         id.shisen.app.util.AnimeThemeManager.createTensuraHeroHorizontalScrimDrawable());
                 holder.viewHeroScrimHorizontal.setVisibility(View.VISIBLE);
@@ -290,12 +294,13 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             }
         }
         if (holder.viewHeroScrim != null) {
-            if (sao) {
-                holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
-            } else if (tensura) {
-                holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createTensuraPosterScrimDrawable());
-            } else if (liquidGlass) {
-                holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createLiquidGlassPosterScrimDrawable());
+            if (tensura || liquidGlass) {
+                holder.viewHeroScrim.setVisibility(View.GONE);
+            } else {
+                holder.viewHeroScrim.setVisibility(View.VISIBLE);
+                if (sao) {
+                    holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
+                }
             }
         }
         if ((sao || tensura || liquidGlass) && holder.layoutHeroTopChip != null) {
@@ -470,13 +475,18 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 }
             }
         }
+        if (holder.ivPoster instanceof id.shisen.app.ui.widget.FadingPosterImageView) {
+            ((id.shisen.app.ui.widget.FadingPosterImageView) holder.ivPoster)
+                    .setBottomFadeEnabled(tensura || liquidGlass, 0.45f);
+        }
         if (holder.viewPosterScrim != null) {
-            if (sao) {
-                holder.viewPosterScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
-            } else if (tensura) {
-                holder.viewPosterScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createTensuraPosterScrimDrawable());
-            } else if (liquidGlass) {
-                holder.viewPosterScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createLiquidGlassPosterScrimDrawable());
+            if (tensura || liquidGlass) {
+                holder.viewPosterScrim.setVisibility(View.GONE);
+            } else {
+                holder.viewPosterScrim.setVisibility(View.VISIBLE);
+                if (sao) {
+                    holder.viewPosterScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
+                }
             }
         }
         bindTitles(holder.tvTitle, holder.tvAltTitle, anime, "Anime");

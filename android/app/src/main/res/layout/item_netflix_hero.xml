@@ -21,7 +21,7 @@
         android:layout_height="match_parent">
 
         <!-- High-Res Backdrop Image -->
-        <ImageView
+        <id.shisen.app.ui.widget.FadingPosterImageView
             android:id="@+id/iv_hero_backdrop"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

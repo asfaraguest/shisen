@@ -309,13 +309,20 @@ public class DetailActivity extends AppCompatActivity {
                 layoutDetailRoot.setBackgroundResource(AnimeThemeManager.getCanvasBackgroundResId(this));
             }
         }
+        if (ivBackdrop instanceof id.shisen.app.ui.widget.FadingPosterImageView) {
+            ((id.shisen.app.ui.widget.FadingPosterImageView) ivBackdrop)
+                    .setBottomFadeEnabled(scrim != null && (tensura || liquidGlass), 0.44f);
+        }
         if (scrim != null) {
-            scrim.setBackground(AnimeThemeManager.createDetailHeroScrimDrawable(this));
-            if (sao) {
-                View scrollContent = findViewById(R.id.layout_detail_scroll_content);
-                if (scrollContent != null) {
-                    scrollContent.setBackground(AnimeThemeManager.createDetailScrollGradientDrawable(this));
-                }
+            if (tensura || liquidGlass) {
+                scrim.setVisibility(View.GONE);
+            } else {
+                scrim.setVisibility(View.VISIBLE);
+                scrim.setBackground(AnimeThemeManager.createDetailHeroScrimDrawable(this));
+            }
+            View scrollContent = findViewById(R.id.layout_detail_scroll_content);
+            if (scrollContent != null) {
+                scrollContent.setBackground(sao ? AnimeThemeManager.createDetailScrollGradientDrawable(this) : null);
             }
         } else if (sao) {
             View backdropContainer = findViewById(R.id.fl_detail_backdrop_container);
