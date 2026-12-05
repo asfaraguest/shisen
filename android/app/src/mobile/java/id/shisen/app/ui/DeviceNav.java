@@ -201,8 +201,12 @@ public final class DeviceNav {
         if (railDividerSettings != null) {
             railDividerSettings.setBackgroundColor(id.shisen.app.util.AnimeThemeManager.getSaoHairlineColor());
         }
-        if (scrimFoldedMenu != null && id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled()) {
-            scrimFoldedMenu.setBackgroundColor(0xC40E1014);
+        if (scrimFoldedMenu != null) {
+            if (id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled()) {
+                scrimFoldedMenu.setBackgroundColor(0xC40E1014);
+            } else if (id.shisen.app.util.AnimeThemeManager.isTensuraTheme(host)) {
+                scrimFoldedMenu.setBackgroundColor(0xC8050E22);
+            }
         }
         if (fabMenuTrigger != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(

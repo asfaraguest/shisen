@@ -289,6 +289,7 @@ public class DetailActivity extends AppCompatActivity {
 
     private void applyDetailTheme() {
         boolean sao = AnimeThemeManager.isMobileSaoEnabled();
+        boolean tensura = !id.shisen.app.ui.player.PlayerKeys.isTv() && AnimeThemeManager.isTensuraTheme(this);
         int accent = AnimeThemeManager.getPrimaryAccentColor(this);
         int surface = AnimeThemeManager.getSurfaceColor(this);
         int border = AnimeThemeManager.getBorderColor(this);
@@ -330,31 +331,31 @@ public class DetailActivity extends AppCompatActivity {
         }
         if (btnPlayPrimary != null) {
             btnPlayPrimary.setBackgroundTintList(null);
-            if (sao) {
+            if (sao || tensura) {
                 btnPlayPrimary.setStateListAnimator(null);
                 if (btnPlayPrimary instanceof com.google.android.material.button.MaterialButton) {
                     com.google.android.material.button.MaterialButton playMb =
                             (com.google.android.material.button.MaterialButton) btnPlayPrimary;
-                    playMb.setCornerRadius(0);
+                    playMb.setCornerRadius(tensura ? Math.round(22f * d) : 0);
                     playMb.setStrokeWidth(0);
-                    playMb.setIconTint(android.content.res.ColorStateList.valueOf(0xFF080C14));
+                    playMb.setIconTint(android.content.res.ColorStateList.valueOf(0xFF051224));
                 }
             }
             AnimeThemeManager.applyBackgroundPreservingPadding(
                     btnPlayPrimary, AnimeThemeManager.createFrostedGlassButtonDrawable(this, true, true));
-            btnPlayPrimary.setTextColor(sao ? 0xFF080C14 : Color.WHITE);
+            btnPlayPrimary.setTextColor((sao || tensura) ? 0xFF051224 : Color.WHITE);
         }
         if (btnBookmark != null) {
             if (anime != null) {
                 updateBookmarkUI();
             } else {
                 btnBookmark.setBackgroundTintList(null);
-                if (sao) {
+                if (sao || tensura) {
                     btnBookmark.setStateListAnimator(null);
                     if (btnBookmark instanceof com.google.android.material.button.MaterialButton) {
                         com.google.android.material.button.MaterialButton bmMb =
                                 (com.google.android.material.button.MaterialButton) btnBookmark;
-                        bmMb.setCornerRadius(0);
+                        bmMb.setCornerRadius(tensura ? Math.round(22f * d) : 0);
                         bmMb.setStrokeWidth(0);
                     }
                 }
@@ -378,6 +379,10 @@ public class DetailActivity extends AppCompatActivity {
                     cardPoster.setRadius(0f);
                     cardPoster.setCardElevation(0f);
                     cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
+                } else if (tensura) {
+                    cardPoster.setRadius(12f * d);
+                    cardPoster.setCardElevation(0f);
+                    cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
                 }
             }
         }
@@ -387,6 +392,10 @@ public class DetailActivity extends AppCompatActivity {
             cardSynopsis.setStrokeColor(sao ? AnimeThemeManager.withAlpha(border, 0x66) : border);
             if (sao) {
                 cardSynopsis.setRadius(0f);
+                cardSynopsis.setCardElevation(0f);
+                cardSynopsis.setStrokeWidth(Math.max(1, Math.round(d)));
+            } else if (tensura) {
+                cardSynopsis.setRadius(12f * d);
                 cardSynopsis.setCardElevation(0f);
                 cardSynopsis.setStrokeWidth(Math.max(1, Math.round(d)));
             }

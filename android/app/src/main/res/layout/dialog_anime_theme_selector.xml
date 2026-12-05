@@ -123,11 +123,26 @@
             android:id="@+id/rb_theme_ghibli"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="10dp"
             android:background="@drawable/bg_folded_menu_pill"
             android:padding="12dp"
             android:buttonTint="@color/anime_mint_miku"
             android:text="Ghibli Forest Night\nSuasana alam malam · Emerald Mint"
+            android:textColor="@color/text_frost_bright"
+            android:textSize="12.5sp"
+            android:fontFamily="sans-serif-medium"
+            android:lineSpacingExtra="2dp" />
+
+        <!-- 6. Tensura Slime -->
+        <RadioButton
+            android:id="@+id/rb_theme_tensura"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:background="@drawable/bg_folded_menu_pill"
+            android:padding="12dp"
+            android:buttonTint="#4DC3FF"
+            android:text="Tensura Slime (転スラ)\nAzure Glass · Kastil Malam · Maskot Slime Rimuru"
             android:textColor="@color/text_frost_bright"
             android:textSize="12.5sp"
             android:fontFamily="sans-serif-medium"

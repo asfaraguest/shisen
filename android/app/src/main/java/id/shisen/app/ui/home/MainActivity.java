@@ -391,6 +391,7 @@ public class MainActivity extends AppCompatActivity {
         int accent = AnimeThemeManager.getPrimaryAccentColor(this);
         int surface = AnimeThemeManager.getSurfaceColor(this);
         boolean isTv = id.shisen.app.ui.player.PlayerKeys.isTv();
+        boolean isTensura = !isTv && AnimeThemeManager.isTensuraTheme(this);
 
         if (layoutMainRoot != null) {
             if (!isTv && AnimeThemeManager.isMobileSaoEnabled()) {
@@ -402,17 +403,34 @@ public class MainActivity extends AppCompatActivity {
         SystemUiHelper.applySystemBarsTheme(this);
 
         if (ivHeaderEmblem != null && !isTv) {
-            ivHeaderEmblem.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+            if (isTensura) {
+                ivHeaderEmblem.setImageResource(R.drawable.ic_tensura_slime_emblem);
+                ivHeaderEmblem.setImageTintList(null);
+                ivHeaderEmblem.setPadding(0, 0, 0, 0);
+                ivHeaderEmblem.setBackground(null);
+            } else {
+                float d = getResources().getDisplayMetrics().density;
+                int pad = Math.round(4f * d);
+                ivHeaderEmblem.setImageResource(R.drawable.ic_sword_cross);
+                ivHeaderEmblem.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+                ivHeaderEmblem.setPadding(pad, pad, pad, pad);
+                AnimeThemeManager.applyBackgroundPreservingPadding(
+                        ivHeaderEmblem,
+                        AnimeThemeManager.createSaoChamferedDrawable(
+                                this,
+                                AnimeThemeManager.getSaoSurfaceColor(),
+                                AnimeThemeManager.withAlpha(accent, 0x99),
+                                Color.TRANSPARENT,
+                                4f,
+                                1f,
+                                true));
+            }
+        }
+        View btnDownloads = findViewById(R.id.btn_downloads_trigger);
+        if (btnDownloads instanceof ImageView && !isTv) {
+            ((ImageView) btnDownloads).setImageTintList(android.content.res.ColorStateList.valueOf(accent));
             AnimeThemeManager.applyBackgroundPreservingPadding(
-                    ivHeaderEmblem,
-                    AnimeThemeManager.createSaoChamferedDrawable(
-                            this,
-                            AnimeThemeManager.getSaoSurfaceColor(),
-                            AnimeThemeManager.withAlpha(accent, 0x99),
-                            Color.TRANSPARENT,
-                            4f,
-                            1f,
-                            true));
+                    btnDownloads, AnimeThemeManager.createFrostedIconButtonDrawable(this));
         }
         if (tvAppLogo != null && !isTv) {
             tvAppLogo.setTextColor(0xFFF3F4F6);
@@ -474,13 +492,11 @@ public class MainActivity extends AppCompatActivity {
                     layoutAuroraTop, AnimeThemeManager.createAuroraHeaderDrawable(this, currentHeaderTopInset));
         }
         if (!isTv && layoutContextualBar != null) {
-            // Transisi halus tanpa borderline antara header bar, contextual bar, dan body feed
+            int ctxTop = isTensura ? 0xB3050E22 : AnimeThemeManager.withAlpha(AnimeThemeManager.getSaoVoidColor(), 0xB3);
+            int ctxBot = isTensura ? 0x00050E22 : 0x00111317;
             android.graphics.drawable.GradientDrawable ctxBg = new android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{
-                            AnimeThemeManager.withAlpha(AnimeThemeManager.getSaoVoidColor(), 0xB3),
-                            0x00111317
-                    });
+                    new int[]{ctxTop, ctxBot});
             AnimeThemeManager.applyBackgroundPreservingPadding(layoutContextualBar, ctxBg);
         }
         if (!isTv && btnClearHistoryAll != null) {

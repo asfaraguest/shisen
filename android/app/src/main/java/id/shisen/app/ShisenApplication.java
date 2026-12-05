@@ -24,6 +24,9 @@ public class ShisenApplication extends Application {
 
         id.shisen.app.util.PerfLogger.onAppStart();
 
+        // Sinkronkan cache tema aktif (termasuk Tensura) sebelum Activity dibuat
+        id.shisen.app.util.AnimeThemeManager.getTheme(this);
+
         setupGlobalExceptionHandler();
 
         // Initialize local database (mempertahankan menatap.db untuk zero data loss)

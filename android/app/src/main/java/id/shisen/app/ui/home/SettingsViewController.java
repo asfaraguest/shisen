@@ -165,23 +165,26 @@ public class SettingsViewController {
                 AnimeThemeManager.THEME_AINCRAD,
                 AnimeThemeManager.THEME_SAKURA,
                 AnimeThemeManager.THEME_CYBER,
-                AnimeThemeManager.THEME_GHIBLI
+                AnimeThemeManager.THEME_GHIBLI,
+                AnimeThemeManager.THEME_TENSURA
         };
         final int[] themeTitles = {
                 R.string.settings_theme_shinkai_title,
                 R.string.settings_theme_aincrad_title,
                 R.string.settings_theme_sakura_title,
                 R.string.settings_theme_cyber_title,
-                R.string.settings_theme_ghibli_title
+                R.string.settings_theme_ghibli_title,
+                R.string.settings_theme_tensura_title
         };
         final int[] themeDescs = {
                 R.string.settings_theme_shinkai_desc,
                 R.string.settings_theme_aincrad_desc,
                 R.string.settings_theme_sakura_desc,
                 R.string.settings_theme_cyber_desc,
-                R.string.settings_theme_ghibli_desc
+                R.string.settings_theme_ghibli_desc,
+                R.string.settings_theme_tensura_desc
         };
-        final int[] themeColors = {0xFF38BDF8, 0xFFF59E0B, 0xFFFB7185, 0xFF00F0FF, 0xFF10B981};
+        final int[] themeColors = {0xFF38BDF8, 0xFFF59E0B, 0xFFFB7185, 0xFF00F0FF, 0xFF10B981, 0xFF4DC3FF};
 
         View dialogView = LayoutInflater.from(host).inflate(R.layout.dialog_setting_option_picker, null);
         AlertDialog dialog = new AlertDialog.Builder(host)
@@ -690,6 +693,7 @@ public class SettingsViewController {
                 case AnimeThemeManager.THEME_SAKURA: titleRes = R.string.settings_theme_sakura_title; break;
                 case AnimeThemeManager.THEME_CYBER: titleRes = R.string.settings_theme_cyber_title; break;
                 case AnimeThemeManager.THEME_GHIBLI: titleRes = R.string.settings_theme_ghibli_title; break;
+                case AnimeThemeManager.THEME_TENSURA: titleRes = R.string.settings_theme_tensura_title; break;
             }
             tvCurrentThemeName.setText(titleRes);
         }
