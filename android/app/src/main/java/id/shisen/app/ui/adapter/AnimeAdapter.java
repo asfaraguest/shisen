@@ -454,12 +454,10 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         int surface = id.shisen.app.util.AnimeThemeManager.getSurfaceColor(context);
         int border = id.shisen.app.util.AnimeThemeManager.getBorderColor(context);
         boolean sao = id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled();
-        boolean tensura = !id.shisen.app.ui.player.PlayerKeys.isTv()
-                && id.shisen.app.util.AnimeThemeManager.isTensuraTheme(context);
-        boolean liquidGlass = !id.shisen.app.ui.player.PlayerKeys.isTv()
-                && id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context);
-        boolean classic = !id.shisen.app.ui.player.PlayerKeys.isTv()
-                && id.shisen.app.util.AnimeThemeManager.isClassicTheme(context);
+        boolean isTv = id.shisen.app.ui.player.PlayerKeys.isTv();
+        boolean tensura = !isTv && id.shisen.app.util.AnimeThemeManager.isTensuraTheme(context);
+        boolean liquidGlass = !isTv && id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context);
+        boolean classic = !isTv && id.shisen.app.util.AnimeThemeManager.isClassicTheme(context);
         float d = context.getResources().getDisplayMetrics().density;
         if (holder.cardHero instanceof com.google.android.material.card.MaterialCardView) {
             id.shisen.app.util.AnimeThemeManager.applyThemedCardFrame(
@@ -470,10 +468,10 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         }
         if (holder.ivHeroBackdrop instanceof id.shisen.app.ui.widget.FadingPosterImageView) {
             ((id.shisen.app.ui.widget.FadingPosterImageView) holder.ivHeroBackdrop)
-                    .setBottomFadeEnabled(tensura || liquidGlass, 0.42f);
+                    .setBottomFadeEnabled(tensura || liquidGlass || isTv, isTv ? 0.36f : 0.42f);
         }
         if (holder.viewHeroScrimHorizontal != null) {
-            if (tensura || liquidGlass) {
+            if (tensura || liquidGlass || isTv) {
                 holder.viewHeroScrimHorizontal.setBackground(
                         id.shisen.app.util.AnimeThemeManager.createTensuraHeroHorizontalScrimDrawable());
                 holder.viewHeroScrimHorizontal.setVisibility(View.VISIBLE);
@@ -485,13 +483,13 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             holder.viewHeroScrim.setVisibility(View.VISIBLE);
             if (sao) {
                 holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
-            } else if (tensura || liquidGlass) {
+            } else if (tensura || liquidGlass || isTv) {
                 holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createFrostedHeroBottomScrimDrawable());
             } else {
                 holder.viewHeroScrim.setBackgroundResource(R.drawable.bg_hero_gradient_scrim);
             }
         }
-        if ((sao || tensura || liquidGlass || classic) && holder.layoutHeroTopChip != null) {
+        if ((sao || tensura || liquidGlass || classic || isTv) && holder.layoutHeroTopChip != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                     holder.layoutHeroTopChip, id.shisen.app.util.AnimeThemeManager.createBadgeFrostDrawable(context));
         }

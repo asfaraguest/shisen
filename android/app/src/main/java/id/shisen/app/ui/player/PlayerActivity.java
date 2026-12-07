@@ -62,14 +62,19 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.media3.common.C;
+import androidx.media3.common.Format;
 import androidx.media3.common.ForwardingPlayer;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
+import androidx.media3.common.MimeTypes;
 import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.Player;
 import androidx.media3.datasource.okhttp.OkHttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.audio.AudioSink;
+import androidx.media3.exoplayer.audio.ForwardingAudioSink;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.exoplayer.upstream.DefaultAllocator;
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter;
@@ -106,6 +111,7 @@ import id.shisen.app.data.service.NetworkConfig;
 import id.shisen.app.data.service.StreamResolver;
 import id.shisen.app.data.subtitle.AiSubtitleService;
 import id.shisen.app.data.subtitle.AnimeToshoClient;
+import id.shisen.app.data.subtitle.AudioSpeechSyncEngine;
 import id.shisen.app.data.subtitle.GtxTranslator;
 import id.shisen.app.data.subtitle.OpenSubtitlesClient;
 import id.shisen.app.data.subtitle.SubtitleCue;
@@ -283,6 +289,10 @@ public class PlayerActivity extends AppCompatActivity {
 
     // Multi-source Subtitle Manager
     private SubtitleManager subtitleManager;
+    private AudioSpeechSyncEngine audioSyncEngine;
+    private volatile boolean manualSyncOverride = false;
+    private TextView tvActiveSyncOffset;
+    private TextView tvActiveSyncStatus;
     private Dialog currentShowingDialog;
     private Dialog activeQsDialog;
 
@@ -1052,6 +1062,7 @@ public class PlayerActivity extends AppCompatActivity {
                     btnPortraitSub.setText(shortLabel);
                     btnPortraitSub.setAlpha(1.0f);
                     enforceExoSubButtonReady();
+                    updateAudioSyncForLoadedSubtitles();
                 });
             }
 
@@ -1230,7 +1241,70 @@ public class PlayerActivity extends AppCompatActivity {
                 .setUsage(androidx.media3.common.C.USAGE_MEDIA)
                 .build();
 
-        player = new ExoPlayer.Builder(this)
+        if (audioSyncEngine == null) {
+            audioSyncEngine = new AudioSpeechSyncEngine((candidateOffsetMs, corr, bursts) -> runOnUiThread(() -> {
+                if (!isActivityRunning || subtitleManager == null || manualSyncOverride) return;
+                if (!AppSettings.isSubtitleAutoSyncEnabled(PlayerActivity.this)) return;
+                subtitleManager.setSubtitleOffsetMs(candidateOffsetMs);
+                saveCurrentSyncPrefs();
+                refreshSyncDialogLiveState();
+                String formatted = formatOffsetSeconds(candidateOffsetMs);
+                Toast.makeText(PlayerActivity.this,
+                        getString(R.string.player_sync_toast_applied, formatted), Toast.LENGTH_SHORT).show();
+            }));
+        }
+
+        DefaultRenderersFactory renderersFactory = new DefaultRenderersFactory(this) {
+            @Override
+            @Nullable
+            protected AudioSink buildAudioSink(@NonNull Context context, boolean enableFloatOutput, boolean enableAudioTrackPlaybackParams) {
+                AudioSink delegate = super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams);
+                if (delegate == null) return null;
+                return new ForwardingAudioSink(delegate) {
+                    private long streamOffsetUs = 0L;
+                    private boolean isRawPcm = false;
+
+                    @Override
+                    public void configure(@NonNull Format inputFormat, int specifiedBufferSize, @Nullable int[] outputChannels)
+                            throws AudioSink.ConfigurationException {
+                        super.configure(inputFormat, specifiedBufferSize, outputChannels);
+                        isRawPcm = MimeTypes.AUDIO_RAW.equals(inputFormat.sampleMimeType);
+                        if (isRawPcm && audioSyncEngine != null) {
+                            audioSyncEngine.configureFormat(inputFormat.sampleRate, inputFormat.channelCount, inputFormat.pcmEncoding);
+                        }
+                    }
+
+                    @Override
+                    public void setOutputStreamOffsetUs(long outputStreamOffsetUs) {
+                        super.setOutputStreamOffsetUs(outputStreamOffsetUs);
+                        this.streamOffsetUs = outputStreamOffsetUs;
+                    }
+
+                    @Override
+                    public void flush() {
+                        super.flush();
+                        if (audioSyncEngine != null) {
+                            audioSyncEngine.onAudioFlushed();
+                        }
+                    }
+
+                    @Override
+                    public boolean handleBuffer(@NonNull java.nio.ByteBuffer buffer, long presentationTimeUs, int encodedAccessUnitCount)
+                            throws AudioSink.InitializationException, AudioSink.WriteException {
+                        int posBefore = buffer.position();
+                        boolean handled = super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount);
+                        int consumed = buffer.position() - posBefore;
+                        if (isRawPcm && consumed > 0 && audioSyncEngine != null) {
+                            long mediaMs = Math.max(0L, (presentationTimeUs - streamOffsetUs) / 1000L);
+                            audioSyncEngine.ingestPcm(mediaMs, buffer, posBefore, consumed);
+                        }
+                        return handled;
+                    }
+                };
+            }
+        };
+
+        player = new ExoPlayer.Builder(this, renderersFactory)
                 .setMediaSourceFactory(mediaSourceFactory)
                 .setLoadControl(loadControl)
                 .setBandwidthMeter(bandwidthMeter)
@@ -1553,6 +1627,9 @@ public class PlayerActivity extends AppCompatActivity {
             isControllerVisible = (visibility == View.VISIBLE);
             boolean isLandscape = isLandscapeLayoutActive();
             updateControllerResponsiveLayout(isLandscape, isControllerVisible);
+            if (PlayerKeys.isTv()) {
+                applySubtitleStyle();
+            }
             if (isLandscape && !isScreenLocked) {
                 if (visibility == View.VISIBLE) {
                     showTopBar(false, true);
@@ -2422,6 +2499,12 @@ public class PlayerActivity extends AppCompatActivity {
             pendingSubLoadRunnable = null;
         }
         subtitleManager.clearCues();
+        manualSyncOverride = false;
+        if (audioSyncEngine != null) {
+            audioSyncEngine.resetEpisode();
+            audioSyncEngine.setMaskedIntervals(null);
+            audioSyncEngine.setActive(false);
+        }
         if (tvSubtitles != null) {
             tvSubtitles.setText("");
             tvSubtitles.setVisibility(View.GONE);
@@ -2446,7 +2529,12 @@ public class PlayerActivity extends AppCompatActivity {
                 if (offlineRec != null) {
                     offlineSource.headers = id.shisen.app.data.download.EpisodeDownloadManager.parseHeadersJson(offlineRec.headersJson);
                 }
+                if (offlineUrl.contains("archive.org")) {
+                    offlineSource.provider = "archive";
+                    offlineSource.audioType = "raw";
+                }
                 currentStreamSource = offlineSource;
+                applySavedSyncSettingsForSource(offlineSource);
                 tvPortraitCurrentEp.setText("Episode " + ep.number + " · Offline");
                 tvSubStatus.setText("Offline Cache");
                 startExoPlayback(offlineSource, ep, explicitResumeMs);
@@ -2463,6 +2551,7 @@ public class PlayerActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     if (reqSeq != streamLoadSeq || isFinishing() || isDestroyed()) return;
                     currentStreamSource = source;
+                    applySavedSyncSettingsForSource(source);
                     String audioLabel = "dub".equalsIgnoreCase(source.audioType)
                             ? " [ENG DUB]"
                             : ("raw".equalsIgnoreCase(source.audioType) ? " [JP RAW]" : "");
@@ -2813,6 +2902,9 @@ public class PlayerActivity extends AppCompatActivity {
         } else {
             currentSkipTimes = null;
         }
+        if (audioSyncEngine != null) {
+            audioSyncEngine.setMaskedIntervals(currentSkipTimes);
+        }
 
         // Fetch AniSkip only when streaming online
         if (!isOfflinePlayback && anime != null && anime.idMal > 0 && ep != null) {
@@ -2821,6 +2913,9 @@ public class PlayerActivity extends AppCompatActivity {
                 public void onSuccess(AniSkipClient.SkipResult result) {
                     if (result != null && (result.intro != null || result.outro != null)) {
                         currentSkipTimes = result;
+                        if (audioSyncEngine != null) {
+                            audioSyncEngine.setMaskedIntervals(result);
+                        }
                     }
                 }
 
@@ -2860,6 +2955,7 @@ public class PlayerActivity extends AppCompatActivity {
                     }
                 })
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -3143,7 +3239,8 @@ public class PlayerActivity extends AppCompatActivity {
                     })
                     .setNegativeButton(R.string.dialog_cancel, null)
                     .create();
-            SystemUiHelper.setupDialogBounds(dialog, this);
+            trackDialog(dialog);
+        SystemUiHelper.setupDialogBounds(dialog, this);
             dialog.show();
             return;
         }
@@ -3214,6 +3311,7 @@ public class PlayerActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -3251,6 +3349,7 @@ public class PlayerActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -3469,6 +3568,7 @@ public class PlayerActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -3486,6 +3586,7 @@ public class PlayerActivity extends AppCompatActivity {
                 .setNeutralButton("Ganti Server", (d, w) -> showServerSelectorDialog())
                 .setNegativeButton("Kembali", (d, w) -> finish())
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -3507,6 +3608,7 @@ public class PlayerActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -3528,6 +3630,7 @@ public class PlayerActivity extends AppCompatActivity {
                     d.dismiss();
                 })
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -3755,6 +3858,7 @@ public class PlayerActivity extends AppCompatActivity {
         });
         builder.setNegativeButton(R.string.dialog_close, null);
         AlertDialog dialog = builder.create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -3809,6 +3913,7 @@ public class PlayerActivity extends AppCompatActivity {
                             })
                             .setNegativeButton(R.string.dialog_cancel, null)
                             .create();
+                    trackDialog(dialog);
                     SystemUiHelper.setupDialogBounds(dialog, PlayerActivity.this);
                     dialog.show();
                 });
@@ -4008,6 +4113,7 @@ public class PlayerActivity extends AppCompatActivity {
         });
         b.setNegativeButton(R.string.dialog_cancel, null);
         AlertDialog dialog = b.create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -4094,6 +4200,7 @@ public class PlayerActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.dialog_close, null)
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -4117,6 +4224,7 @@ public class PlayerActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -4141,6 +4249,7 @@ public class PlayerActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -4167,6 +4276,7 @@ public class PlayerActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.dialog_cancel, null)
                 .create();
+        trackDialog(dialog);
         SystemUiHelper.setupDialogBounds(dialog, this);
         dialog.show();
     }
@@ -4304,41 +4414,227 @@ public class PlayerActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private void showSubtitleOffsetPicker() {
-        final long[] offsets = {-2000L, -1000L, -500L, -250L, 0L, 250L, 500L, 1000L, 2000L};
-        final String[] labels = {
-                getString(R.string.player_sub_offset_earlier_2s),
-                getString(R.string.player_sub_offset_earlier_1s),
-                getString(R.string.player_sub_offset_earlier_05s),
-                getString(R.string.player_sub_offset_earlier_025s),
-                getString(R.string.player_sub_offset_synced),
-                getString(R.string.player_sub_offset_later_025s),
-                getString(R.string.player_sub_offset_later_05s),
-                getString(R.string.player_sub_offset_later_1s),
-                getString(R.string.player_sub_offset_later_2s)
-        };
+    private static final double FPS_RATE_25_TO_23976 = 23.976 / 25.0;
+    private static final double FPS_RATE_23976_TO_25 = 25.0 / 23.976;
+    private static final long MAX_SUB_OFFSET_MS = 120_000L;
 
-        long curOff = subtitleManager.getSubtitleOffsetMs();
-        int checked = 4;
-        for (int i = 0; i < offsets.length; i++) {
-            if (offsets[i] == curOff) {
-                checked = i;
-                break;
+    private String resolveSyncProviderKey(StreamSource source) {
+        if (source == null) return "";
+        if (source.provider != null && !source.provider.isEmpty()) return source.provider;
+        return source.server != null ? source.server : "";
+    }
+
+    private void applySavedSyncSettingsForSource(StreamSource source) {
+        if (subtitleManager == null) return;
+        String slug = anime != null ? anime.slug : "";
+        String prov = resolveSyncProviderKey(source);
+        long savedOff = AppSettings.getSubtitleOffsetMs(this, slug, prov);
+        double savedRate = AppSettings.getSubtitleRateScale(this, slug, prov);
+        subtitleManager.setSubtitleOffsetMs(savedOff);
+        subtitleManager.setSubtitleRateScale(savedRate);
+        if (audioSyncEngine != null) {
+            audioSyncEngine.setCurrentAppliedOffsetMs(savedOff);
+        }
+    }
+
+    private void saveCurrentSyncPrefs() {
+        if (subtitleManager == null || anime == null) return;
+        String prov = resolveSyncProviderKey(currentStreamSource);
+        AppSettings.setSubtitleOffsetMs(this, anime.slug, prov, subtitleManager.getSubtitleOffsetMs());
+        AppSettings.setSubtitleRateScale(this, anime.slug, prov, subtitleManager.getSubtitleRateScale());
+    }
+
+    private void updateAudioSyncForLoadedSubtitles() {
+        if (audioSyncEngine == null || subtitleManager == null) return;
+        List<SubtitleCue> snapshot = subtitleManager.getActiveCuesSnapshot();
+        audioSyncEngine.setSubtitleTimeline(snapshot, subtitleManager.getSubtitleRateScale());
+        boolean autoWanted = !snapshot.isEmpty()
+                && subtitleManager.isSubEnabled()
+                && AppSettings.isSubtitleAutoSyncEnabled(this)
+                && !manualSyncOverride
+                && (isCurrentRawProvider() || subtitleManager.isUnalignedExternalSource());
+        audioSyncEngine.setActive(autoWanted);
+        refreshSyncDialogLiveState();
+    }
+
+    private String formatOffsetSeconds(long offsetMs) {
+        if (offsetMs == 0L) return "0.00s";
+        return String.format(Locale.US, "%+.2fs", offsetMs / 1000.0);
+    }
+
+    private void refreshSyncDialogLiveState() {
+        if (tvActiveSyncOffset != null && subtitleManager != null) {
+            tvActiveSyncOffset.setText(formatOffsetSeconds(subtitleManager.getSubtitleOffsetMs()));
+        }
+        if (tvActiveSyncStatus != null) {
+            boolean autoOn = AppSettings.isSubtitleAutoSyncEnabled(this);
+            if (!autoOn) {
+                tvActiveSyncStatus.setText(R.string.player_sync_status_off);
+            } else if (manualSyncOverride) {
+                tvActiveSyncStatus.setText(R.string.player_sync_status_manual);
+            } else if (audioSyncEngine != null && audioSyncEngine.getLastCorrelation() >= 0.34) {
+                tvActiveSyncStatus.setText(getString(R.string.player_sync_status_locked, audioSyncEngine.getLastCorrelation()));
+            } else {
+                tvActiveSyncStatus.setText(R.string.player_sync_status_listening);
             }
         }
+    }
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.player_dialog_sub_offset_title)
-                .setSingleChoiceItems(labels, checked, (d, which) -> {
-                    if (which >= 0 && which < offsets.length) {
-                        subtitleManager.setSubtitleOffsetMs(offsets[which]);
-                        Toast.makeText(this, getString(R.string.player_toast_offset, labels[which]), Toast.LENGTH_SHORT).show();
-                    }
-                    d.dismiss();
-                })
-                .setNegativeButton(R.string.dialog_cancel, null)
-                .create();
-        SystemUiHelper.setupDialogBounds(dialog, this);
+    private void showSubtitleOffsetPicker() {
+        if (subtitleManager == null) return;
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_subtitle_sync, null);
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(view);
+        trackDialog(dialog);
+        AnimeThemeManager.applyCustomDialogTheme(view, this);
+
+        tvActiveSyncOffset = view.findViewById(R.id.tv_sync_offset_value);
+        tvActiveSyncStatus = view.findViewById(R.id.tv_sync_status);
+        ImageView ivIcon = view.findViewById(R.id.iv_sync_header_icon);
+        int accent = AnimeThemeManager.getPrimaryAccentColor(this);
+        if (ivIcon != null) ivIcon.setImageTintList(ColorStateList.valueOf(accent));
+
+        View btnClose = view.findViewById(R.id.btn_sync_close);
+        Button btnM10 = view.findViewById(R.id.btn_sync_m10);
+        Button btnM2 = view.findViewById(R.id.btn_sync_m2);
+        Button btnM05 = view.findViewById(R.id.btn_sync_m05);
+        Button btnReset = view.findViewById(R.id.btn_sync_reset);
+        Button btnP05 = view.findViewById(R.id.btn_sync_p05);
+        Button btnP2 = view.findViewById(R.id.btn_sync_p2);
+        Button btnP10 = view.findViewById(R.id.btn_sync_p10);
+        Button btnFpsNormal = view.findViewById(R.id.btn_sync_fps_normal);
+        Button btnFps25To23 = view.findViewById(R.id.btn_sync_fps_pal_to_ntsc);
+        Button btnFps23To25 = view.findViewById(R.id.btn_sync_fps_ntsc_to_pal);
+        com.google.android.material.switchmaterial.SwitchMaterial switchAuto = view.findViewById(R.id.switch_sub_auto_sync);
+        Button btnRescan = view.findViewById(R.id.btn_sync_rescan);
+
+        Runnable refreshFpsButtons = () -> {
+            double r = subtitleManager.getSubtitleRateScale();
+            int defColor = androidx.core.content.ContextCompat.getColor(this, R.color.text_frost_bright);
+            btnFpsNormal.setTextColor(Math.abs(r - 1.0) < 0.005 ? accent : defColor);
+            btnFps25To23.setTextColor(Math.abs(r - FPS_RATE_25_TO_23976) < 0.005 ? accent : defColor);
+            btnFps23To25.setTextColor(Math.abs(r - FPS_RATE_23976_TO_25) < 0.005 ? accent : defColor);
+        };
+
+        View.OnClickListener stepAction = v -> {
+            HapticHelper.performClick(v);
+            long delta = 0L;
+            int id = v.getId();
+            if (id == R.id.btn_sync_m10) delta = -10_000L;
+            else if (id == R.id.btn_sync_m2) delta = -2_000L;
+            else if (id == R.id.btn_sync_m05) delta = -500L;
+            else if (id == R.id.btn_sync_p05) delta = 500L;
+            else if (id == R.id.btn_sync_p2) delta = 2_000L;
+            else if (id == R.id.btn_sync_p10) delta = 10_000L;
+
+            long next = (id == R.id.btn_sync_reset)
+                    ? 0L
+                    : Math.max(-MAX_SUB_OFFSET_MS, Math.min(MAX_SUB_OFFSET_MS, subtitleManager.getSubtitleOffsetMs() + delta));
+            manualSyncOverride = (id != R.id.btn_sync_reset);
+            if (audioSyncEngine != null) {
+                audioSyncEngine.setCurrentAppliedOffsetMs(next);
+                if (manualSyncOverride) {
+                    audioSyncEngine.setActive(false);
+                } else {
+                    updateAudioSyncForLoadedSubtitles();
+                }
+            }
+            subtitleManager.setSubtitleOffsetMs(next);
+            saveCurrentSyncPrefs();
+            refreshSyncDialogLiveState();
+        };
+
+        btnM10.setOnClickListener(stepAction);
+        btnM2.setOnClickListener(stepAction);
+        btnM05.setOnClickListener(stepAction);
+        btnReset.setOnClickListener(stepAction);
+        btnP05.setOnClickListener(stepAction);
+        btnP2.setOnClickListener(stepAction);
+        btnP10.setOnClickListener(stepAction);
+
+        View.OnClickListener fpsAction = v -> {
+            HapticHelper.performClick(v);
+            double rate = 1.0;
+            if (v.getId() == R.id.btn_sync_fps_pal_to_ntsc) rate = FPS_RATE_25_TO_23976;
+            else if (v.getId() == R.id.btn_sync_fps_ntsc_to_pal) rate = FPS_RATE_23976_TO_25;
+            subtitleManager.setSubtitleRateScale(rate);
+            if (audioSyncEngine != null) {
+                audioSyncEngine.setSubtitleTimeline(subtitleManager.getActiveCuesSnapshot(), rate);
+            }
+            saveCurrentSyncPrefs();
+            refreshFpsButtons.run();
+        };
+        btnFpsNormal.setOnClickListener(fpsAction);
+        btnFps25To23.setOnClickListener(fpsAction);
+        btnFps23To25.setOnClickListener(fpsAction);
+
+        switchAuto.setChecked(AppSettings.isSubtitleAutoSyncEnabled(this));
+        switchAuto.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            AppSettings.setSubtitleAutoSyncEnabled(this, isChecked);
+            if (isChecked) {
+                manualSyncOverride = false;
+                updateAudioSyncForLoadedSubtitles();
+            } else if (audioSyncEngine != null) {
+                audioSyncEngine.setActive(false);
+            }
+            refreshSyncDialogLiveState();
+        });
+
+        btnRescan.setOnClickListener(v -> {
+            HapticHelper.performClick(v);
+            manualSyncOverride = false;
+            AppSettings.setSubtitleAutoSyncEnabled(this, true);
+            switchAuto.setChecked(true);
+            if (audioSyncEngine != null) {
+                audioSyncEngine.setSubtitleTimeline(subtitleManager.getActiveCuesSnapshot(), subtitleManager.getSubtitleRateScale());
+                audioSyncEngine.setActive(true);
+                dbExecutor.execute(() -> {
+                    AudioSpeechSyncEngine.EvaluationResult res = audioSyncEngine.evaluateNow(true);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (res.confident) {
+                            subtitleManager.setSubtitleOffsetMs(res.bestOffsetMs);
+                            saveCurrentSyncPrefs();
+                            Toast.makeText(this, getString(R.string.player_sync_toast_applied,
+                                    formatOffsetSeconds(res.bestOffsetMs)), Toast.LENGTH_SHORT).show();
+                        } else if (res.observedBins < 180) {
+                            int sec = res.observedBins / 10;
+                            Toast.makeText(this, getString(R.string.player_sync_toast_rescan_waiting, sec), Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(this, getString(R.string.player_sync_toast_rescan_no_match, res.bestCorrelation), Toast.LENGTH_SHORT).show();
+                        }
+                        refreshSyncDialogLiveState();
+                    });
+                });
+            }
+            refreshSyncDialogLiveState();
+        });
+
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+        dialog.setOnDismissListener(d -> {
+            tvActiveSyncOffset = null;
+            tvActiveSyncStatus = null;
+        });
+
+        refreshSyncDialogLiveState();
+        refreshFpsButtons.run();
+
+        if (PlayerKeys.isTv()) {
+            View[] focusables = {btnClose, btnM10, btnM2, btnM05, btnReset, btnP05, btnP2, btnP10,
+                    btnFpsNormal, btnFps25To23, btnFps23To25, switchAuto, btnRescan};
+            for (View f : focusables) {
+                id.shisen.app.util.TvFocusHelper.attachFocusScale(f, 1.06f);
+            }
+            btnReset.post(btnReset::requestFocus);
+        }
+
+        Window win = dialog.getWindow();
+        if (win != null) {
+            win.setBackgroundDrawableResource(android.R.color.transparent);
+            win.setDimAmount(0.48f);
+        }
+        SystemUiHelper.setupCustomDialogBounds(dialog, this);
         dialog.show();
     }
 
@@ -4351,12 +4647,24 @@ public class PlayerActivity extends AppCompatActivity {
         String bg = AppSettings.getSubtitleBg(this);
         String size = AppSettings.getSubtitleSize(this, isTv);
 
-        // 1. Posisi (lebih ringkas pada viewport Portrait agar tidak memotong video)
+        // 1. Posisi (TV menghormati title-safe area & naik di atas seekbar saat controller tampil)
+        float density = getResources().getDisplayMetrics().density;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) tvSubtitles.getLayoutParams();
-        int marginDp = isPortraitMobile
-                ? ("high".equals(pos) ? 28 : ("mid".equals(pos) ? 18 : 10))
-                : ("high".equals(pos) ? 54 : ("mid".equals(pos) ? 36 : 22));
-        int marginPx = (int) (marginDp * getResources().getDisplayMetrics().density);
+        int marginDp;
+        if (isTv) {
+            marginDp = "high".equals(pos) ? 72 : ("mid".equals(pos) ? 52 : 34);
+            if (isControllerVisible) {
+                marginDp = Math.max(marginDp, 96);
+            }
+            int padH = (int) (18 * density);
+            int padV = (int) (8 * density);
+            tvSubtitles.setPadding(padH, padV, padH, padV);
+        } else if (isPortraitMobile) {
+            marginDp = "high".equals(pos) ? 28 : ("mid".equals(pos) ? 18 : 10);
+        } else {
+            marginDp = "high".equals(pos) ? 54 : ("mid".equals(pos) ? 36 : 22);
+        }
+        int marginPx = (int) (marginDp * density);
         if (lp.bottomMargin != marginPx) {
             lp.bottomMargin = marginPx;
             tvSubtitles.setLayoutParams(lp);
@@ -4386,9 +4694,11 @@ public class PlayerActivity extends AppCompatActivity {
             tvSubtitles.setShadowLayer(4.0f, 1.5f, 1.5f, 0xFF000000);
         }
 
-        // 3. Ukuran Huruf, Spasi Baris & Lebar Maksimum (10-Foot UI di Android TV hingga 42sp)
+        // 3. Ukuran Huruf, Spasi Baris & Lebar Maksimum (10-Foot UI proporsional di TV)
         float baseSp = resolveSubtitleSizeSp(size, isTv);
-        float effectiveSp = isPip ? 10f : (isPortraitMobile ? Math.max(11f, baseSp * 0.72f) : baseSp);
+        float effectiveSp = isPip ? 10f
+                : (isPortraitMobile ? Math.max(11f, baseSp * 0.72f)
+                : (isTv ? Math.min(34f, baseSp * 0.85f) : baseSp));
         tvSubtitles.setTextSize(TypedValue.COMPLEX_UNIT_SP, effectiveSp);
         if (isTv) {
             tvSubtitles.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.82f));
@@ -4460,6 +4770,8 @@ public class PlayerActivity extends AppCompatActivity {
         LinearLayout container = sheetView.findViewById(R.id.layout_qs_items);
         if (container != null) {
             addQuickSettingRow(container, dialog, R.drawable.ic_subtitles, getString(R.string.player_qs_sub_track), subLabel, this::showSubtitleSelectorDialog);
+            addQuickSettingRow(container, dialog, R.drawable.ic_tune, getString(R.string.settings_sub_style_title),
+                    getSubtitleSizeLabel(AppSettings.getSubtitleSize(this, isTv), isTv), this::showSubtitleStyleDialog);
             addQuickSettingRow(container, dialog, R.drawable.ic_speed, getString(R.string.player_qs_sub_offset), offsetLabel, this::showSubtitleOffsetPicker);
             addQuickSettingRow(container, dialog, R.drawable.ic_tune, getString(R.string.player_qs_quality), qualityLabel, this::showQualityDialog);
             addQuickSettingRow(container, dialog, R.drawable.ic_server, getString(R.string.player_qs_server), serverLabel, this::showServerSelectorDialog);
@@ -5026,6 +5338,10 @@ public class PlayerActivity extends AppCompatActivity {
                 mediaSession.release();
             } catch (Throwable ignored) {}
             mediaSession = null;
+        }
+        if (audioSyncEngine != null) {
+            audioSyncEngine.shutdown();
+            audioSyncEngine = null;
         }
         if (player != null) {
             player.release();

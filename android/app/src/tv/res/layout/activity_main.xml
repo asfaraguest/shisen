@@ -21,7 +21,7 @@
         android:orientation="vertical"
         android:paddingTop="18dp"
         android:paddingBottom="14dp"
-        android:paddingHorizontal="10dp">
+        android:paddingHorizontal="8dp">
 
         <!-- Shisen Brand Header -->
         <LinearLayout
@@ -78,7 +78,7 @@
             android:background="@drawable/bg_tv_nav_focused"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="15dp"
             android:clickable="true"
             android:focusable="true">
 
@@ -113,7 +113,7 @@
             android:background="@drawable/bg_tv_nav_focused"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="15dp"
             android:clickable="true"
             android:focusable="true">
 
@@ -148,7 +148,7 @@
             android:background="@drawable/bg_tv_nav_focused"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="15dp"
             android:clickable="true"
             android:focusable="true">
 
@@ -196,7 +196,7 @@
                     android:background="@drawable/bg_tv_nav_focused"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="15dp"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -230,7 +230,7 @@
                     android:background="@drawable/bg_tv_nav_focused"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="15dp"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -264,7 +264,7 @@
                     android:background="@drawable/bg_tv_nav_focused"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="15dp"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -298,7 +298,7 @@
                     android:background="@drawable/bg_tv_nav_focused"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="15dp"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -332,7 +332,7 @@
                     android:background="@drawable/bg_tv_nav_focused"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="15dp"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -366,7 +366,7 @@
                     android:background="@drawable/bg_tv_nav_focused"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="15dp"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -400,7 +400,7 @@
                     android:background="@drawable/bg_tv_nav_focused"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="15dp"
                     android:clickable="true"
                     android:focusable="true">
 
@@ -446,7 +446,7 @@
             android:background="@drawable/bg_tv_nav_focused"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="15dp"
             android:clickable="true"
             android:focusable="true">
 
@@ -575,7 +575,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="15dp"
                         android:text="@string/page_prev"
                         android:textColor="@color/text_frost_bright"
                         android:textSize="11.5sp"
@@ -588,7 +588,7 @@
                         android:layout_marginHorizontal="6dp"
                         android:background="@drawable/bg_tv_glass_badge"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="15dp"
                         android:text=""
                         android:textColor="@color/accent_glacial"
                         android:textSize="11.5sp"
@@ -602,7 +602,7 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
-                        android:paddingHorizontal="14dp"
+                        android:paddingHorizontal="15dp"
                         android:text="@string/page_next"
                         android:textColor="@color/text_frost_bright"
                         android:textSize="11.5sp"

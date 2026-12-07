@@ -597,4 +597,18 @@
     <string name="surprise_card_detail">Detalles</string>
     <string name="surprise_card_watch">Ver</string>
     <string name="surprise_card_empty">No hay anime disponible para sortear</string>
+    <string name="player_sync_auto_title">Auto-Sync Audio (VAD)</string>
+    <string name="player_sync_rescan">Reescanear</string>
+    <string name="player_sync_reset">Restablecer</string>
+    <string name="player_sync_fps_label">Ritmo / FPS</string>
+    <string name="player_sync_fps_normal">Normal 1.0x</string>
+    <string name="player_sync_fps_25_to_23">25→23.976fps (-4.1%)</string>
+    <string name="player_sync_fps_23_to_25">23.976→25fps (+4.3%)</string>
+    <string name="player_sync_status_locked">Auto-Sync activo · Bloqueado (r=%1$.2f)</string>
+    <string name="player_sync_status_listening">Auto-Sync activo · Escuchando diálogos…</string>
+    <string name="player_sync_status_manual">Modo manual (Auto-Sync en pausa en este episodio)</string>
+    <string name="player_sync_status_off">Auto-Sync desactivado</string>
+    <string name="player_sync_toast_applied">Auto-Sync: %1$s</string>
+    <string name="player_sync_toast_rescan_waiting">Recopilando diálogos (%1$ds)…</string>
+    <string name="player_sync_toast_rescan_no_match">Aún no hay suficientes diálogos (r=%1$.2f)</string>
 </resources>

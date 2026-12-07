@@ -3,26 +3,32 @@
     <!-- Focused & Selected: Peak luminous state on active page -->
     <item android:state_focused="true" android:state_selected="true">
         <shape android:shape="rectangle">
-            <solid android:color="#5938BDF8" />
-            <stroke android:width="2.5dp" android:color="#FFFFFF" />
+            <gradient
+                android:angle="270"
+                android:endColor="#3838BDF8"
+                android:startColor="#6638BDF8" />
+            <stroke android:width="1.8dp" android:color="#FFFFFFFF" />
             <corners android:radius="12dp" />
         </shape>
     </item>
 
-    <!-- Focused only: Radiant glass halo for remote navigation -->
+    <!-- Focused only: Sleek luminous glass halo for remote navigation -->
     <item android:state_focused="true">
         <shape android:shape="rectangle">
-            <solid android:color="#3D38BDF8" />
-            <stroke android:width="2.5dp" android:color="#38BDF8" />
+            <gradient
+                android:angle="270"
+                android:endColor="#2438BDF8"
+                android:startColor="#4838BDF8" />
+            <stroke android:width="1.8dp" android:color="#FF7DD3FC" />
             <corners android:radius="12dp" />
         </shape>
     </item>
 
-    <!-- Selected only: Ambient glass pill for current tab -->
+    <!-- Selected only: Subtle ambient pill for current tab -->
     <item android:state_selected="true">
         <shape android:shape="rectangle">
-            <solid android:color="#2438BDF8" />
-            <stroke android:width="1.2dp" android:color="#38BDF8" />
+            <solid android:color="#1F38BDF8" />
+            <stroke android:width="1dp" android:color="#8038BDF8" />
             <corners android:radius="12dp" />
         </shape>
     </item>
@@ -30,8 +36,8 @@
     <!-- Pressed: Tactile tap feedback -->
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#4838BDF8" />
-            <stroke android:width="1.5dp" android:color="#38BDF8" />
+            <solid android:color="#4038BDF8" />
+            <stroke android:width="1.4dp" android:color="#FF7DD3FC" />
             <corners android:radius="12dp" />
         </shape>
     </item>

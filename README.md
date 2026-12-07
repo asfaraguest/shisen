@@ -13,9 +13,9 @@
   </p>
 
   <p>
-    <a href="https://github.com/asfaraguest/shisen/releases/download/v1.2.8/shisen-release-v1.2.8.apk"><img src="https://img.shields.io/badge/Download-Shisen%20Mobile%20(Stable)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download Shisen Mobile Stable APK"></a>
+    <a href="https://github.com/asfaraguest/shisen/releases/download/v1.2.9/shisen-release-v1.2.9.apk"><img src="https://img.shields.io/badge/Download-Shisen%20Mobile%20(Stable)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download Shisen Mobile Stable APK"></a>
     <br>
-    <a href="https://github.com/asfaraguest/shisen/releases/download/v1.2.8/shisen-tv-release-v1.2.8.apk"><img src="https://img.shields.io/badge/Download-Shisen%20TV%20(Stable)-00B4D8?style=for-the-badge&logo=androidtv&logoColor=white" alt="Download Shisen TV Stable APK"></a>
+    <a href="https://github.com/asfaraguest/shisen/releases/download/v1.2.9/shisen-tv-release-v1.2.9.apk"><img src="https://img.shields.io/badge/Download-Shisen%20TV%20(Stable)-00B4D8?style=for-the-badge&logo=androidtv&logoColor=white" alt="Download Shisen TV Stable APK"></a>
   </p>
 
   <p>
@@ -23,6 +23,9 @@
     <a href="https://ko-fi.com/L5J028GNTA" target="_blank"><img src="https://img.shields.io/badge/Ko--fi-Beli%20Kopi-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
   </p>
 </div>
+
+> [!NOTE]
+> **Pemberitahuan Jeda (*Hiatus*):** Setelah rilis **v1.2.9**, pengembangan Shisen akan **rehat sementara** karena kesibukan *real life* dan kebutuhan (*lagi BU hehehe*). Terima kasih banyak untuk semua pengguna, kontributor, dan dukungan via Trakteer/Ko-fi! Aplikasi tetap bisa digunakan dan sumber stream berjalan mandiri.
 
 ---
 
@@ -70,8 +73,8 @@ Integrasi backend mengikuti paritas menu dari [Tatap](https://github.com/asfarag
 APK rilis resmi (signed, production keystore):
 
 - [GitHub Releases](https://github.com/asfaraguest/shisen/releases):
-  - **Mobile (Stable `v1.2.8`):** [`shisen-release-v1.2.8.apk`](https://github.com/asfaraguest/shisen/releases/download/v1.2.8/shisen-release-v1.2.8.apk)
-  - **Android TV (Stable `v1.2.8`):** [`shisen-tv-release-v1.2.8.apk`](https://github.com/asfaraguest/shisen/releases/download/v1.2.8/shisen-tv-release-v1.2.8.apk)
+  - **Mobile (Stable `v1.2.9`):** [`shisen-release-v1.2.9.apk`](https://github.com/asfaraguest/shisen/releases/download/v1.2.9/shisen-release-v1.2.9.apk)
+  - **Android TV (Stable `v1.2.9`):** [`shisen-tv-release-v1.2.9.apk`](https://github.com/asfaraguest/shisen/releases/download/v1.2.9/shisen-tv-release-v1.2.9.apk)
 
 > Asset rilis resmi: `shisen-release-*.apk` dan `shisen-tv-release-*.apk`.
 

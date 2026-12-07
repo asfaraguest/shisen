@@ -36,9 +36,9 @@
         android:paddingHorizontal="@dimen/tv_detail_padding_horizontal"
         android:paddingVertical="@dimen/tv_detail_padding_vertical">
 
-        <!-- ================= PANEL KIRI: HERO INFO & ACTIONS (~368dp / ~38%) ================= -->
+        <!-- ================= PANEL KIRI: HERO INFO & ACTIONS (~390dp / ~40%) ================= -->
         <androidx.core.widget.NestedScrollView
-            android:layout_width="368dp"
+            android:layout_width="390dp"
             android:layout_height="match_parent"
             android:fillViewport="true"
             android:scrollbars="none"
@@ -84,18 +84,18 @@
                         android:textAllCaps="true" />
                 </LinearLayout>
 
-                <!-- Poster + Key Metadata (Side by Side) -->
+                <!-- Poster + Title (Side by Side) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:gravity="bottom">
+                    android:gravity="center_vertical">
 
                     <!-- Cover Poster Card -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_detail_poster"
-                        android:layout_width="110dp"
-                        android:layout_height="160dp"
+                        android:layout_width="96dp"
+                        android:layout_height="138dp"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="12dp"
                         app:cardBackgroundColor="@color/frost_surface"
@@ -111,7 +111,7 @@
                             android:contentDescription="Cover Karakter Anime" />
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Title & Format Metadata -->
+                    <!-- Title & Romaji -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -126,7 +126,7 @@
                             android:layout_height="wrap_content"
                             android:text="Judul Anime"
                             android:textColor="@color/text_frost_bright"
-                            android:textSize="18sp"
+                            android:textSize="18.5sp"
                             android:fontFamily="sans-serif-black"
                             android:lineSpacingExtra="2dp"
                             android:maxLines="3"
@@ -137,52 +137,53 @@
                             android:id="@+id/tv_detail_romaji"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
+                            android:layout_marginTop="4dp"
                             android:text="Romaji • Native Title"
                             android:textColor="@color/anime_iris_violet"
                             android:textSize="12sp"
                             android:fontFamily="sans-serif-medium"
                             android:maxLines="2"
                             android:ellipsize="end" />
-
-                        <!-- Metadata Chips -->
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/chipgroup_detail_meta"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            app:chipSpacingHorizontal="6dp"
-                            app:chipSpacingVertical="6dp" />
-
-                        <TextView
-                            android:id="@+id/tv_detail_meta"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/accent_glacial"
-                            android:textSize="12.5sp"
-                            android:visibility="gone" />
-
-                        <!-- Airing Schedule Row -->
-                        <TextView
-                            android:id="@+id/tv_detail_schedule"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textColor="@color/star_gold"
-                            android:textSize="12sp"
-                            android:fontFamily="sans-serif-bold"
-                            android:maxLines="1"
-                            android:ellipsize="end"
-                            android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <!-- Metadata Chips Full-Width (Proporsional & Bebas Sempit) -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipgroup_detail_meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:chipSpacingHorizontal="6dp"
+                    app:chipSpacingVertical="6dp" />
+
+                <TextView
+                    android:id="@+id/tv_detail_meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/accent_glacial"
+                    android:textSize="12.5sp"
+                    android:visibility="gone" />
+
+                <!-- Airing Schedule Row -->
+                <TextView
+                    android:id="@+id/tv_detail_schedule"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/star_gold"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:visibility="gone" />
 
                 <!-- Genres List -->
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipgroup_detail_genres"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     app:chipSpacingHorizontal="6dp"
                     app:chipSpacingVertical="6dp" />
 

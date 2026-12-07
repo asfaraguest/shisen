@@ -36,6 +36,7 @@ public class AppSettings {
     public static final String PLAYER_PREFS_NAME = "menatap_player_prefs";
     public static final String KEY_AUTO_SKIP = "pref_auto_skip";
     public static final String KEY_AUTO_NEXT_EPISODE = "pref_auto_next_episode";
+    public static final String KEY_SUB_AUTO_SYNC = "pref_sub_auto_sync";
     public static final String KEY_DOWNLOAD_QUALITY = "pref_download_quality";
     public static final String DOWNLOAD_QUALITY_AUTO = "auto";
     public static final String KEY_SUB_POS = "sub_pos";
@@ -213,6 +214,64 @@ public class AppSettings {
         if (sp != null) {
             sp.edit().putBoolean(KEY_AUTO_NEXT_EPISODE, enabled).apply();
         }
+    }
+
+    public static boolean isSubtitleAutoSyncEnabled(Context context) {
+        SharedPreferences sp = getPlayerPrefs(context);
+        return sp == null || sp.getBoolean(KEY_SUB_AUTO_SYNC, true);
+    }
+
+    public static void setSubtitleAutoSyncEnabled(Context context, boolean enabled) {
+        SharedPreferences sp = getPlayerPrefs(context);
+        if (sp != null) {
+            sp.edit().putBoolean(KEY_SUB_AUTO_SYNC, enabled).apply();
+        }
+    }
+
+    private static String buildSyncPrefSuffix(String slug, String provider) {
+        String s = slug != null ? slug.trim().toLowerCase(Locale.US) : "";
+        String p = provider != null ? provider.trim().toLowerCase(Locale.US) : "";
+        return s + "__" + p;
+    }
+
+    public static long getSubtitleOffsetMs(Context context, String slug, String provider) {
+        if (slug == null || slug.trim().isEmpty()) return 0L;
+        SharedPreferences sp = getPlayerPrefs(context);
+        return sp != null ? sp.getLong("sub_offset_" + buildSyncPrefSuffix(slug, provider), 0L) : 0L;
+    }
+
+    public static void setSubtitleOffsetMs(Context context, String slug, String provider, long offsetMs) {
+        if (slug == null || slug.trim().isEmpty()) return;
+        SharedPreferences sp = getPlayerPrefs(context);
+        if (sp != null) {
+            sp.edit().putLong("sub_offset_" + buildSyncPrefSuffix(slug, provider), offsetMs).apply();
+        }
+    }
+
+    public static double getSubtitleRateScale(Context context, String slug, String provider) {
+        if (slug == null || slug.trim().isEmpty()) return 1.0;
+        SharedPreferences sp = getPlayerPrefs(context);
+        if (sp == null) return 1.0;
+        float val = sp.getFloat("sub_rate_" + buildSyncPrefSuffix(slug, provider), 1.0f);
+        return (val >= 0.5f && val <= 2.0f) ? val : 1.0;
+    }
+
+    public static void setSubtitleRateScale(Context context, String slug, String provider, double rateScale) {
+        if (slug == null || slug.trim().isEmpty()) return;
+        SharedPreferences sp = getPlayerPrefs(context);
+        if (sp != null) {
+            float safe = (rateScale >= 0.5 && rateScale <= 2.0) ? (float) rateScale : 1.0f;
+            sp.edit().putFloat("sub_rate_" + buildSyncPrefSuffix(slug, provider), safe).apply();
+        }
+    }
+
+    /** Menentukan apakah tab ditampilkan di popup menu Lainnya saat docked bottom navbar aktif. */
+    public static boolean isTabShownInFoldedMenu(boolean useBottomDock, String tabName) {
+        if (!useBottomDock || tabName == null) return true;
+        return !"MUSIM".equals(tabName)
+                && !"JADWAL".equals(tabName)
+                && !"KATALOG".equals(tabName)
+                && !"FAVORIT".equals(tabName);
     }
 
     public static String normalizeDownloadQuality(String quality) {

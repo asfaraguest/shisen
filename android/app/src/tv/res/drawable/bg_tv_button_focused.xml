@@ -1,29 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Focused Button: Radiant Glass Highlight -->
+    <!-- Focused Button: Sleek Luminous Glass Highlight -->
     <item android:state_focused="true">
         <shape android:shape="rectangle">
-            <solid android:color="#3D38BDF8" />
-            <stroke android:width="2.2dp" android:color="#38BDF8" />
-            <corners android:radius="10dp" />
+            <gradient
+                android:angle="270"
+                android:endColor="#2638BDF8"
+                android:startColor="#4838BDF8" />
+            <stroke android:width="1.6dp" android:color="#FF7DD3FC" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
 
     <!-- Pressed Button: Glowing Compression -->
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#5238BDF8" />
-            <stroke android:width="1.5dp" android:color="#38BDF8" />
-            <corners android:radius="10dp" />
+            <solid android:color="#4D38BDF8" />
+            <stroke android:width="1.4dp" android:color="#FF7DD3FC" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
 
     <!-- Idle State: Translucent Frosted Glass Pill -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#1F152238" />
-            <stroke android:width="1dp" android:color="#283E63" />
-            <corners android:radius="10dp" />
+            <solid android:color="#24152238" />
+            <stroke android:width="1dp" android:color="#334B72" />
+            <corners android:radius="12dp" />
         </shape>
     </item>
 </selector>

@@ -42,6 +42,7 @@ public final class DeviceNav {
         railLabels = new View[]{
                 root.findViewById(R.id.tv_app_logo),
                 root.findViewById(R.id.tv_app_logo_kanji),
+                root.findViewById(R.id.tv_menu_surprise),
                 root.findViewById(R.id.tv_menu_downloads),
                 root.findViewById(R.id.tv_menu_search),
                 host.tvMenuMusim,
@@ -55,6 +56,7 @@ public final class DeviceNav {
         };
 
         View[] railItems = {
+                host.findViewById(R.id.btn_surprise_trigger),
                 host.findViewById(R.id.btn_downloads_trigger),
                 host.findViewById(R.id.btn_search_trigger),
                 host.menuItemMusim,
@@ -230,12 +232,15 @@ public final class DeviceNav {
     public void applyTheme() {
         if (host == null) return;
         int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
-        View downloadsBtn = host.findViewById(R.id.btn_downloads_trigger);
-        if (downloadsBtn != null) {
-            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
-                    downloadsBtn,
-                    id.shisen.app.util.AnimeThemeManager.createTvFocusDrawable(host, true));
-            tintRailIcon(downloadsBtn, accent);
+        int[] actionIds = {R.id.btn_surprise_trigger, R.id.btn_downloads_trigger, R.id.btn_search_trigger};
+        for (int btnId : actionIds) {
+            View actionBtn = host.findViewById(btnId);
+            if (actionBtn != null) {
+                id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                        actionBtn,
+                        id.shisen.app.util.AnimeThemeManager.createTvFocusDrawable(host, true));
+                tintRailIcon(actionBtn, accent);
+            }
         }
         if (host.menuItemSettings != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(

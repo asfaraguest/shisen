@@ -176,6 +176,32 @@ public final class DeviceNav {
                 && id.shisen.app.util.AppSettings.usesBottomDockNavigation(host);
     }
 
+    public static boolean isTabShownInFoldedMenu(boolean useBottomDock, MainActivity.MainTab tab) {
+        return id.shisen.app.util.AppSettings.isTabShownInFoldedMenu(
+                useBottomDock, tab != null ? tab.name() : null);
+    }
+
+    private void syncFoldedMenuItemsVisibility() {
+        if (host == null || layoutSideRail != null) return;
+        boolean useBottomDock = isUsingBottomDock();
+        View[] menuViews = {
+                host.menuItemMusim, host.menuItemAiring, host.menuItemJadwal, host.menuItemRiwayat,
+                host.menuItemFavorit, host.menuItemKatalog, host.menuItemGenre, host.menuItemSettings
+        };
+        MainActivity.MainTab[] tabs = {
+                MainActivity.MainTab.MUSIM, MainActivity.MainTab.AIRING,
+                MainActivity.MainTab.JADWAL, MainActivity.MainTab.RIWAYAT,
+                MainActivity.MainTab.FAVORIT, MainActivity.MainTab.KATALOG,
+                MainActivity.MainTab.GENRE, MainActivity.MainTab.PENGATURAN
+        };
+        for (int i = 0; i < menuViews.length; i++) {
+            if (menuViews[i] != null) {
+                boolean visible = isTabShownInFoldedMenu(useBottomDock, tabs[i]);
+                menuViews[i].setVisibility(visible ? View.VISIBLE : View.GONE);
+            }
+        }
+    }
+
     public void updateNavigationChrome() {
         if (host == null) return;
         boolean useBottomDock = isUsingBottomDock();
@@ -185,6 +211,7 @@ public final class DeviceNav {
         if (fabMenuTrigger != null) {
             fabMenuTrigger.setVisibility((!useBottomDock && layoutSideRail == null) ? View.VISIBLE : View.GONE);
         }
+        syncFoldedMenuItemsVisibility();
         if (useBottomDock) {
             if (layoutPagination != null) {
                 layoutPagination.setVisibility(View.GONE);
@@ -564,6 +591,9 @@ public final class DeviceNav {
     public void setFoldedMenuOpen(boolean open) {
         if (isFoldedMenuOpen == open) return;
         isFoldedMenuOpen = open;
+        if (open) {
+            syncFoldedMenuItemsVisibility();
+        }
         if (host != null) {
             updateBottomDockHighlight(host.getCurrentTab());
         }

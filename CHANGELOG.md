@@ -2,6 +2,21 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.2.9] - 2026-12-08
+
+### Ditambahkan
+- **Auto-Sync Audio-ke-Subtitle (VAD) untuk Sumber Internet Archive & Raw (`AudioSpeechSyncEngine.java`, `PlayerActivity.java`, `SubtitleManager.java`, `AppSettings.java`, `dialog_subtitle_sync.xml`):**
+  - Menyadap PCM audio yang sudah didekode ExoPlayer via `ForwardingAudioSink` tanpa koneksi HTTP tambahan, menghitung korelasi Pearson antara ledakan vokal pita `300–3400 Hz` dan timeline cue subtitle pada jendela geser 90 detik (meredam zona OP/ED AniSkip & mampu mengadaptasi pergeseran jeda CM/*eyecatch*).
+  - Menambah dukungan skalasi tempo FPS (`Normal 1.0x`, `25→23.976fps`, `23.976→25fps`), dialog stepper interaktif `±120s`, tombol **Pindai Ulang**, toggle **Auto-Sync**, serta persistensi offset/tempo terisolasi per `(slug, provider)`.
+- **Surprise Card (`SurpriseCardDialog.java`, `SurpriseAnimePicker.java`, `MainActivity.java`):**
+  - Kartu acak anime dengan animasi 3D *cardistry* serta keragaman pemilihan lintas katalog & riwayat.
+
+### Ditingkatkan & Diperbaiki
+- **Pencocokan Berkas Subtitle Multi-Cut & Eksternal (`InternetArchiveClient.java`, `AnimeToshoClient.java`, `KitsunekkoClient.java`, `SubtitleManager.java`):**
+  - Menambah `rankSubtitleAffinity()` untuk mengutamakan track subtitle yang cocok dengan potongan video terpilih serta mendukung track referensi Jepang (`ja`) pada penyelarasan *Smart Merge*.
+- **Visual & Navigasi Android TV + Mobile Landscape (`tv/DeviceNav.java`, `mobile/DeviceNav.java`, `EpisodeAdapter.java`, `DetailActivity.java`, `tv/res/*`, `layout-land/activity_detail.xml`):**
+  - Menghubungkan `btn_surprise_trigger` & `tv_menu_surprise` di rail kiri Android TV beserta tint tema tombol rail, mengganti batas kolom episode D-Pad `5` tetap ke `spanCount` dinamis di `EpisodeAdapter`, menyaring menu duplikat pada popup *Lainnya* di layout docked Mobile (`isTabShownInFoldedMenu`), serta menyempurnakan proporsi dua panel Detail Landscape/TV dan token fokus *glassmorphism*.
+
 ## [1.2.8] - 2026-12-07
 
 ### Diperbaiki

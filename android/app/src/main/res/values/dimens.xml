@@ -45,7 +45,7 @@
 
     <!-- Dialog & Landscape Detail Fallbacks -->
     <dimen name="dialog_max_width">520dp</dimen>
-    <dimen name="detail_land_left_panel_width">300dp</dimen>
-    <dimen name="detail_land_poster_width">96dp</dimen>
-    <dimen name="detail_land_poster_height">140dp</dimen>
+    <dimen name="detail_land_left_panel_width">330dp</dimen>
+    <dimen name="detail_land_poster_width">82dp</dimen>
+    <dimen name="detail_land_poster_height">118dp</dimen>
 </resources>

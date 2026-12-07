@@ -597,4 +597,18 @@
     <string name="surprise_card_detail">Details</string>
     <string name="surprise_card_watch">Watch</string>
     <string name="surprise_card_empty">No anime available to draw right now</string>
+    <string name="player_sync_auto_title">Audio Auto-Sync (VAD)</string>
+    <string name="player_sync_rescan">Rescan</string>
+    <string name="player_sync_reset">Reset</string>
+    <string name="player_sync_fps_label">Tempo / FPS</string>
+    <string name="player_sync_fps_normal">Normal 1.0x</string>
+    <string name="player_sync_fps_25_to_23">25→23.976fps (-4.1%)</string>
+    <string name="player_sync_fps_23_to_25">23.976→25fps (+4.3%)</string>
+    <string name="player_sync_status_locked">Auto-Sync active · Locked (r=%1$.2f)</string>
+    <string name="player_sync_status_listening">Auto-Sync active · Listening for speech…</string>
+    <string name="player_sync_status_manual">Manual mode (Auto-Sync paused for this episode)</string>
+    <string name="player_sync_status_off">Auto-Sync disabled</string>
+    <string name="player_sync_toast_applied">Auto-Sync: %1$s</string>
+    <string name="player_sync_toast_rescan_waiting">Collecting voice dialogue (%1$ds)…</string>
+    <string name="player_sync_toast_rescan_no_match">Not enough matching speech yet (r=%1$.2f)</string>
 </resources>

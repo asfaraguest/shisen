@@ -274,9 +274,16 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
             holder.card.setOnKeyListener((v, keyCode, event) -> {
                 if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                    int spanCount = 1;
+                    if (v.getParent() instanceof RecyclerView) {
+                        RecyclerView.LayoutManager lm = ((RecyclerView) v.getParent()).getLayoutManager();
+                        if (lm instanceof androidx.recyclerview.widget.GridLayoutManager) {
+                            spanCount = Math.max(1, ((androidx.recyclerview.widget.GridLayoutManager) lm).getSpanCount());
+                        }
+                    }
                     if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT) {
                         int pos = holder.getBindingAdapterPosition();
-                        if (pos != RecyclerView.NO_POSITION && pos % 5 == 0) {
+                        if (pos != RecyclerView.NO_POSITION && (pos % spanCount == 0)) {
                             if (context instanceof android.app.Activity) {
                                 View target = ((android.app.Activity) context).findViewById(R.id.btn_toggle_bookmark);
                                 if (target == null) target = ((android.app.Activity) context).findViewById(R.id.btn_play_primary);
@@ -287,7 +294,7 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
                         }
                     } else if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP) {
                         int pos = holder.getBindingAdapterPosition();
-                        if (pos != RecyclerView.NO_POSITION && pos < 5) {
+                        if (pos != RecyclerView.NO_POSITION && pos < spanCount) {
                             if (context instanceof android.app.Activity) {
                                 View rangeScroll = ((android.app.Activity) context).findViewById(R.id.scroll_episode_ranges);
                                 if (rangeScroll != null && rangeScroll.getVisibility() == View.VISIBLE) {

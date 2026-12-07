@@ -33,6 +33,8 @@ public class SubtitleManager {
     private String activeLanguage = "id"; // "id" | "en" | ...
     private String activeEngine = "smart_merge"; // "smart_merge" | "raw" | "custom"
     private long subtitleOffsetMs = 0L;
+    private volatile double subtitleRateScale = 1.0;
+    private volatile boolean unalignedExternalSource = false;
     private String activeLabel = "Bahasa Indonesia";
 
     private int currentLoadId = 0;
@@ -107,6 +109,22 @@ public class SubtitleManager {
         this.subtitleOffsetMs = offsetMs;
     }
 
+    public double getSubtitleRateScale() {
+        return subtitleRateScale;
+    }
+
+    public void setSubtitleRateScale(double rateScale) {
+        this.subtitleRateScale = (rateScale >= 0.5 && rateScale <= 2.0) ? rateScale : 1.0;
+    }
+
+    public boolean isUnalignedExternalSource() {
+        return unalignedExternalSource;
+    }
+
+    public synchronized List<SubtitleCue> getActiveCuesSnapshot() {
+        return activeCues != null ? new ArrayList<>(activeCues) : new ArrayList<>();
+    }
+
     public synchronized int getCurrentLoadId() {
         return currentLoadId;
     }
@@ -118,6 +136,7 @@ public class SubtitleManager {
     public synchronized void clearCues() {
         activeCues = new ArrayList<>();
         sourceEnglishCues = new ArrayList<>();
+        unalignedExternalSource = false;
         lastCueIndex = -1;
         maxCueDurationMs = 15_000L;
     }
@@ -147,7 +166,7 @@ public class SubtitleManager {
         List<SubtitleCue> cues = activeCues;
         if (cues == null || cues.isEmpty()) return "";
 
-        long effectivePos = currentPositionMs + subtitleOffsetMs;
+        long effectivePos = Math.round(currentPositionMs * subtitleRateScale) + subtitleOffsetMs;
         int size = cues.size();
 
         // Binary search: cue terakhir dengan startMs <= pos
@@ -282,6 +301,9 @@ public class SubtitleManager {
             }
 
             final List<SubtitleCue> finalSrcCues = srcCues;
+            if (finalSrcCues.isEmpty()) {
+                unalignedExternalSource = true;
+            }
 
             // Coba cari rilis subtitle Indonesia dari AnimeTosho (Tier 1)
             AnimeToshoClient.searchAsync(title, episode, movieContext, false, new AnimeToshoClient.SearchCallback() {
@@ -662,6 +684,7 @@ public class SubtitleManager {
             activeLanguage = "en";
             activeEngine = "raw";
             clearCues();
+            unalignedExternalSource = true;
         }
         if (listener != null) listener.onSubtitleLoading("Mencari soft-sub English...");
         resolveExternalSourceCues(title, episode, movieContext, false, (enCues, sourceLabel, sourceUrl, lang) -> {
@@ -688,6 +711,7 @@ public class SubtitleManager {
             activeLanguage = "id";
             activeEngine = "smart_merge";
             clearCues();
+            unalignedExternalSource = true;
         }
         if (listener != null) listener.onSubtitleLoading("Mencari subtitle online (AnimeTosho/OpenSubtitles/Kitsunekko)...");
         AnimeToshoClient.searchAsync(title, episode, movieContext, false, new AnimeToshoClient.SearchCallback() {
@@ -795,6 +819,7 @@ public class SubtitleManager {
             activeLanguage = "id";
             activeEngine = "ai";
             clearCues();
+            unalignedExternalSource = true;
         }
         final String apiKey = AiSubtitleService.getKey(context);
         final boolean hasByokKey = apiKey != null && !apiKey.trim().isEmpty();

@@ -925,7 +925,7 @@ public class DetailActivity extends AppCompatActivity {
             return widthDp >= 1100 ? 5 : 4;
         }
         if (isLandscape) {
-            int rightPanelDp = Math.max(300, widthDp - 310);
+            int rightPanelDp = Math.max(300, widthDp - 340);
             if (rightPanelDp >= 600) return 5;
             if (rightPanelDp >= 420) return 4;
             return 3;

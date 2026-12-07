@@ -597,4 +597,18 @@
     <string name="surprise_card_detail">詳細</string>
     <string name="surprise_card_watch">視聴する</string>
     <string name="surprise_card_empty">抽選できるアニメがありません</string>
+    <string name="player_sync_auto_title">音声自動同期 (VAD)</string>
+    <string name="player_sync_rescan">再スキャン</string>
+    <string name="player_sync_reset">リセット</string>
+    <string name="player_sync_fps_label">再生速度 / FPS</string>
+    <string name="player_sync_fps_normal">標準 1.0x</string>
+    <string name="player_sync_fps_25_to_23">25→23.976fps (-4.1%)</string>
+    <string name="player_sync_fps_23_to_25">23.976→25fps (+4.3%)</string>
+    <string name="player_sync_status_locked">自動同期有効 · 固定 (r=%1$.2f)</string>
+    <string name="player_sync_status_listening">自動同期有効 · 会話を解析中…</string>
+    <string name="player_sync_status_manual">手動モード (この話では自動同期を一時停止)</string>
+    <string name="player_sync_status_off">自動同期オフ</string>
+    <string name="player_sync_toast_applied">自動同期: %1$s</string>
+    <string name="player_sync_toast_rescan_waiting">音声ダイアログを収集中 (%1$ds)…</string>
+    <string name="player_sync_toast_rescan_no_match">一致する会話がまだ不足しています (r=%1$.2f)</string>
 </resources>

@@ -78,12 +78,12 @@
                         android:textAllCaps="true" />
                 </LinearLayout>
 
-                <!-- Poster + Title & Meta Side-by-Side (Proporsional 2:3 tanpa terpotong) -->
+                <!-- Poster + Title Side-by-Side -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:gravity="bottom">
+                    android:gravity="center_vertical">
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_detail_poster"
@@ -115,7 +115,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="@color/text_frost_bright"
-                            android:textSize="15sp"
+                            android:textSize="15.5sp"
                             android:fontFamily="sans-serif-black"
                             android:maxLines="3"
                             android:ellipsize="end"
@@ -125,50 +125,52 @@
                             android:id="@+id/tv_detail_romaji"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:layout_marginTop="3dp"
                             android:textColor="@color/text_frost_dim"
                             android:textSize="11sp"
                             android:fontFamily="sans-serif-medium"
                             android:maxLines="2"
                             android:ellipsize="end" />
-
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/chipgroup_detail_meta"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            app:chipSpacingHorizontal="4dp"
-                            app:chipSpacingVertical="4dp" />
-
-                        <TextView
-                            android:id="@+id/tv_detail_meta"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/accent_glacial"
-                            android:textSize="11sp"
-                            android:visibility="gone" />
-
-                        <TextView
-                            android:id="@+id/tv_detail_schedule"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:textColor="@color/star_gold"
-                            android:textSize="10.5sp"
-                            android:fontFamily="sans-serif-bold"
-                            android:maxLines="1"
-                            android:ellipsize="end"
-                            android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <!-- Metadata Chips Full-Width (Bebas sempit) -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipgroup_detail_meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    app:chipSpacingHorizontal="5dp"
+                    app:chipSpacingVertical="5dp" />
+
+                <TextView
+                    android:id="@+id/tv_detail_meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/accent_glacial"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tv_detail_schedule"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/star_gold"
+                    android:textSize="11sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:visibility="gone" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipgroup_detail_genres"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:chipSpacingHorizontal="4dp"
-                    app:chipSpacingVertical="4dp" />
+                    android:layout_marginTop="6dp"
+                    app:chipSpacingHorizontal="5dp"
+                    app:chipSpacingVertical="5dp" />
 
                 <TextView
                     android:id="@+id/tv_detail_genres"
