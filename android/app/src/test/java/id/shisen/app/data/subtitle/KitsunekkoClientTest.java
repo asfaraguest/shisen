@@ -39,4 +39,30 @@ public class KitsunekkoClientTest {
         assertNotNull(masters);
         assertEquals("Metal Fight Beyblade Baku", masters.name);
     }
+
+    @Test
+    public void extractMatchingSubFromZip_rejectsWrongEpisodeAndSkipsMacOsx() throws Exception {
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(baos)) {
+            zos.putNextEntry(new java.util.zip.ZipEntry("__MACOSX/._ep01.srt"));
+            zos.write("junk".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            zos.closeEntry();
+
+            zos.putNextEntry(new java.util.zip.ZipEntry("Anime - 01.srt"));
+            zos.write("EP1_CONTENT".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            zos.closeEntry();
+
+            zos.putNextEntry(new java.util.zip.ZipEntry("Anime - 02.signs.ass"));
+            zos.write("SIGNS2".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            zos.closeEntry();
+
+            zos.putNextEntry(new java.util.zip.ZipEntry("Anime - 02.ass"));
+            zos.write("EP2_FULL".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            zos.closeEntry();
+        }
+        byte[] zipBytes = baos.toByteArray();
+
+        assertEquals("EP2_FULL", KitsunekkoClient.extractMatchingSubFromZip(zipBytes, 2));
+        assertNull(KitsunekkoClient.extractMatchingSubFromZip(zipBytes, 14));
+    }
 }

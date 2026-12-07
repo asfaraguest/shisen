@@ -491,6 +491,9 @@ public class InternetArchiveClient {
                     String low = name.toLowerCase(Locale.US);
 
                     if (low.endsWith(".srt") || low.endsWith(".vtt") || low.endsWith(".ass")) {
+                        if (isMultiWorkBundle && anime != null && matchMultiWorkVideoScore(name, anime) <= 0) {
+                            continue;
+                        }
                         int subEp = extractEpisodeNumber(name);
                         if (subEp == targetEp || (targetEp == 1 && subEp <= 0)) {
                             subFiles.add(name);
@@ -535,6 +538,10 @@ public class InternetArchiveClient {
             StreamSource source = new StreamSource(videoUrl, qualityLabel, "Internet Archive (" + identifier + ")", false);
             source.provider = "archive";
             source.audioType = "raw";
+            final String chosenVideo = bestVideoName;
+            Collections.sort(subFiles, (a, b) -> Integer.compare(
+                    rankSubtitleAffinity(b, chosenVideo),
+                    rankSubtitleAffinity(a, chosenVideo)));
             for (String subName : subFiles) {
                 String subUrl = buildDownloadUrl(identifier, subName);
                 String lang = SubtitleTrack.inferLanguage(subName, "");
@@ -631,6 +638,44 @@ public class InternetArchiveClient {
             tracks.add(new SubtitleTrack(fullUrl, lang, prefix + displayName, false, ARCHIVE_BASE + "/"));
         }
         return tracks;
+    }
+
+    /** Menilai afinitas file subtitle terhadap video terpilih agar subtitle cut yang tepat dipilih duluan. */
+    public static int rankSubtitleAffinity(String subName, String bestVideoName) {
+        if (subName == null || bestVideoName == null) return 0;
+        String subLow = subName.toLowerCase(Locale.US);
+        String vidLow = bestVideoName.toLowerCase(Locale.US);
+        int score = 0;
+
+        String subDir = subLow.contains("/") ? subLow.substring(0, subLow.lastIndexOf('/')) : "";
+        String vidDir = vidLow.contains("/") ? vidLow.substring(0, vidLow.lastIndexOf('/')) : "";
+        if (!subDir.isEmpty() && subDir.equals(vidDir)) {
+            score += 100;
+        }
+
+        String subFile = subLow.contains("/") ? subLow.substring(subLow.lastIndexOf('/') + 1) : subLow;
+        String vidFile = vidLow.contains("/") ? vidLow.substring(vidLow.lastIndexOf('/') + 1) : vidLow;
+        int sDot = subFile.lastIndexOf('.');
+        int vDot = vidFile.lastIndexOf('.');
+        String subStem = sDot > 0 ? subFile.substring(0, sDot) : subFile;
+        String vidStem = vDot > 0 ? vidFile.substring(0, vDot) : vidFile;
+        if (!vidStem.isEmpty() && (subStem.equals(vidStem) || subStem.startsWith(vidStem + "."))) {
+            score += 200;
+        }
+
+        boolean videoIsJp = vidLow.contains("/japanese/");
+        boolean videoIsDub = vidLow.contains("/english/") || vidLow.contains("(fandub)") || vidLow.contains("english dub");
+        boolean subIsDub = subLow.contains("/english/") || subLow.contains("(fandub)")
+                || subLow.contains("[c-w]") || subLow.contains("english dub");
+        if (videoIsJp && subIsDub) {
+            score -= 300;
+        } else if (!videoIsDub && subIsDub) {
+            score -= 120;
+        }
+        if (subLow.contains("signs") || subLow.contains("songs") || subLow.contains("forced")) {
+            score -= 150;
+        }
+        return score;
     }
 
     /** Ekstrak nomor episode dari nama berkas Archive.org sambil mengabaikan tag CRC/codec/tahun. */

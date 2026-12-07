@@ -144,9 +144,12 @@ public class AnimeToshoClient {
                                     String label = m.group(3).trim();
                                     String dlUrl = "https://animetosho.net" + href;
 
+                                    if (isSignsOnlyLabel(label) || !isAttachmentMatchingEpisode(label, episode, isMovie)) {
+                                        continue;
+                                    }
                                     if (isIndonesianLabel(label)) {
                                         idResults.add(new SubtitleSearchResult("at_" + fileId, "[ID] " + label, dlUrl, "AnimeTosho", 0));
-                                    } else if (includeEnglish && isFallbackEnglishOrUndLabel(label, torrentTitle) && !isSignsOnlyLabel(label)) {
+                                    } else if (includeEnglish && isFallbackEnglishOrUndLabel(label, torrentTitle)) {
                                         enResults.add(new SubtitleSearchResult("at_" + fileId, "[EN] " + label, dlUrl, "AnimeTosho", 0));
                                     }
                                 }
@@ -291,6 +294,14 @@ public class AnimeToshoClient {
                 if (callback != null) callback.onError("Error mengunduh subtitle: " + e.getMessage());
             }
         }).start();
+    }
+
+    static boolean isAttachmentMatchingEpisode(String label, int targetEpisode, boolean isMovie) {
+        if (isMovie || label == null || label.trim().isEmpty()) return true;
+        String cleaned = label.replaceAll("(?i)\\btrack\\s*\\d+\\b", " ");
+        cleaned = cleaned.replaceAll("(?i)\\b(?:x?264|x?265|h264|h265|10bit|8bit|aac|flac|ac3|1080p|720p|480p|360p)\\b", " ");
+        int ep = id.shisen.app.data.service.InternetArchiveClient.extractEpisodeNumber(cleaned);
+        return ep <= 0 || ep == targetEpisode;
     }
 
     private static boolean isIndonesianLabel(String label) {

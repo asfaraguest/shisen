@@ -24,4 +24,13 @@ public class AnimeToshoClientTest {
         assertFalse(AnimeToshoClient.isFallbackEnglishOrUndLabel(
                 "und [ASS]", "[Raws-Group] Some Anime - 01"));
     }
+
+    @Test
+    public void isAttachmentMatchingEpisode_rejectsWrongBatchEpisodeAndAllowsTrackLabels() {
+        assertTrue(AnimeToshoClient.isAttachmentMatchingEpisode("Track 3 (eng, ass)", 14, false));
+        assertTrue(AnimeToshoClient.isAttachmentMatchingEpisode("[SubGroup] Frieren - 14 [1080p].ass", 14, false));
+        assertFalse(AnimeToshoClient.isAttachmentMatchingEpisode("[SubGroup] Frieren - 01 [1080p].ass", 14, false));
+        assertTrue(AnimeToshoClient.isAttachmentMatchingEpisode("Signs & Songs [ID]", 14, false));
+        assertTrue(AnimeToshoClient.isSignsOnlyLabel("Signs & Songs [ID]"));
+    }
 }

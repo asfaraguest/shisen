@@ -59,6 +59,12 @@ public class DeviceCompatibilityTest {
         // Zero / negative density protection
         int spanZero = DetailActivity.calculateEpisodeSpan(1080, 0.0f);
         assertTrue(spanZero >= 3 && spanZero <= 6);
+
+        // Mobile Landscape (780dp -> 4, 960dp -> 5) & TV (960dp -> 4, 1280dp -> 5)
+        assertEquals(4, DetailActivity.calculateEpisodeSpan(1560, 2.0f, false, true));
+        assertEquals(5, DetailActivity.calculateEpisodeSpan(1920, 2.0f, false, true));
+        assertEquals(4, DetailActivity.calculateEpisodeSpan(1920, 2.0f, true, true));
+        assertEquals(5, DetailActivity.calculateEpisodeSpan(2560, 2.0f, true, true));
     }
 
     @Test

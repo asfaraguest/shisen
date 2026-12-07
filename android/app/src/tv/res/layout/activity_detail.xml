@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
-            android:alpha="0.45"
+            android:alpha="0.38"
             android:contentDescription="Ambient Backdrop" />
 
         <!-- Deep Obsidian Horizontal Vignette Scrim (Fade from Left Info Panel) -->
@@ -36,9 +36,9 @@
         android:paddingHorizontal="@dimen/tv_detail_padding_horizontal"
         android:paddingVertical="@dimen/tv_detail_padding_vertical">
 
-        <!-- ================= PANEL KIRI: HERO INFO & ACTIONS (~420dp) ================= -->
+        <!-- ================= PANEL KIRI: HERO INFO & ACTIONS (~368dp / ~38%) ================= -->
         <androidx.core.widget.NestedScrollView
-            android:layout_width="430dp"
+            android:layout_width="368dp"
             android:layout_height="match_parent"
             android:fillViewport="true"
             android:scrollbars="none"
@@ -48,7 +48,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingEnd="18dp"
+                android:paddingEnd="16dp"
                 android:paddingBottom="24dp">
 
                 <!-- Top Row: Back Button -->
@@ -94,8 +94,8 @@
                     <!-- Cover Poster Card -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_detail_poster"
-                        android:layout_width="120dp"
-                        android:layout_height="174dp"
+                        android:layout_width="110dp"
+                        android:layout_height="160dp"
                         app:cardCornerRadius="14dp"
                         app:cardElevation="12dp"
                         app:cardBackgroundColor="@color/frost_surface"
@@ -116,7 +116,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:layout_marginStart="16dp"
+                        android:layout_marginStart="14dp"
                         android:orientation="vertical">
 
                         <!-- Judul Anime -->
@@ -126,7 +126,7 @@
                             android:layout_height="wrap_content"
                             android:text="Judul Anime"
                             android:textColor="@color/text_frost_bright"
-                            android:textSize="20sp"
+                            android:textSize="18sp"
                             android:fontFamily="sans-serif-black"
                             android:lineSpacingExtra="2dp"
                             android:maxLines="3"
@@ -204,7 +204,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_play_primary"
                         android:layout_width="0dp"
-                        android:layout_height="48dp"
+                        android:layout_height="44dp"
                         android:layout_weight="1"
                         android:text="@string/detail_play_ep1"
                         android:textColor="@color/text_frost_bright"
@@ -215,10 +215,10 @@
                         app:iconTint="@color/text_frost_bright"
                         app:backgroundTint="@null"
                         app:strokeWidth="0dp"
-                        android:paddingHorizontal="18dp"
-                        android:textSize="14sp"
+                        android:paddingHorizontal="16dp"
+                        android:textSize="13.5sp"
                         android:fontFamily="sans-serif-bold"
-                        app:cornerRadius="24dp"
+                        app:cornerRadius="22dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:nextFocusUp="@+id/btn_detail_back"
@@ -229,8 +229,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_toggle_bookmark"
                         android:layout_width="wrap_content"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="10dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
                         android:text="@string/detail_favorite"
                         android:textColor="@color/text_frost_bright"
                         app:icon="@drawable/ic_star_outline"
@@ -239,12 +239,12 @@
                         app:iconGravity="textStart"
                         app:iconTint="@color/text_frost_bright"
                         app:backgroundTint="@null"
-                        android:textSize="13.5sp"
+                        android:textSize="13sp"
                         android:fontFamily="sans-serif-medium"
                         app:strokeColor="@color/frost_border"
                         app:strokeWidth="0dp"
-                        app:cornerRadius="24dp"
-                        android:paddingHorizontal="16dp"
+                        app:cornerRadius="22dp"
+                        android:paddingHorizontal="14dp"
                         android:clickable="true"
                         android:focusable="true"
                         android:nextFocusUp="@+id/btn_detail_back"

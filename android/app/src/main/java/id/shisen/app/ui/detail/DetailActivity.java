@@ -463,23 +463,16 @@ public class DetailActivity extends AppCompatActivity {
 
         com.google.android.material.card.MaterialCardView cardPoster = findViewById(R.id.card_detail_poster);
         if (cardPoster != null) {
-            boolean fullBleedCover = findViewById(R.id.fl_detail_left_cover) != null;
             cardPoster.setCardBackgroundColor(surface);
-            if (fullBleedCover) {
+            cardPoster.setStrokeColor(liquidGlass ? border : AnimeThemeManager.withAlpha(accent, sao ? 0x80 : 0x99));
+            if (sao) {
                 cardPoster.setRadius(0f);
                 cardPoster.setCardElevation(0f);
-                cardPoster.setStrokeWidth(0);
-            } else {
-                cardPoster.setStrokeColor(liquidGlass ? border : AnimeThemeManager.withAlpha(accent, sao ? 0x80 : 0x99));
-                if (sao) {
-                    cardPoster.setRadius(0f);
-                    cardPoster.setCardElevation(0f);
-                    cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
-                } else if (tensura || liquidGlass || classic) {
-                    cardPoster.setRadius((liquidGlass ? 16f : 12f) * d);
-                    cardPoster.setCardElevation(classic ? 6f * d : 0f);
-                    cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
-                }
+                cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
+            } else if (tensura || liquidGlass || classic) {
+                cardPoster.setRadius((liquidGlass ? 16f : 12f) * d);
+                cardPoster.setCardElevation(classic ? 6f * d : 0f);
+                cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
             }
         }
         com.google.android.material.card.MaterialCardView cardSynopsis = findViewById(R.id.card_detail_synopsis);
@@ -577,24 +570,8 @@ public class DetailActivity extends AppCompatActivity {
             }
 
             if (isLand) {
-                View leftCover = findViewById(R.id.fl_detail_left_cover);
                 View scrollLeft = findViewById(R.id.scroll_detail_left);
-                if (leftCover != null) {
-                    if (btnBack != null && btnBack.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) btnBack.getLayoutParams();
-                        lp.topMargin = (int) (8 * density) + topInset;
-                        lp.leftMargin = (int) (8 * density) + leftInset;
-                        btnBack.setLayoutParams(lp);
-                    }
-                    if (scrollLeft != null) {
-                        scrollLeft.setPadding(
-                                (int) (10 * density) + leftInset,
-                                (int) (8 * density),
-                                (int) (10 * density),
-                                (int) (12 * density) + bottomInset
-                        );
-                    }
-                } else if (scrollLeft != null) {
+                if (scrollLeft != null) {
                     scrollLeft.setPadding(
                             (int) (14 * density) + leftInset,
                             (int) (12 * density) + topInset,
@@ -800,7 +777,8 @@ public class DetailActivity extends AppCompatActivity {
 
     private void renderDetailPills() {
         if (anime == null) return;
-        boolean compact = findViewById(R.id.fl_detail_left_cover) != null;
+        boolean compact = !id.shisen.app.ui.player.PlayerKeys.isTv()
+                && getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         boolean sao = AnimeThemeManager.isMobileSaoEnabled();
         int accent = AnimeThemeManager.getPrimaryAccentColor(this);
         int surface = AnimeThemeManager.getSurfaceColor(this);
@@ -937,27 +915,31 @@ public class DetailActivity extends AppCompatActivity {
     }
 
     public static int calculateEpisodeSpan(int widthPixels, float density) {
+        return calculateEpisodeSpan(widthPixels, density, false, false);
+    }
+
+    public static int calculateEpisodeSpan(int widthPixels, float density, boolean isTv, boolean isLandscape) {
         float safeDensity = Math.max(1.0f, density);
         int widthDp = (int) (widthPixels / safeDensity);
+        if (isTv) {
+            return widthDp >= 1100 ? 5 : 4;
+        }
+        if (isLandscape) {
+            int rightPanelDp = Math.max(300, widthDp - 310);
+            if (rightPanelDp >= 600) return 5;
+            if (rightPanelDp >= 420) return 4;
+            return 3;
+        }
         if (widthDp >= 900) return 6;
         if (widthDp >= 600) return 4;
         return 3;
     }
 
     private int calculateEpisodeSpan() {
-        if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
-            return 5;
-        }
-        int orientation = getResources().getConfiguration().orientation;
-        if (orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
-            float safeDensity = Math.max(1.0f, getResources().getDisplayMetrics().density);
-            int widthDp = (int) (getResources().getDisplayMetrics().widthPixels / safeDensity);
-            int rightPanelDp = Math.max(300, widthDp - 280);
-            if (rightPanelDp >= 640) return 6;
-            if (rightPanelDp >= 440) return 5;
-            return 4;
-        }
-        return calculateEpisodeSpan(getResources().getDisplayMetrics().widthPixels, getResources().getDisplayMetrics().density);
+        boolean isTv = id.shisen.app.ui.player.PlayerKeys.isTv();
+        boolean isLand = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        return calculateEpisodeSpan(dm.widthPixels, dm.density, isTv, isLand);
     }
 
     private void setupEpisodeRecycler() {

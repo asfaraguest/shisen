@@ -290,4 +290,20 @@ public class InternetArchiveClientTest {
         assertTrue(InternetArchiveClient.shouldPreferRawArchiveOverAggregator(dinoS2));
         assertTrue(InternetArchiveClient.shouldPreferRawArchiveOverAggregator(zeroG));
     }
+
+    @Test
+    public void resolveEpisodeFromMetadata_ranksJapaneseAndSameStemSubtitleFirst() {
+        String meta = "{\"files\":["
+                + "{\"name\":\"english/ep01 (fandub).srt\"},"
+                + "{\"name\":\"japanese/ep01.signs.ass\"},"
+                + "{\"name\":\"japanese/ep01.srt\"},"
+                + "{\"name\":\"japanese/ep01.mp4\",\"source\":\"original\"}"
+                + "]}";
+        StreamSource src = InternetArchiveClient.resolveEpisodeFromMetadata("sample-ia-id", meta, 1);
+        assertNotNull(src);
+        assertEquals(3, src.subtitles.size());
+        assertEquals("japanese/ep01.srt", src.subtitles.get(0).label);
+        assertTrue(InternetArchiveClient.rankSubtitleAffinity("japanese/ep01.srt", "japanese/ep01.mp4")
+                > InternetArchiveClient.rankSubtitleAffinity("english/ep01 (fandub).srt", "japanese/ep01.mp4"));
+    }
 }

@@ -259,24 +259,37 @@ public class KitsunekkoClient {
 
     static String extractMatchingSubFromZip(byte[] zipBytes, int targetEpisode) throws IOException {
         String firstFallback = null;
+        String exactSignsFallback = null;
+        int subEntryCount = 0;
         try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
             ZipEntry entry;
             while ((entry = zis.getNextEntry()) != null) {
                 if (entry.isDirectory()) continue;
                 String name = entry.getName();
                 String low = name.toLowerCase(Locale.US);
+                if (low.contains("__macosx/") || low.contains("/._") || low.startsWith("._")) continue;
                 if (!low.endsWith(".srt") && !low.endsWith(".ass") && !low.endsWith(".vtt")) continue;
 
+                subEntryCount++;
                 byte[] entryBytes = readEntryBytes(zis);
                 String decoded = decodeBestEffort(entryBytes);
-                if (firstFallback == null) firstFallback = decoded;
+                boolean isSigns = low.contains("signs") || low.contains("songs") || low.contains("forced");
+                if (firstFallback == null || (!isSigns && (firstFallback.isEmpty()))) {
+                    if (!isSigns || firstFallback == null) firstFallback = decoded;
+                }
                 int ep = extractEpisodeNumber(name);
                 if (ep == targetEpisode) {
-                    return decoded;
+                    if (!isSigns) {
+                        return decoded;
+                    }
+                    if (exactSignsFallback == null) {
+                        exactSignsFallback = decoded;
+                    }
                 }
             }
         }
-        return firstFallback;
+        if (exactSignsFallback != null) return exactSignsFallback;
+        return (targetEpisode <= 1 || subEntryCount <= 1) ? firstFallback : null;
     }
 
     private static byte[] readEntryBytes(ZipInputStream zis) throws IOException {
