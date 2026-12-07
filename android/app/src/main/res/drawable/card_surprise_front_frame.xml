@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="350dp"
+    android:viewportWidth="250"
+    android:viewportHeight="350">
+
+    <!-- Bingkai luar metalik glacial-cyan -->
+    <path
+        android:pathData="M14,4 H236 A10,10 0 0 1 246,14 V336 A10,10 0 0 1 236,346 H14 A10,10 0 0 1 4,336 V14 A10,10 0 0 1 14,4 Z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#CC7DD3FC" />
+
+    <!-- Garis dalam frost-gold halus -->
+    <path
+        android:pathData="M18,10 H232 A8,8 0 0 1 240,18 V332 A8,8 0 0 1 232,340 H18 A8,8 0 0 1 10,332 V18 A8,8 0 0 1 18,10 Z"
+        android:strokeWidth="1"
+        android:strokeColor="#88FDE68A" />
+
+    <!-- Aksen sudut tegas -->
+    <path
+        android:pathData="M10,36 L10,10 L36,10 M214,10 L240,10 L240,36 M10,314 L10,340 L36,340 M214,340 L240,340 L240,314"
+        android:strokeWidth="3.2"
+        android:strokeColor="#FF38BDF8"
+        android:strokeLineCap="round" />
+</vector>

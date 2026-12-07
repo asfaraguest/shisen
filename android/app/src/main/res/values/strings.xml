@@ -591,4 +591,10 @@
     <string name="player_qs_aspect">Rasio Layar</string>
     <string name="player_qs_episodes">Pilih Episode</string>
     <string name="player_qs_pip">Picture-in-Picture</string>
+    <string name="surprise_card_title">Surprise Card</string>
+    <string name="surprise_card_shuffling">Mengocok kartu takdir...</string>
+    <string name="surprise_card_draw_again">Acak Lagi</string>
+    <string name="surprise_card_detail">Detail</string>
+    <string name="surprise_card_watch">Tonton</string>
+    <string name="surprise_card_empty">Belum ada anime tersedia untuk dikocok</string>
 </resources>

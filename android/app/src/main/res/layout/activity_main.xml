@@ -101,6 +101,20 @@
                     android:indeterminateTint="@color/accent_glacial"
                     android:visibility="gone" />
 
+                <!-- Surprise Card Random Anime Trigger -->
+                <ImageView
+                    android:id="@+id/btn_surprise_trigger"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_search_capsule"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_surprise_card"
+                    app:tint="@color/accent_glacial"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="@string/surprise_card_title" />
+
                 <!-- Compact Downloads Manager Trigger -->
                 <ImageView
                     android:id="@+id/btn_downloads_trigger"

@@ -591,4 +591,10 @@
     <string name="player_qs_aspect">Aspect Ratio</string>
     <string name="player_qs_episodes">Select Episode</string>
     <string name="player_qs_pip">Picture-in-Picture</string>
+    <string name="surprise_card_title">Surprise Card</string>
+    <string name="surprise_card_shuffling">Shuffling fate deck...</string>
+    <string name="surprise_card_draw_again">Draw Again</string>
+    <string name="surprise_card_detail">Details</string>
+    <string name="surprise_card_watch">Watch</string>
+    <string name="surprise_card_empty">No anime available to draw right now</string>
 </resources>

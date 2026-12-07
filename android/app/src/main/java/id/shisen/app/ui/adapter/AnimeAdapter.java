@@ -87,6 +87,14 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         notifyDataSetChanged();
     }
 
+    public List<Anime> getItemsSnapshot() {
+        List<Anime> snapshot = new ArrayList<>(items);
+        if (heroAnime != null && !snapshot.contains(heroAnime)) {
+            snapshot.add(0, heroAnime);
+        }
+        return snapshot;
+    }
+
     public void setData(List<Anime> newItems) {
         items.clear();
         if (newItems != null) {

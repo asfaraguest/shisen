@@ -479,12 +479,19 @@ public class MainActivity extends AppCompatActivity {
                                 true));
             }
         }
-        View btnDownloads = findViewById(R.id.btn_downloads_trigger);
-        if (btnDownloads instanceof ImageView && !isTv) {
-            ((ImageView) btnDownloads).setImageTintList(
-                    android.content.res.ColorStateList.valueOf((isTensura || isLiquidGlass) ? 0xFFE8F4FF : accent));
-            AnimeThemeManager.applyBackgroundPreservingPadding(
-                    btnDownloads, AnimeThemeManager.createFrostedIconButtonDrawable(this));
+        int headerIconTint = (isTensura || isLiquidGlass) ? 0xFFE8F4FF : accent;
+        for (int btnId : new int[]{R.id.btn_downloads_trigger, R.id.btn_surprise_trigger}) {
+            View headerBtn = findViewById(btnId);
+            if (headerBtn instanceof ImageView) {
+                ((ImageView) headerBtn).setImageTintList(android.content.res.ColorStateList.valueOf(headerIconTint));
+                if (!isTv) {
+                    AnimeThemeManager.applyBackgroundPreservingPadding(
+                            headerBtn, AnimeThemeManager.createFrostedIconButtonDrawable(this));
+                } else {
+                    AnimeThemeManager.applyBackgroundPreservingPadding(
+                            headerBtn, AnimeThemeManager.createTvFocusDrawable(this, false));
+                }
+            }
         }
         if (tvAppLogo != null && !isTv) {
             tvAppLogo.setTextColor(0xFFF3F4F6);
@@ -697,6 +704,14 @@ public class MainActivity extends AppCompatActivity {
         tvCurrentMenuBadge = findViewById(R.id.tv_current_menu_badge);
         pbLoading = findViewById(R.id.pb_header_loading);
         btnSearchTrigger = findViewById(R.id.btn_search_trigger);
+        View btnSurpriseTrigger = findViewById(R.id.btn_surprise_trigger);
+        if (btnSurpriseTrigger != null) {
+            btnSurpriseTrigger.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                List<Anime> pool = gridAdapter != null ? gridAdapter.getItemsSnapshot() : null;
+                new SurpriseCardDialog(this, pool).show();
+            });
+        }
         View btnDownloadsTrigger = findViewById(R.id.btn_downloads_trigger);
         if (btnDownloadsTrigger != null) {
             btnDownloadsTrigger.setOnClickListener(v -> {

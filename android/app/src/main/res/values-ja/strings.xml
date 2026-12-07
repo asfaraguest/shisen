@@ -591,4 +591,10 @@
     <string name="player_qs_aspect">画面比率</string>
     <string name="player_qs_episodes">エピソード選択</string>
     <string name="player_qs_pip">ピクチャー・イン・ピクチャー</string>
+    <string name="surprise_card_title">サプライズカード</string>
+    <string name="surprise_card_shuffling">カードをシャッフル中...</string>
+    <string name="surprise_card_draw_again">もう一回</string>
+    <string name="surprise_card_detail">詳細</string>
+    <string name="surprise_card_watch">視聴する</string>
+    <string name="surprise_card_empty">抽選できるアニメがありません</string>
 </resources>

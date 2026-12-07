@@ -51,6 +51,20 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- Surprise Card Trigger in Left Sidebar -->
+        <ImageView
+            android:id="@+id/btn_surprise_trigger"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_search_capsule"
+            android:padding="10dp"
+            android:src="@drawable/ic_surprise_card"
+            app:tint="@color/accent_glacial"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/surprise_card_title" />
+
         <!-- Search Trigger in Left Sidebar (Collapsed Icon) -->
         <LinearLayout
             android:id="@+id/btn_search_trigger"

@@ -591,4 +591,10 @@
     <string name="player_qs_aspect">Relación de Aspecto</string>
     <string name="player_qs_episodes">Seleccionar Episodio</string>
     <string name="player_qs_pip">Picture-in-Picture</string>
+    <string name="surprise_card_title">Carta Sorpresa</string>
+    <string name="surprise_card_shuffling">Barajando el mazo...</string>
+    <string name="surprise_card_draw_again">Otra Vez</string>
+    <string name="surprise_card_detail">Detalles</string>
+    <string name="surprise_card_watch">Ver</string>
+    <string name="surprise_card_empty">No hay anime disponible para sortear</string>
 </resources>

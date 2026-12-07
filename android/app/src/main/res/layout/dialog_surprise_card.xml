@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:padding="20dp">
+
+    <!-- Tombol Tutup -->
+    <ImageButton
+        android:id="@+id/btn_surprise_close"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_search_capsule"
+        android:contentDescription="@string/dialog_cancel"
+        android:focusable="true"
+        android:padding="10dp"
+        android:src="@drawable/ic_close"
+        app:tint="@color/text_frost_bright" />
+
+    <!-- Konten Tengah: Panggung Cardistry + Aksi -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_surprise_header"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:fontFamily="sans-serif-bold"
+            android:letterSpacing="0.08"
+            android:text="@string/surprise_card_title"
+            android:textAllCaps="true"
+            android:textColor="@color/accent_glacial"
+            android:textSize="13sp" />
+
+        <!-- Panggung Cardistry (clipChildren=false agar kartu melebar bebas saat fan spread) -->
+        <FrameLayout
+            android:id="@+id/fl_surprise_stage"
+            android:layout_width="match_parent"
+            android:layout_height="340dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <ImageView
+                android:id="@+id/iv_deck_card_1"
+                android:layout_width="220dp"
+                android:layout_height="308dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/card_surprise_back"
+                android:visibility="invisible" />
+
+            <ImageView
+                android:id="@+id/iv_deck_card_2"
+                android:layout_width="220dp"
+                android:layout_height="308dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/card_surprise_back"
+                android:visibility="invisible" />
+
+            <ImageView
+                android:id="@+id/iv_deck_card_3"
+                android:layout_width="220dp"
+                android:layout_height="308dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/card_surprise_back"
+                android:visibility="invisible" />
+
+            <ImageView
+                android:id="@+id/iv_deck_card_4"
+                android:layout_width="220dp"
+                android:layout_height="308dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:scaleType="fitXY"
+                android:src="@drawable/card_surprise_back"
+                android:visibility="invisible" />
+
+            <!-- Kartu Utama (Back -> Flip 3D -> Front Reveal) -->
+            <FrameLayout
+                android:id="@+id/fl_hero_card"
+                android:layout_width="220dp"
+                android:layout_height="308dp"
+                android:layout_gravity="center"
+                android:elevation="12dp">
+
+                <ImageView
+                    android:id="@+id/iv_card_back_face"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/card_surprise_back" />
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/card_front_face"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="#091224"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <ImageView
+                            android:id="@+id/iv_surprise_poster"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@null"
+                            android:scaleType="centerCrop" />
+
+                        <!-- Gradient bawah agar judul selalu kontras -->
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="156dp"
+                            android:layout_gravity="bottom"
+                            android:background="@drawable/bg_player_bottom_scrim" />
+
+                        <!-- Shimmer Sweep saat Reveal -->
+                        <View
+                            android:id="@+id/view_card_shimmer"
+                            android:layout_width="110dp"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_surprise_shimmer"
+                            android:visibility="invisible" />
+
+                        <!-- Bingkai Kartu Depan -->
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@null"
+                            android:scaleType="fitXY"
+                            android:src="@drawable/card_surprise_front_frame" />
+
+                        <!-- Metadata Anime Terungkap -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:orientation="vertical"
+                            android:padding="14dp">
+
+                            <TextView
+                                android:id="@+id/tv_surprise_meta"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-bold"
+                                android:maxLines="1"
+                                android:textColor="@color/accent_glacial"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/tv_surprise_title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:ellipsize="end"
+                                android:fontFamily="sans-serif-bold"
+                                android:maxLines="2"
+                                android:textColor="#FFFFFFFF"
+                                android:textSize="15sp" />
+
+                            <TextView
+                                android:id="@+id/tv_surprise_genres"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:ellipsize="end"
+                                android:fontFamily="sans-serif"
+                                android:maxLines="1"
+                                android:textColor="#CCCBD5E1"
+                                android:textSize="10.5sp" />
+                        </LinearLayout>
+                    </FrameLayout>
+                </androidx.cardview.widget.CardView>
+            </FrameLayout>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tv_surprise_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/surprise_card_shuffling"
+            android:textColor="@color/text_frost_subtle"
+            android:textSize="12sp" />
+
+        <!-- Aksi Setelah Kartu Terbuka -->
+        <LinearLayout
+            android:id="@+id/layout_surprise_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:alpha="0"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="invisible">
+
+            <Button
+                android:id="@+id/btn_surprise_draw_again"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:focusable="true"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="14dp"
+                android:text="@string/surprise_card_draw_again"
+                android:textAllCaps="false"
+                android:textColor="@color/text_frost_bright"
+                android:textSize="12.5sp"
+                app:cornerRadius="20dp"
+                app:strokeColor="@color/frost_border" />
+
+            <Button
+                android:id="@+id/btn_surprise_detail"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:focusable="true"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="14dp"
+                android:text="@string/surprise_card_detail"
+                android:textAllCaps="false"
+                android:textColor="@color/text_frost_bright"
+                android:textSize="12.5sp"
+                app:cornerRadius="20dp"
+                app:strokeColor="@color/accent_glacial" />
+
+            <Button
+                android:id="@+id/btn_surprise_watch"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:backgroundTint="@color/accent_glacial"
+                android:focusable="true"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:paddingHorizontal="18dp"
+                android:text="@string/surprise_card_watch"
+                android:textAllCaps="false"
+                android:textColor="#080C14"
+                android:textSize="12.5sp"
+                app:cornerRadius="20dp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

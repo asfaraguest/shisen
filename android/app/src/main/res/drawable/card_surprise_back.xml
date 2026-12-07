@@ -1,0 +1,91 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="250dp"
+    android:height="350dp"
+    android:viewportWidth="250"
+    android:viewportHeight="350">
+
+    <!-- Latar belakang kartu gelap glacial -->
+    <path android:pathData="M14,0 H236 A14,14 0 0 1 250,14 V336 A14,14 0 0 1 236,350 H14 A14,14 0 0 1 0,336 V14 A14,14 0 0 1 14,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#070E1C"
+                android:endX="250"
+                android:endY="350"
+                android:startColor="#0E203D"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- Cahaya pusat radial -->
+    <path android:pathData="M125,175 m-115,0 a115,155 0 1,0 230,0 a115,155 0 1,0 -230,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="125"
+                android:centerY="175"
+                android:endColor="#0038BDF8"
+                android:gradientRadius="140"
+                android:startColor="#3038BDF8"
+                android:type="radial" />
+        </aapt:attr>
+    </path>
+
+    <!-- Pola kisi berlian tipis -->
+    <path
+        android:pathData="M125,24 L226,175 L125,326 L24,175 Z M125,54 L204,175 L125,296 L46,175 Z"
+        android:strokeWidth="1"
+        android:strokeColor="#2238BDF8" />
+
+    <!-- Bingkai ganda luar -->
+    <path
+        android:pathData="M16,10 H234 A6,6 0 0 1 240,16 V334 A6,6 0 0 1 234,340 H16 A6,6 0 0 1 10,334 V16 A6,6 0 0 1 16,10 Z"
+        android:strokeWidth="2"
+        android:strokeColor="#AA7DD3FC" />
+    <path
+        android:pathData="M22,18 H228 A4,4 0 0 1 232,22 V328 A4,4 0 0 1 228,332 H22 A4,4 0 0 1 18,328 V22 A4,4 0 0 1 22,18 Z"
+        android:strokeWidth="1"
+        android:strokeColor="#55E2E8F0" />
+
+    <!-- Ornamen sudut -->
+    <path
+        android:pathData="M18,46 L18,18 L46,18 M204,18 L232,18 L232,46 M18,304 L18,332 L46,332 M204,332 L232,332 L232,304"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FF38BDF8"
+        android:strokeLineCap="round" />
+
+    <!-- Lingkaran astrolab pusat -->
+    <path
+        android:pathData="M125,175 m-62,0 a62,62 0 1,0 124,0 a62,62 0 1,0 -124,0"
+        android:strokeWidth="1.6"
+        android:strokeColor="#9938BDF8" />
+    <path
+        android:pathData="M125,175 m-48,0 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0"
+        android:strokeWidth="1"
+        android:strokeColor="#66F8FAFC" />
+
+    <!-- Garis salib & bintang 4-sudut pusat (Emblem Shisen) -->
+    <path
+        android:pathData="M125,84 L125,126 M125,224 L125,266 M56,175 L94,175 M156,175 L194,175"
+        android:strokeWidth="1.5"
+        android:strokeColor="#8838BDF8"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#E67DD3FC"
+        android:pathData="M125,134 L136,164 L166,175 L136,186 L125,216 L114,186 L84,175 L114,164 Z" />
+    <path
+        android:fillColor="#0B162C"
+        android:pathData="M125,156 L131,170 L145,175 L131,180 L125,194 L119,180 L105,175 L119,170 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M125,175 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+
+    <!-- Bintang kecil atas & bawah -->
+    <path
+        android:fillColor="#CC7DD3FC"
+        android:pathData="M125,46 L128,54 L136,57 L128,60 L125,68 L122,60 L114,57 L122,54 Z" />
+    <path
+        android:fillColor="#CC7DD3FC"
+        android:pathData="M125,282 L128,290 L136,293 L128,296 L125,304 L122,296 L114,293 L122,290 Z" />
+</vector>
