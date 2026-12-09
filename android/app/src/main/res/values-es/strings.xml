@@ -201,6 +201,14 @@
     <string name="settings_theme_tensura_desc">Cristal Azul · Castillo Nocturno · Slime Rimuru</string>
     <string name="settings_theme_liquid_glass_title">Liquid Glass</string>
     <string name="settings_theme_liquid_glass_desc">Obsidiana Cristal · Brillo Especular · Menú Flotante</string>
+    <string name="settings_theme_aero_title">Frutiger Aero (Y2K 2007)</string>
+    <string name="settings_theme_aero_desc">Aurora Oceánica · Gel Aqua Brillante · Burbujas Bokeh</string>
+    <string name="settings_theme_catppuccin_title">Catppuccin Mocha (TUI)</string>
+    <string name="settings_theme_catppuccin_desc">Terminal 0dp · Malva y Zafiro · Líneas CRT</string>
+    <string name="settings_theme_yorha_title">YoRHa Táctico HUD</string>
+    <string name="settings_theme_yorha_desc">Oro Cálido · Rejilla Técnica · Marco Táctico</string>
+    <string name="settings_theme_manga_ink_title">Sumi Manga Ink (Crimson)</string>
+    <string name="settings_theme_manga_ink_desc">Tinta Negra · Semitonos Cómic · Borde Afilado</string>
 
     <!-- Settings Dialog: AI Subtitle Settings -->
     <string name="settings_ai_key_label">API Key / Endpoint URL</string>

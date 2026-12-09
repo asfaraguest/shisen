@@ -201,6 +201,14 @@
     <string name="settings_theme_tensura_desc">蒼氷グラス · 星夜の城 · スライムマスコット</string>
     <string name="settings_theme_liquid_glass_title">リキッドグラス (Liquid Glass)</string>
     <string name="settings_theme_liquid_glass_desc">透明クリスタル · スペキュラ反射 · ブラーメニュー</string>
+    <string name="settings_theme_aero_title">Frutiger Aero (Y2K 2007)</string>
+    <string name="settings_theme_aero_desc">オーシャンオーロラ · 光沢アクアジェル · バブルボケ</string>
+    <string name="settings_theme_catppuccin_title">Catppuccin Mocha (TUI)</string>
+    <string name="settings_theme_catppuccin_desc">シャープ0dp端末 · モーブ＆サファイア · 走査線CRT</string>
+    <string name="settings_theme_yorha_title">YoRHa タクティカル HUD</string>
+    <string name="settings_theme_yorha_desc">ボーンゴールド · 戦術グリッド · シャープフレーム</string>
+    <string name="settings_theme_manga_ink_title">墨・漫画インク (Crimson)</string>
+    <string name="settings_theme_manga_ink_desc">黒インク · スクリーントーン · コマ枠スタイル</string>
 
     <!-- Settings Dialog: AI字幕設定 -->
     <string name="settings_ai_key_label">APIキー / エンドポイントURL</string>

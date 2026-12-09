@@ -409,13 +409,7 @@ public class MainActivity extends AppCompatActivity {
         boolean isClassic = !isTv && AnimeThemeManager.isClassicTheme(this);
 
         if (layoutMainRoot != null) {
-            if (!isTv && AnimeThemeManager.isMobileSaoEnabled()) {
-                layoutMainRoot.setBackground(AnimeThemeManager.createSaoCanvasDrawable(this));
-            } else if (isLiquidGlass) {
-                layoutMainRoot.setBackground(AnimeThemeManager.createLiquidGlassCanvasDrawable(this));
-            } else {
-                layoutMainRoot.setBackgroundResource(AnimeThemeManager.getCanvasBackgroundResId(this));
-            }
+            layoutMainRoot.setBackground(AnimeThemeManager.createRootCanvasDrawable(this));
         }
         SystemUiHelper.applySystemBarsTheme(this);
 

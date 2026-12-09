@@ -381,20 +381,18 @@ public class DetailActivity extends AppCompatActivity {
             if (scrim == null) {
                 // Mode landscape 2-panel pakai kanvas gelap #060912 agar backdrop & scrim horizontal persis Shisen-TV
                 layoutDetailRoot.setBackgroundColor(0xFF060912);
-            } else if (sao) {
-                layoutDetailRoot.setBackground(AnimeThemeManager.createSaoCanvasDrawable(this));
-            } else if (liquidGlass) {
-                layoutDetailRoot.setBackground(AnimeThemeManager.createLiquidGlassCanvasDrawable(this));
             } else {
-                layoutDetailRoot.setBackgroundResource(AnimeThemeManager.getCanvasBackgroundResId(this));
+                layoutDetailRoot.setBackground(AnimeThemeManager.createRootCanvasDrawable(this));
             }
         }
+        boolean aero = !id.shisen.app.ui.player.PlayerKeys.isTv() && AnimeThemeManager.isAeroTheme(this);
+        boolean darkInk = sao || tensura || classic || AnimeThemeManager.isCatppuccinTheme(this) || AnimeThemeManager.isYorhaTheme(this);
         if (ivBackdrop instanceof id.shisen.app.ui.widget.FadingPosterImageView) {
             ((id.shisen.app.ui.widget.FadingPosterImageView) ivBackdrop)
-                    .setBottomFadeEnabled(scrim != null && (tensura || liquidGlass), 0.44f);
+                    .setBottomFadeEnabled(scrim != null && (tensura || liquidGlass || aero), 0.44f);
         }
         if (scrim != null) {
-            if (tensura || liquidGlass) {
+            if (tensura || liquidGlass || aero) {
                 scrim.setVisibility(View.GONE);
             } else {
                 scrim.setVisibility(View.VISIBLE);
@@ -421,7 +419,7 @@ public class DetailActivity extends AppCompatActivity {
         }
         if (btnPlayPrimary != null) {
             btnPlayPrimary.setBackgroundTintList(null);
-            int playFg = (sao || tensura || classic) ? 0xFF051224 : Color.WHITE;
+            int playFg = darkInk ? 0xFF051224 : Color.WHITE;
             if (sao || tensura || liquidGlass) {
                 btnPlayPrimary.setStateListAnimator(null);
                 if (btnPlayPrimary instanceof com.google.android.material.button.MaterialButton) {

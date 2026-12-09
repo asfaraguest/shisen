@@ -342,6 +342,206 @@
                     android:clickable="false"
                     android:buttonTint="#67E8F9" />
             </LinearLayout>
+
+            <!-- Theme Frutiger Aero (Y2K 2007) -->
+            <LinearLayout
+                android:id="@+id/card_theme_aero"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_chip_frost_inactive"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/swatch_theme_aero"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="#22D3EE" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_aero_title"
+                        android:textColor="@color/text_frost_bright"
+                        android:textSize="12.5sp"
+                        android:fontFamily="sans-serif-bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_aero_desc"
+                        android:textColor="@color/text_frost_subtle"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <RadioButton
+                    android:id="@+id/rb_theme_aero"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:buttonTint="#22D3EE" />
+            </LinearLayout>
+
+            <!-- Theme Catppuccin Mocha (TUI) -->
+            <LinearLayout
+                android:id="@+id/card_theme_catppuccin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_chip_frost_inactive"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/swatch_theme_catppuccin"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="#CBA6F7" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_catppuccin_title"
+                        android:textColor="@color/text_frost_bright"
+                        android:textSize="12.5sp"
+                        android:fontFamily="sans-serif-bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_catppuccin_desc"
+                        android:textColor="@color/text_frost_subtle"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <RadioButton
+                    android:id="@+id/rb_theme_catppuccin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:buttonTint="#CBA6F7" />
+            </LinearLayout>
+
+            <!-- Theme YoRHa Tactical HUD -->
+            <LinearLayout
+                android:id="@+id/card_theme_yorha"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_chip_frost_inactive"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/swatch_theme_yorha"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="#E2D5B5" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_yorha_title"
+                        android:textColor="@color/text_frost_bright"
+                        android:textSize="12.5sp"
+                        android:fontFamily="sans-serif-bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_yorha_desc"
+                        android:textColor="@color/text_frost_subtle"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <RadioButton
+                    android:id="@+id/rb_theme_yorha"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:buttonTint="#E2D5B5" />
+            </LinearLayout>
+
+            <!-- Theme Sumi Manga Ink -->
+            <LinearLayout
+                android:id="@+id/card_theme_manga_ink"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_chip_frost_inactive"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <View
+                    android:id="@+id/swatch_theme_manga_ink"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:background="#FF4757" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_manga_ink_title"
+                        android:textColor="@color/text_frost_bright"
+                        android:textSize="12.5sp"
+                        android:fontFamily="sans-serif-bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_theme_manga_ink_desc"
+                        android:textColor="@color/text_frost_subtle"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <RadioButton
+                    android:id="@+id/rb_theme_manga_ink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:buttonTint="#FF4757" />
+            </LinearLayout>
         </LinearLayout>
 
         <View

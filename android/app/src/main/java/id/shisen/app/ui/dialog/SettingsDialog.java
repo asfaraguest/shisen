@@ -143,21 +143,33 @@ public class SettingsDialog {
                 R.id.card_theme_aincrad,
                 R.id.card_theme_classic,
                 R.id.card_theme_tensura,
-                R.id.card_theme_liquid_glass
+                R.id.card_theme_liquid_glass,
+                R.id.card_theme_aero,
+                R.id.card_theme_catppuccin,
+                R.id.card_theme_yorha,
+                R.id.card_theme_manga_ink
         };
         int[] radioIds = {
                 R.id.rb_theme_neon_blue,
                 R.id.rb_theme_aincrad,
                 R.id.rb_theme_classic,
                 R.id.rb_theme_tensura,
-                R.id.rb_theme_liquid_glass
+                R.id.rb_theme_liquid_glass,
+                R.id.rb_theme_aero,
+                R.id.rb_theme_catppuccin,
+                R.id.rb_theme_yorha,
+                R.id.rb_theme_manga_ink
         };
         String[] themeKeys = {
                 AnimeThemeManager.THEME_NEON_BLUE,
                 AnimeThemeManager.THEME_AINCRAD,
                 AnimeThemeManager.THEME_CLASSIC,
                 AnimeThemeManager.THEME_TENSURA,
-                AnimeThemeManager.THEME_LIQUID_GLASS
+                AnimeThemeManager.THEME_LIQUID_GLASS,
+                AnimeThemeManager.THEME_AERO,
+                AnimeThemeManager.THEME_CATPPUCCIN,
+                AnimeThemeManager.THEME_YORHA,
+                AnimeThemeManager.THEME_MANGA_INK
         };
 
         Runnable updateRadios = () -> {
@@ -224,24 +236,39 @@ public class SettingsDialog {
                 R.id.card_theme_aincrad,
                 R.id.card_theme_classic,
                 R.id.card_theme_tensura,
-                R.id.card_theme_liquid_glass
+                R.id.card_theme_liquid_glass,
+                R.id.card_theme_aero,
+                R.id.card_theme_catppuccin,
+                R.id.card_theme_yorha,
+                R.id.card_theme_manga_ink
         };
         int[] swatchIds = {
                 R.id.swatch_theme_neon_blue,
                 R.id.swatch_theme_aincrad,
                 R.id.swatch_theme_classic,
                 R.id.swatch_theme_tensura,
-                R.id.swatch_theme_liquid_glass
+                R.id.swatch_theme_liquid_glass,
+                R.id.swatch_theme_aero,
+                R.id.swatch_theme_catppuccin,
+                R.id.swatch_theme_yorha,
+                R.id.swatch_theme_manga_ink
         };
-        int[] swatchColors = {0xFF00F0FF, 0xFFF59E0B, 0xFF38BDF8, 0xFF4DC3FF, 0xFF67E8F9};
+        int[] swatchColors = {
+                0xFF00F0FF, 0xFFF59E0B, 0xFF38BDF8, 0xFF4DC3FF, 0xFF67E8F9,
+                0xFF22D3EE, 0xFFCBA6F7, 0xFFE2D5B5, 0xFFFF4757
+        };
         String[] themeKeys = {
                 AnimeThemeManager.THEME_NEON_BLUE,
                 AnimeThemeManager.THEME_AINCRAD,
                 AnimeThemeManager.THEME_CLASSIC,
                 AnimeThemeManager.THEME_TENSURA,
-                AnimeThemeManager.THEME_LIQUID_GLASS
+                AnimeThemeManager.THEME_LIQUID_GLASS,
+                AnimeThemeManager.THEME_AERO,
+                AnimeThemeManager.THEME_CATPPUCCIN,
+                AnimeThemeManager.THEME_YORHA,
+                AnimeThemeManager.THEME_MANGA_INK
         };
-        float cardRadius = sao ? 0f : 12f;
+        float cardRadius = (sao || AnimeThemeManager.isCatppuccinTheme(activity)) ? 0f : 12f;
         for (int i = 0; i < cardIds.length; i++) {
             View card = root.findViewById(cardIds[i]);
             if (card != null) {

@@ -219,7 +219,9 @@ public class DownloadSelectionDialog {
         int accent = AnimeThemeManager.getPrimaryAccentColor(activity);
         int confirmFg = (AnimeThemeManager.isMobileSaoEnabled()
                 || AnimeThemeManager.isTensuraTheme(activity)
-                || AnimeThemeManager.isClassicTheme(activity)) ? 0xFF051224 : Color.WHITE;
+                || AnimeThemeManager.isClassicTheme(activity)
+                || AnimeThemeManager.isCatppuccinTheme(activity)
+                || AnimeThemeManager.isYorhaTheme(activity)) ? 0xFF051224 : Color.WHITE;
 
         TextView scopeHeader = view.findViewById(R.id.tv_batch_scope_header);
         TextView qualityHeader = view.findViewById(R.id.tv_batch_quality_header);

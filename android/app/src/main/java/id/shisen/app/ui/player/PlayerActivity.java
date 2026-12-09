@@ -582,13 +582,7 @@ public class PlayerActivity extends AppCompatActivity {
 
         View playerRoot = findViewById(R.id.layout_player_root);
         if (playerRoot != null) {
-            if (sao) {
-                playerRoot.setBackground(AnimeThemeManager.createSaoCanvasDrawable(this));
-            } else if (tensura) {
-                playerRoot.setBackgroundResource(R.drawable.bg_tensura_canvas);
-            } else {
-                playerRoot.setBackgroundResource(AnimeThemeManager.getCanvasBackgroundResId(this));
-            }
+            playerRoot.setBackground(AnimeThemeManager.createRootCanvasDrawable(this));
         }
         if (viewPlayerSeamDivider != null) {
             viewPlayerSeamDivider.setBackground(new android.graphics.drawable.GradientDrawable(

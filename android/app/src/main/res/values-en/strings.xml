@@ -201,6 +201,14 @@
     <string name="settings_theme_tensura_desc">Azure Glass · Starry Castle · Rimuru Slime</string>
     <string name="settings_theme_liquid_glass_title">Liquid Glass</string>
     <string name="settings_theme_liquid_glass_desc">Crystal Obsidian · Specular Glass · Floating Menu Blur</string>
+    <string name="settings_theme_aero_title">Frutiger Aero (Y2K 2007)</string>
+    <string name="settings_theme_aero_desc">Ocean Aurora · Glossy Aqua Gel · Bubble Bokeh</string>
+    <string name="settings_theme_catppuccin_title">Catppuccin Mocha (TUI)</string>
+    <string name="settings_theme_catppuccin_desc">Sharp 0dp Terminal · Mauve Sapphire · CRT Scanlines</string>
+    <string name="settings_theme_yorha_title">YoRHa Tactical HUD</string>
+    <string name="settings_theme_yorha_desc">Warm Bone Gold · Blueprint Grid · Tactical Bevel</string>
+    <string name="settings_theme_manga_ink_title">Sumi Manga Ink (Crimson)</string>
+    <string name="settings_theme_manga_ink_desc">Sumi Black · Comic Halftone Dots · Ink Panel Frame</string>
 
     <!-- Settings Dialog: AI Subtitle Section -->
     <string name="settings_ai_key_label">API Key / Endpoint URL</string>

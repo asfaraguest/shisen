@@ -201,6 +201,14 @@
     <string name="settings_theme_tensura_desc">Azure Glass · Kastil Malam · Maskot Slime Rimuru</string>
     <string name="settings_theme_liquid_glass_title">Liquid Glass</string>
     <string name="settings_theme_liquid_glass_desc">Crystal Obsidian · Kaca Spekular · Floating Menu Blur</string>
+    <string name="settings_theme_aero_title">Frutiger Aero (Y2K 2007)</string>
+    <string name="settings_theme_aero_desc">Aurora Samudra · Gel Aqua Mengkilap · Gelembung Bokeh</string>
+    <string name="settings_theme_catppuccin_title">Catppuccin Mocha (TUI)</string>
+    <string name="settings_theme_catppuccin_desc">Garis Tegas 0dp · Mauve Sapphire · Scanline CRT</string>
+    <string name="settings_theme_yorha_title">YoRHa Tactical HUD</string>
+    <string name="settings_theme_yorha_desc">Warm Bone Gold · Kisi Teknik · Frame Taktis</string>
+    <string name="settings_theme_manga_ink_title">Sumi Manga Ink (Crimson)</string>
+    <string name="settings_theme_manga_ink_desc">Tinta Hitam · Screentone Halftone · Garis Panel Tajam</string>
 
     <!-- Settings Dialog: Bagian AI Subtitle -->
     <string name="settings_ai_key_label">API Key / Endpoint URL</string>

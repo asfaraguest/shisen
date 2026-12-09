@@ -210,23 +210,38 @@ public class SettingsViewController {
                 AnimeThemeManager.THEME_AINCRAD,
                 AnimeThemeManager.THEME_CLASSIC,
                 AnimeThemeManager.THEME_TENSURA,
-                AnimeThemeManager.THEME_LIQUID_GLASS
+                AnimeThemeManager.THEME_LIQUID_GLASS,
+                AnimeThemeManager.THEME_AERO,
+                AnimeThemeManager.THEME_CATPPUCCIN,
+                AnimeThemeManager.THEME_YORHA,
+                AnimeThemeManager.THEME_MANGA_INK
         };
         final int[] themeTitles = {
                 R.string.settings_theme_neon_blue_title,
                 R.string.settings_theme_aincrad_title,
                 R.string.settings_theme_classic_title,
                 R.string.settings_theme_tensura_title,
-                R.string.settings_theme_liquid_glass_title
+                R.string.settings_theme_liquid_glass_title,
+                R.string.settings_theme_aero_title,
+                R.string.settings_theme_catppuccin_title,
+                R.string.settings_theme_yorha_title,
+                R.string.settings_theme_manga_ink_title
         };
         final int[] themeDescs = {
                 R.string.settings_theme_neon_blue_desc,
                 R.string.settings_theme_aincrad_desc,
                 R.string.settings_theme_classic_desc,
                 R.string.settings_theme_tensura_desc,
-                R.string.settings_theme_liquid_glass_desc
+                R.string.settings_theme_liquid_glass_desc,
+                R.string.settings_theme_aero_desc,
+                R.string.settings_theme_catppuccin_desc,
+                R.string.settings_theme_yorha_desc,
+                R.string.settings_theme_manga_ink_desc
         };
-        final int[] themeColors = {0xFF00F0FF, 0xFFF59E0B, 0xFF38BDF8, 0xFF4DC3FF, 0xFF67E8F9};
+        final int[] themeColors = {
+                0xFF00F0FF, 0xFFF59E0B, 0xFF38BDF8, 0xFF4DC3FF, 0xFF67E8F9,
+                0xFF22D3EE, 0xFFCBA6F7, 0xFFE2D5B5, 0xFFFF4757
+        };
 
         showOptionPickerDialog(
                 R.string.settings_theme_picker_title,
@@ -978,6 +993,10 @@ public class SettingsViewController {
                 case AnimeThemeManager.THEME_CLASSIC: titleRes = R.string.settings_theme_classic_title; break;
                 case AnimeThemeManager.THEME_TENSURA: titleRes = R.string.settings_theme_tensura_title; break;
                 case AnimeThemeManager.THEME_LIQUID_GLASS: titleRes = R.string.settings_theme_liquid_glass_title; break;
+                case AnimeThemeManager.THEME_AERO: titleRes = R.string.settings_theme_aero_title; break;
+                case AnimeThemeManager.THEME_CATPPUCCIN: titleRes = R.string.settings_theme_catppuccin_title; break;
+                case AnimeThemeManager.THEME_YORHA: titleRes = R.string.settings_theme_yorha_title; break;
+                case AnimeThemeManager.THEME_MANGA_INK: titleRes = R.string.settings_theme_manga_ink_title; break;
             }
             tvCurrentThemeName.setText(titleRes);
         }
