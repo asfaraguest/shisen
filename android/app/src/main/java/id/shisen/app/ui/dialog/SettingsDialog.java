@@ -268,7 +268,7 @@ public class SettingsDialog {
                 AnimeThemeManager.THEME_YORHA,
                 AnimeThemeManager.THEME_MANGA_INK
         };
-        float cardRadius = (sao || AnimeThemeManager.isCatppuccinTheme(activity)) ? 0f : 12f;
+        float cardRadius = AnimeThemeManager.getThemeCornerRadiusDp(activity, 12f);
         for (int i = 0; i < cardIds.length; i++) {
             View card = root.findViewById(cardIds[i]);
             if (card != null) {
@@ -768,7 +768,7 @@ public class SettingsDialog {
 
             activity.runOnUiThread(() -> {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
-                new AlertDialog.Builder(activity)
+                AlertDialog storageDialog = new AlertDialog.Builder(activity)
                         .setTitle(R.string.storage_title)
                         .setItems(labels, (d, which) -> {
                             id.shisen.app.util.DownloadStorageHelper.StorageOption picked = options.get(which);
@@ -799,19 +799,23 @@ public class SettingsDialog {
                                 }
                                 activity.runOnUiThread(() -> {
                                     if (activity.isFinishing() || activity.isDestroyed()) return;
-                                    new AlertDialog.Builder(activity)
+                                    AlertDialog migrateDialog = new AlertDialog.Builder(activity)
                                             .setTitle(R.string.storage_migrate_title)
                                             .setMessage(activity.getString(R.string.storage_migrate_message,
                                                     id.shisen.app.util.DownloadStorageHelper.formatBytes(usedBytes), targetLabel))
                                             .setPositiveButton(R.string.storage_migrate_now, (md, mw) ->
                                                     executeStorageMigration(activity, currentType, picked.type, targetLabel, onUpdated))
                                             .setNegativeButton(R.string.dialog_cancel, null)
-                                            .show();
+                                            .create();
+                                    SystemUiHelper.setupDialogBounds(migrateDialog, activity);
+                                    migrateDialog.show();
                                 });
                             });
                         })
                         .setNegativeButton(R.string.dialog_close, null)
-                        .show();
+                        .create();
+                SystemUiHelper.setupDialogBounds(storageDialog, activity);
+                storageDialog.show();
             });
         });
     }
@@ -823,6 +827,7 @@ public class SettingsDialog {
                 .setMessage(activity.getString(R.string.storage_migrate_progress, 0))
                 .setCancelable(false)
                 .create();
+        SystemUiHelper.setupDialogBounds(progressDialog, activity);
         progressDialog.show();
 
         new Thread(() -> {

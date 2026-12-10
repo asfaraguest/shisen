@@ -632,6 +632,9 @@ public class MainActivity extends AppCompatActivity {
         if (scrollSubFilters != null && scrollSubFilters.getVisibility() == View.VISIBLE) {
             updateSubFilterUI();
         }
+        if (rvGrid != null) {
+            rvGrid.getRecycledViewPool().clear();
+        }
         if (gridAdapter != null && gridAdapter.getItemCount() > 0) {
             gridAdapter.notifyDataSetChanged();
         }

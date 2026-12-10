@@ -33,6 +33,7 @@ import id.shisen.app.ui.player.PlayerKeys;
 import id.shisen.app.util.AppSettings;
 import id.shisen.app.util.DownloadStorageHelper;
 import id.shisen.app.util.HapticHelper;
+import id.shisen.app.util.SystemUiHelper;
 import id.shisen.app.util.TvFocusHelper;
 
 /**
@@ -67,9 +68,7 @@ public class DownloadsDialog {
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setView(view)
                 .create();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        }
+        SystemUiHelper.setupCustomDialogBounds(dialog, activity);
 
         ImageButton btnClose = view.findViewById(R.id.btn_close_downloads);
         TextView tvStorageInfo = view.findViewById(R.id.tv_downloads_storage_info);
@@ -152,6 +151,27 @@ public class DownloadsDialog {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             DownloadRecord rec = items.get(position);
+            int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(activity);
+            String layoutMode = id.shisen.app.util.AppSettings.getUiLayoutMode(activity);
+            float rDp = id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(activity, 10f);
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                    h.itemView,
+                    id.shisen.app.util.AnimeThemeManager.createModalItemSurfaceDrawable(
+                            activity, rec.status == DownloadRecord.STATUS_DOWNLOADING, layoutMode));
+            if (h.pb != null) {
+                h.pb.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+            }
+            if (h.btnAction != null) {
+                h.btnAction.setTextColor(accent);
+                id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                        h.btnAction,
+                        id.shisen.app.util.AnimeThemeManager.createFrostedGlassButtonDrawable(activity, false, false));
+            }
+            if (h.btnDelete != null) {
+                id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                        h.btnDelete,
+                        id.shisen.app.util.AnimeThemeManager.createPillDrawable(activity, 0x33EF4444, 0x80EF4444, 1f, rDp));
+            }
             h.tvTitle.setText(rec.animeTitle != null && !rec.animeTitle.isEmpty() ? rec.animeTitle : rec.slug);
 
             String statusText;

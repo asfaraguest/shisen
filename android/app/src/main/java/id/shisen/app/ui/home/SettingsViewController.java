@@ -333,12 +333,10 @@ public class SettingsViewController {
                 TextView desc = row.findViewById(R.id.tv_option_desc);
                 TextView check = row.findViewById(R.id.tv_option_check);
 
-                if (swatch != null) swatch.setBackgroundColor(swatchColors[i]);
+                boolean isSelected = targetKey.equals(currentKey);
+                bindOptionPickerRow(row, swatchColors[i], isSelected, check, swatch);
                 if (title != null) title.setText(titleResIds[i]);
                 if (desc != null) desc.setText(descResIds[i]);
-
-                boolean isSelected = targetKey.equals(currentKey);
-                if (check != null) check.setVisibility(isSelected ? View.VISIBLE : View.GONE);
 
                 if (PlayerKeys.isTv()) {
                     TvFocusHelper.attachFocusScale(row, 1.04f);
@@ -517,8 +515,9 @@ public class SettingsViewController {
                         : new String[]{host.getString(R.string.player_sub_size_small), host.getString(R.string.player_sub_size_medium), host.getString(R.string.player_sub_size_large)};
                 int checked = isTv ? 2 : 1;
                 for (int i = 0; i < sKeys.length; i++) if (sKeys[i].equals(size)) checked = i;
+                int acc = AnimeThemeManager.getPrimaryAccentColor(host);
                 showOptionPickerDialog(R.string.player_dialog_sub_size_title,
-                        sTitles, null, new int[]{0xFF38BDF8, 0xFF38BDF8, 0xFF38BDF8, 0xFF38BDF8},
+                        sTitles, null, new int[]{acc, acc, acc, acc},
                         checked, sel -> {
                             AppSettings.setSubtitleSize(host, sKeys[sel]);
                             refreshUI();
@@ -548,7 +547,8 @@ public class SettingsViewController {
                 TextView tvT = row.findViewById(R.id.tv_option_title);
                 TextView tvD = row.findViewById(R.id.tv_option_desc);
                 TextView tvC = row.findViewById(R.id.tv_option_check);
-                if (swatch != null) swatch.setBackgroundColor(colors[i % colors.length]);
+                boolean isSelected = (i == selectedIdx);
+                bindOptionPickerRow(row, colors[i % colors.length], isSelected, tvC, swatch);
                 if (tvT != null) tvT.setText(titles[i]);
                 if (tvD != null) {
                     if (descs != null && i < descs.length && descs[i] != null) {
@@ -558,7 +558,6 @@ public class SettingsViewController {
                         tvD.setVisibility(View.GONE);
                     }
                 }
-                if (tvC != null) tvC.setVisibility(i == selectedIdx ? View.VISIBLE : View.GONE);
                 if (PlayerKeys.isTv()) TvFocusHelper.attachFocusScale(row, 1.04f);
                 row.setOnClickListener(v -> {
                     HapticHelper.performSelection(v);
@@ -575,6 +574,27 @@ public class SettingsViewController {
         });
         SystemUiHelper.setupCustomDialogBounds(dialog, host);
         dialog.show();
+    }
+
+    private void bindOptionPickerRow(View row, int swatchColor, boolean selected, TextView checkView, View swatchView) {
+        if (host == null || row == null) return;
+        String layoutMode = AppSettings.getUiLayoutMode(host);
+        int accent = AnimeThemeManager.getPrimaryAccentColor(host);
+        float d = host.getResources().getDisplayMetrics().density;
+        int padH = Math.round(12f * d);
+        int padV = Math.round((AppSettings.LAYOUT_COMPACT.equals(layoutMode) ? 9f : 12f) * d);
+        row.setSelected(selected);
+        row.setPadding(padH, padV, padH, padV);
+        row.setBackground(AnimeThemeManager.createModalItemSurfaceDrawable(host, selected, layoutMode));
+        if (swatchView != null) {
+            swatchView.setBackground(AnimeThemeManager.createPillDrawable(
+                    host, swatchColor, AnimeThemeManager.withAlpha(swatchColor, 0xCC), 1f,
+                    AnimeThemeManager.getThemeCornerRadiusDp(host, 4f)));
+        }
+        if (checkView != null) {
+            checkView.setTextColor(accent);
+            checkView.setVisibility(selected ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void showDefaultSubtitlePickerDialog() {

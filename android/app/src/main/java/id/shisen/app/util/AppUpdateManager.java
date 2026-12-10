@@ -542,7 +542,7 @@ public class AppUpdateManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 && !activity.getPackageManager().canRequestPackageInstalls()) {
             this.pendingApkFile = apkFile;
-            new AlertDialog.Builder(activity)
+            AlertDialog permDialog = new AlertDialog.Builder(activity)
                     .setTitle(R.string.update_permission_title)
                     .setMessage(R.string.update_permission_desc)
                     .setPositiveButton(R.string.update_open_settings, (d, w) -> {
@@ -558,7 +558,9 @@ public class AppUpdateManager {
                         }
                     })
                     .setNegativeButton(R.string.dialog_cancel, null)
-                    .show();
+                    .create();
+            SystemUiHelper.setupDialogBounds(permDialog, activity);
+            permDialog.show();
             return;
         }
 

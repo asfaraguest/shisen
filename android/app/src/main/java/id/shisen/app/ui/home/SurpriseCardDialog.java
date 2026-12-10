@@ -131,9 +131,27 @@ public class SurpriseCardDialog {
         }
 
         int accent = AnimeThemeManager.getPrimaryAccentColor(context);
+        AnimeThemeManager.applyCustomDialogTheme(root, context);
         TextView tvHeader = root.findViewById(R.id.tv_surprise_header);
         if (tvHeader != null) tvHeader.setTextColor(accent);
-        if (btnWatch != null) btnWatch.setBackgroundTintList(ColorStateList.valueOf(accent));
+        if (cardFrontFace instanceof androidx.cardview.widget.CardView) {
+            androidx.cardview.widget.CardView cv = (androidx.cardview.widget.CardView) cardFrontFace;
+            cv.setCardBackgroundColor(AnimeThemeManager.getSurfaceColor(context));
+            cv.setRadius(AnimeThemeManager.getThemeCornerRadiusDp(context, 16f) * density);
+        }
+        if (btnWatch != null) {
+            btnWatch.setBackgroundTintList(null);
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnWatch, AnimeThemeManager.createFrostedGlassButtonDrawable(context, true, true));
+        }
+        if (btnDetail != null) {
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnDetail, AnimeThemeManager.createFrostedGlassButtonDrawable(context, false, true));
+        }
+        if (btnDrawAgain != null) {
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnDrawAgain, AnimeThemeManager.createFrostedGlassButtonDrawable(context, false, false));
+        }
 
         if (btnClose != null) {
             btnClose.setOnClickListener(v -> {

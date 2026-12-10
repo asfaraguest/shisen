@@ -1000,14 +1000,16 @@ public class DetailActivity extends AppCompatActivity {
             actions.add(() -> id.shisen.app.ui.dialog.DownloadSelectionDialog.showSingleQualityPicker(this, anime, ep));
         }
 
-        new androidx.appcompat.app.AlertDialog.Builder(this)
+        androidx.appcompat.app.AlertDialog epActionDialog = new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Episode " + ep.number)
                 .setItems(labels.toArray(new String[0]), (d, which) -> {
                     if (which >= 0 && which < actions.size()) {
                         actions.get(which).run();
                     }
                 })
-                .show();
+                .create();
+        SystemUiHelper.setupDialogBounds(epActionDialog, this);
+        epActionDialog.show();
     }
 
     @Override

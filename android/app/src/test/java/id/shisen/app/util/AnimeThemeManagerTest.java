@@ -179,5 +179,17 @@ public class AnimeThemeManagerTest {
 
         assertNotEquals(0, AnimeThemeManager.getBottomDockDividerColor(null));
         assertNotEquals(0, AnimeThemeManager.getFoldedMenuScrimColor(null));
+
+        // Pastikan surface & border 4 tema baru berbeda dari Shisen Classic (#10162A / #233252)
+        if (!AnimeThemeManager.isMobileSaoEnabled()) {
+            assertNotEquals(0xFF10162A, AnimeThemeManager.getSurfaceColorForTheme(AnimeThemeManager.THEME_AERO));
+            assertNotEquals(0xFF10162A, AnimeThemeManager.getSurfaceColorForTheme(AnimeThemeManager.THEME_CATPPUCCIN));
+            assertNotEquals(0xFF10162A, AnimeThemeManager.getSurfaceColorForTheme(AnimeThemeManager.THEME_YORHA));
+            assertNotEquals(0xFF10162A, AnimeThemeManager.getSurfaceColorForTheme(AnimeThemeManager.THEME_MANGA_INK));
+            assertEquals(0xFF252538, AnimeThemeManager.getSurfaceColorForTheme(AnimeThemeManager.THEME_CATPPUCCIN));
+            assertEquals(0xFF24221A, AnimeThemeManager.getSurfaceColorForTheme(AnimeThemeManager.THEME_YORHA));
+            assertEquals(0xFF1A1A20, AnimeThemeManager.getSurfaceColorForTheme(AnimeThemeManager.THEME_MANGA_INK));
+            assertEquals(0x8F0F4970, AnimeThemeManager.getSurfaceColorForTheme(AnimeThemeManager.THEME_AERO));
+        }
     }
 }

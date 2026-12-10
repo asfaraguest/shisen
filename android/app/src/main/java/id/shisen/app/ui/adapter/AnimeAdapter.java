@@ -538,7 +538,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             infoBtn.setIconTint(android.content.res.ColorStateList.valueOf(infoFg));
             infoBtn.setTextColor(infoFg);
             infoBtn.setBackgroundTintList(null);
-            infoBtn.setCornerRadius(sao ? 0 : Math.round(22f * d));
+            infoBtn.setCornerRadius(Math.round(id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(context, 22f) * d));
             infoBtn.setStrokeWidth(0);
             infoBtn.setStateListAnimator(null);
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
@@ -721,14 +721,11 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             int targetEpBgMode = isFinished ? 2 : 1;
             if (themeChanged || holder.epBadgeBgMode != targetEpBgMode) {
                 if (isFinished) {
-                    if (sao || tensura || liquidGlass) {
-                        id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
-                                holder.tvBadgeEp,
-                                id.shisen.app.util.AnimeThemeManager.createPillDrawable(
-                                        context, 0xD9064E3B, 0xFF10B981, 1f, (tensura || liquidGlass) ? 12f : 0f));
-                    } else {
-                        holder.tvBadgeEp.setBackgroundResource(R.drawable.bg_badge_mint);
-                    }
+                    float badgeRadius = id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(context, 12f);
+                    id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                            holder.tvBadgeEp,
+                            id.shisen.app.util.AnimeThemeManager.createPillDrawable(
+                                    context, 0xD9064E3B, 0xFF10B981, 1f, badgeRadius));
                 } else {
                     id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                             holder.tvBadgeEp, id.shisen.app.util.AnimeThemeManager.createBadgeFrostDrawable(context));
