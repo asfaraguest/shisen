@@ -164,4 +164,20 @@ public class AnimeThemeManagerTest {
         assertEquals(0xFFFF4757, AnimeThemeManager.getPrimaryAccentColorForTheme(AnimeThemeManager.THEME_MANGA_INK));
         assertEquals(0xFFF43F5E, AnimeThemeManager.getSecondaryAccentColorForTheme(AnimeThemeManager.THEME_MANGA_INK));
     }
+
+    @Test
+    public void testThemeCornerRadiusAndBottomDockHelpers() {
+        assertEquals(0f, AnimeThemeManager.getThemeCornerRadiusDpForTheme(AnimeThemeManager.THEME_NEON_BLUE, 14f), 0.001f);
+        assertEquals(0f, AnimeThemeManager.getThemeCornerRadiusDpForTheme(AnimeThemeManager.THEME_AINCRAD, 14f), 0.001f);
+        assertEquals(0f, AnimeThemeManager.getThemeCornerRadiusDpForTheme(AnimeThemeManager.THEME_CATPPUCCIN, 14f), 0.001f);
+        assertEquals(2f, AnimeThemeManager.getThemeCornerRadiusDpForTheme(AnimeThemeManager.THEME_MANGA_INK, 14f), 0.001f);
+        assertEquals(4f, AnimeThemeManager.getThemeCornerRadiusDpForTheme(AnimeThemeManager.THEME_YORHA, 14f), 0.001f);
+        assertEquals(18f, AnimeThemeManager.getThemeCornerRadiusDpForTheme(AnimeThemeManager.THEME_AERO, 18f), 0.001f);
+        assertEquals(18f, AnimeThemeManager.getThemeCornerRadiusDpForTheme(AnimeThemeManager.THEME_LIQUID_GLASS, 18f), 0.001f);
+        assertEquals(14f, AnimeThemeManager.getThemeCornerRadiusDpForTheme(AnimeThemeManager.THEME_TENSURA, 14f), 0.001f);
+        assertEquals(14f, AnimeThemeManager.getThemeCornerRadiusDpForTheme(AnimeThemeManager.THEME_CLASSIC, 14f), 0.001f);
+
+        assertNotEquals(0, AnimeThemeManager.getBottomDockDividerColor(null));
+        assertNotEquals(0, AnimeThemeManager.getFoldedMenuScrimColor(null));
+    }
 }

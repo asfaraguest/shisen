@@ -34,6 +34,7 @@ public final class DeviceNav {
     private boolean isFoldedMenuOpen = false;
 
     private LinearLayout layoutBottomNav;
+    private LinearLayout layoutBottomNavRow;
     private View viewBottomNavDivider;
     private View navBottomMusim, navBottomJadwal, navBottomKatalog, navBottomFavorit, navBottomMore;
     private ImageView ivBottomMusim, ivBottomJadwal, ivBottomKatalog, ivBottomFavorit, ivBottomMore;
@@ -102,6 +103,7 @@ public final class DeviceNav {
         fabMenuTrigger = root.findViewById(R.id.fab_menu_trigger);
         ivFabIcon = root.findViewById(R.id.iv_fab_icon);
         layoutBottomNav = root.findViewById(R.id.layout_bottom_nav);
+        layoutBottomNavRow = root.findViewById(R.id.layout_bottom_nav_row);
         viewBottomNavDivider = root.findViewById(R.id.view_bottom_nav_divider);
         navBottomMusim = root.findViewById(R.id.nav_bottom_musim);
         navBottomJadwal = root.findViewById(R.id.nav_bottom_jadwal);
@@ -252,11 +254,19 @@ public final class DeviceNav {
         }
 
         boolean useBottomDock = isUsingBottomDock();
+        boolean isCompactDock = useBottomDock && host != null
+                && id.shisen.app.util.AppSettings.LAYOUT_COMPACT.equals(id.shisen.app.util.AppSettings.getUiLayoutMode(host));
         int baseBottomMargin = (int) (18 * density) + bottomInset;
         int baseEndMargin = (int) (16 * density) + rightInset;
 
         if (layoutBottomNav != null) {
-            layoutBottomNav.setPadding(leftInset, 0, rightInset, bottomInset);
+            if (isCompactDock) {
+                int hMargin = Math.round(14f * density);
+                int vMargin = Math.round(8f * density);
+                layoutBottomNav.setPadding(leftInset + hMargin, 0, rightInset + hMargin, bottomInset + vMargin);
+            } else {
+                layoutBottomNav.setPadding(leftInset, 0, rightInset, bottomInset);
+            }
         }
         if (fabMenuTrigger != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) fabMenuTrigger.getLayoutParams();
@@ -275,7 +285,7 @@ public final class DeviceNav {
         }
 
         int menuBottomMargin = useBottomDock
-                ? ((int) (66 * density) + bottomInset)
+                ? ((int) ((isCompactDock ? 64 : 66) * density) + bottomInset)
                 : (baseBottomMargin + (int) (48 * density) + (int) (10 * density));
 
         boolean isLand = host != null && host.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
@@ -312,21 +322,50 @@ public final class DeviceNav {
 
     private void applyBottomDockTheme() {
         if (host == null || layoutBottomNav == null) return;
+        String layoutMode = id.shisen.app.util.AppSettings.getUiLayoutMode(host);
+        boolean isCompact = id.shisen.app.util.AppSettings.LAYOUT_COMPACT.equals(layoutMode);
+        boolean isShelf = id.shisen.app.util.AppSettings.LAYOUT_SHELF.equals(layoutMode);
+        float d = host.getResources().getDisplayMetrics().density;
+
         layoutBottomNav.setElevation(0f);
-        id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
-                layoutBottomNav,
-                id.shisen.app.util.AnimeThemeManager.createBottomDockDrawable(host));
+        android.graphics.drawable.Drawable dockBg =
+                id.shisen.app.util.AnimeThemeManager.createBottomDockDrawable(host, layoutMode);
+        if (isCompact && layoutBottomNavRow != null) {
+            layoutBottomNav.setBackground(null);
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(layoutBottomNavRow, dockBg);
+            layoutBottomNavRow.setElevation(6f * d);
+        } else {
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(layoutBottomNav, dockBg);
+            if (layoutBottomNavRow != null) {
+                layoutBottomNavRow.setBackground(null);
+                layoutBottomNavRow.setElevation(0f);
+            }
+        }
+        if (layoutBottomNavRow != null) {
+            ViewGroup.LayoutParams rowLp = layoutBottomNavRow.getLayoutParams();
+            int targetH = Math.round((isCompact ? 48f : (isShelf ? 60f : 58f)) * d);
+            if (rowLp != null && rowLp.height != targetH) {
+                rowLp.height = targetH;
+                layoutBottomNavRow.setLayoutParams(rowLp);
+            }
+        }
         if (viewBottomNavDivider != null) {
-            int dividerColor = id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled()
-                    ? id.shisen.app.util.AnimeThemeManager.getSaoHairlineColor()
-                    : id.shisen.app.util.AnimeThemeManager.withAlpha(
-                            id.shisen.app.util.AnimeThemeManager.getBorderColor(host), 0x80);
-            viewBottomNavDivider.setBackgroundColor(dividerColor);
+            viewBottomNavDivider.setVisibility(isCompact ? View.GONE : View.VISIBLE);
+            if (!isCompact) {
+                viewBottomNavDivider.setBackgroundColor(
+                        id.shisen.app.util.AnimeThemeManager.getBottomDockDividerColor(host));
+            }
         }
     }
 
     private void updateBottomDockHighlight(MainActivity.MainTab currentTab) {
         if (host == null || layoutBottomNav == null || !isUsingBottomDock()) return;
+        String layoutMode = id.shisen.app.util.AppSettings.getUiLayoutMode(host);
+        boolean isEditorial = id.shisen.app.util.AppSettings.LAYOUT_EDITORIAL.equals(layoutMode);
+        boolean isCompact = id.shisen.app.util.AppSettings.LAYOUT_COMPACT.equals(layoutMode);
+        boolean isShelf = id.shisen.app.util.AppSettings.LAYOUT_SHELF.equals(layoutMode);
+
+        float d = host.getResources().getDisplayMetrics().density;
         int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
         int inactiveColor = ContextCompat.getColor(host, R.color.text_frost_subtle);
         boolean moreTabActive = isFoldedMenuOpen
@@ -349,24 +388,43 @@ public final class DeviceNav {
         for (int i = 0; i < containers.length; i++) {
             boolean isActive = active[i];
             if (containers[i] != null) {
-                if (isActive) {
+                if (isActive && !isShelf) {
                     containers[i].setBackground(
-                            id.shisen.app.util.AnimeThemeManager.createPillDrawable(
-                                    host,
-                                    id.shisen.app.util.AnimeThemeManager.withAlpha(accent, 0x24),
-                                    id.shisen.app.util.AnimeThemeManager.withAlpha(accent, 0x66),
-                                    1f,
-                                    14f));
+                            id.shisen.app.util.AnimeThemeManager.createBottomDockItemIndicatorDrawable(host, layoutMode));
                 } else {
                     containers[i].setBackground(null);
                 }
             }
             if (icons[i] != null) {
                 icons[i].setImageTintList(android.content.res.ColorStateList.valueOf(isActive ? accent : inactiveColor));
+                ViewGroup.LayoutParams iconLp = icons[i].getLayoutParams();
+                if (isShelf && isActive) {
+                    int w = Math.round(46f * d);
+                    int h = Math.round(26f * d);
+                    if (iconLp != null && (iconLp.width != w || iconLp.height != h)) {
+                        iconLp.width = w;
+                        iconLp.height = h;
+                        icons[i].setLayoutParams(iconLp);
+                    }
+                    icons[i].setPadding(Math.round(12f * d), Math.round(4f * d), Math.round(12f * d), Math.round(4f * d));
+                    icons[i].setBackground(
+                            id.shisen.app.util.AnimeThemeManager.createBottomDockItemIndicatorDrawable(host, layoutMode));
+                } else {
+                    int sz = Math.round((isCompact ? 17f : 18f) * d);
+                    if (iconLp != null && (iconLp.width != sz || iconLp.height != sz)) {
+                        iconLp.width = sz;
+                        iconLp.height = sz;
+                        icons[i].setLayoutParams(iconLp);
+                    }
+                    icons[i].setPadding(0, 0, 0, 0);
+                    icons[i].setBackground(null);
+                }
             }
             if (labels[i] != null) {
                 labels[i].setTextColor(isActive ? accent : inactiveColor);
                 labels[i].setTypeface(null, isActive ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+                labels[i].setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, isCompact ? 9.5f : 10f);
+                labels[i].setLetterSpacing(isEditorial ? 0.04f : (isShelf ? 0.01f : 0f));
             }
         }
     }
@@ -375,6 +433,7 @@ public final class DeviceNav {
         if (host == null) return;
         int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
         boolean isLiquidGlass = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host);
+        boolean isAero = id.shisen.app.util.AnimeThemeManager.isAeroTheme(host);
         float d = host.getResources().getDisplayMetrics().density;
 
         if (layoutSideRail != null) {
@@ -390,26 +449,19 @@ public final class DeviceNav {
             railDividerSettings.setBackgroundColor(id.shisen.app.util.AnimeThemeManager.getSaoHairlineColor());
         }
         if (layoutFoldedMenu != null) {
-            if (isLiquidGlass) {
+            android.graphics.drawable.Drawable panelBg =
+                    id.shisen.app.util.AnimeThemeManager.createFoldedMenuPanelDrawable(host);
+            if (panelBg != null) {
                 int pad = Math.round(10f * d);
                 layoutFoldedMenu.setPadding(pad, pad, pad, pad);
-                layoutFoldedMenu.setBackground(
-                        id.shisen.app.util.AnimeThemeManager.createLiquidGlassFloatingPanelDrawable(host));
+                layoutFoldedMenu.setBackground(panelBg);
             } else {
                 layoutFoldedMenu.setPadding(0, 0, 0, 0);
                 layoutFoldedMenu.setBackground(null);
             }
         }
         if (scrimFoldedMenu != null) {
-            if (id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled()) {
-                scrimFoldedMenu.setBackgroundColor(0xC40E1014);
-            } else if (id.shisen.app.util.AnimeThemeManager.isTensuraTheme(host)) {
-                scrimFoldedMenu.setBackgroundColor(0xC8050E22);
-            } else if (isLiquidGlass) {
-                scrimFoldedMenu.setBackgroundColor(0x4D040810);
-            } else {
-                scrimFoldedMenu.setBackgroundColor(0xB30A0D18);
-            }
+            scrimFoldedMenu.setBackgroundColor(id.shisen.app.util.AnimeThemeManager.getFoldedMenuScrimColor(host));
         }
         applyLiquidGlassBackdropBlur(isFoldedMenuOpen && isLiquidGlass);
         if (fabMenuTrigger != null) {
@@ -418,7 +470,7 @@ public final class DeviceNav {
                     id.shisen.app.util.AnimeThemeManager.createFabTriggerDrawable(host));
         }
         if (ivFabIcon != null) {
-            ivFabIcon.setImageTintList(android.content.res.ColorStateList.valueOf(isLiquidGlass ? 0xFFF0FAFF : accent));
+            ivFabIcon.setImageTintList(android.content.res.ColorStateList.valueOf((isLiquidGlass || isAero) ? 0xFFF0FAFF : accent));
         }
         if (host.menuItemSettings != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
@@ -446,7 +498,11 @@ public final class DeviceNav {
         ViewGroup vg = (ViewGroup) item;
         boolean sao = id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled();
         boolean liquidGlass = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host);
-        int iconTint = liquidGlass
+        boolean aero = id.shisen.app.util.AnimeThemeManager.isAeroTheme(host);
+        boolean modernBox = id.shisen.app.util.AnimeThemeManager.isCatppuccinTheme(host)
+                || id.shisen.app.util.AnimeThemeManager.isYorhaTheme(host)
+                || id.shisen.app.util.AnimeThemeManager.isMangaInkTheme(host);
+        int iconTint = (liquidGlass || aero)
                 ? (isActive ? accentColor : 0xFFEAF6FF)
                 : ((sao && !isActive) ? 0xFFCBD5E1 : accentColor);
         for (int i = 0; i < vg.getChildCount(); i++) {
@@ -455,7 +511,7 @@ public final class DeviceNav {
                 ImageView iv = (ImageView) child;
                 iv.setImageTintList(android.content.res.ColorStateList.valueOf(iconTint));
                 float d = host.getResources().getDisplayMetrics().density;
-                if (sao || liquidGlass) {
+                if (sao || liquidGlass || aero || modernBox) {
                     int badgeSize = Math.round(24f * d);
                     ViewGroup.LayoutParams lp = iv.getLayoutParams();
                     if (lp != null && lp.width != badgeSize) {
@@ -465,11 +521,19 @@ public final class DeviceNav {
                     }
                     int pad = Math.round(4f * d);
                     iv.setPadding(pad, pad, pad, pad);
-                    if (liquidGlass) {
-                        int fill = isActive ? 0x4D67E8F9 : 0x26FFFFFF;
-                        int stroke = isActive ? 0xB3FFFFFF : 0x4DFFFFFF;
+                    if (liquidGlass || aero) {
+                        int fill = isActive ? (aero ? 0x6622D3EE : 0x4D67E8F9) : (aero ? 0x33E0F7FF : 0x26FFFFFF);
+                        int stroke = isActive ? 0xD9FFFFFF : (aero ? 0x80E0F7FF : 0x4DFFFFFF);
                         iv.setBackground(id.shisen.app.util.AnimeThemeManager.createPillDrawable(
                                 host, fill, stroke, 1f, 12f));
+                    } else if (modernBox) {
+                        int fill = isActive
+                                ? id.shisen.app.util.AnimeThemeManager.withAlpha(accentColor, 0x26)
+                                : id.shisen.app.util.AnimeThemeManager.getSurfaceColor(host);
+                        int stroke = isActive ? accentColor : id.shisen.app.util.AnimeThemeManager.getBottomDockDividerColor(host);
+                        iv.setBackground(id.shisen.app.util.AnimeThemeManager.createPillDrawable(
+                                host, fill, stroke, 1f,
+                                id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(host, 6f)));
                     } else {
                         int fill = isActive
                                 ? id.shisen.app.util.AnimeThemeManager.withAlpha(accentColor, 0x24)

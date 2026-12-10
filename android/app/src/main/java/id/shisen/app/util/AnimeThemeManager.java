@@ -1876,27 +1876,182 @@ public class AnimeThemeManager {
         return isCenterIndicator ? circle : wrapRipple(circle, withAlpha(accent, 0x40), 22f * d);
     }
 
-    /** Drawable dedicated bottom navbar non-floating yang konsisten pada seluruh 5 tema warna. */
+    public static float getThemeCornerRadiusDp(Context context, float roundedDefaultDp) {
+        if (!id.shisen.app.ui.player.PlayerKeys.isTv() && isMobileSaoEnabled()) return 0f;
+        return getThemeCornerRadiusDpForTheme(getTheme(context), roundedDefaultDp);
+    }
+
+    public static float getThemeCornerRadiusDpForTheme(String theme, float roundedDefaultDp) {
+        String n = normalizeThemeKey(theme);
+        if (THEME_NEON_BLUE.equals(n) || THEME_AINCRAD.equals(n) || THEME_CATPPUCCIN.equals(n)) {
+            return 0f;
+        }
+        if (THEME_MANGA_INK.equals(n)) return 2f;
+        if (THEME_YORHA.equals(n)) return 4f;
+        return roundedDefaultDp;
+    }
+
+    /** Drawable dedicated bottom navbar yang adaptif mengikuti 9 tema dan 3 layout alternatif Mobile. */
     public static Drawable createBottomDockDrawable(Context context) {
-        if (isMobileSaoEnabled()) {
-            return new android.graphics.drawable.ColorDrawable(withAlpha(getSaoSurfaceColor(), 0xFA));
+        return createBottomDockDrawable(context, AppSettings.getUiLayoutMode(context));
+    }
+
+    public static Drawable createBottomDockDrawable(Context context, String layoutMode) {
+        String mode = AppSettings.normalizeUiLayoutMode(layoutMode);
+        if (AppSettings.LAYOUT_COMPACT.equals(mode)) {
+            float d = density(context);
+            float rDp = getThemeCornerRadiusDp(context, 22f);
+            float rPx = rDp * d;
+            if (isAeroTheme(context)) {
+                return buildAeroGelLayer(
+                        rPx,
+                        new int[]{0xD90E476E, 0xC8062038},
+                        Math.max(1, Math.round(1.3f * d)),
+                        0x99E0F7FF);
+            }
+            if (isLiquidGlassTheme(context)) {
+                return buildGlassLayer(
+                        rPx,
+                        new int[]{0xA6142238, 0x8C0A1220},
+                        Math.max(1, Math.round(1.2f * d)),
+                        0x73FFFFFF);
+            }
+            if (isTensuraTheme(context)) {
+                return createPillDrawable(context, 0xE6081834, 0x884DC3FF, 1.2f, rDp);
+            }
+            if (isMobileSaoEnabled()) {
+                return createPillDrawable(
+                        context,
+                        withAlpha(getSaoSurfaceColor(), 0xF5),
+                        withAlpha(getPrimaryAccentColor(context), 0x73),
+                        1.1f,
+                        0f);
+            }
+            return createPillDrawable(
+                    context,
+                    withAlpha(getSurfaceColor(context), 0xF5),
+                    getBottomDockDividerColor(context),
+                    isMangaInkTheme(context) ? 1.4f : 1.1f,
+                    rDp);
+        }
+
+        boolean isShelf = AppSettings.LAYOUT_SHELF.equals(mode);
+        if (isAeroTheme(context)) {
+            return buildAeroGelLayer(
+                    0f,
+                    new int[]{isShelf ? 0xE80C466B : 0xF20B3D5E, 0xFA061E34},
+                    0,
+                    Color.TRANSPARENT);
         }
         if (isLiquidGlassTheme(context)) {
-            return new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xE8121E32, 0xF50A1220});
+            return new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{isShelf ? 0xD8121E32 : 0xE8121E32, 0xF708101C});
         }
         if (isTensuraTheme(context)) {
-            return new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xEE081834, 0xFA050E22});
+            return new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{isShelf ? 0xDC081834 : 0xEE081834, 0xFA050E22});
+        }
+        if (isMobileSaoEnabled()) {
+            return new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{withAlpha(getSaoSurfaceColor(), 0xFA), withAlpha(getSaoVoidColor(), 0xFC)});
+        }
+        return new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{withAlpha(getSurfaceColor(context), isShelf ? 0xEA : 0xF8), withAlpha(getVoidColor(context), 0xFC)});
+    }
+
+    public static int getBottomDockDividerColor(Context context) {
+        if (isMobileSaoEnabled()) return getSaoHairlineColor();
+        if (isAeroTheme(context)) return 0x8CE0F7FF;
+        if (isLiquidGlassTheme(context)) return 0x59FFFFFF;
+        if (isTensuraTheme(context)) return 0x664DC3FF;
+        if (isCatppuccinTheme(context)) return 0xFF45475A;
+        if (isYorhaTheme(context)) return withAlpha(getPrimaryAccentColor(context), 0x80);
+        if (isMangaInkTheme(context)) return withAlpha(getPrimaryAccentColor(context), 0xAA);
+        return withAlpha(getBorderColor(context), 0x80);
+    }
+
+    /** Drawable indikator item aktif bottom navbar sesuai gaya 3 layout alternatif + 9 tema. */
+    public static Drawable createBottomDockItemIndicatorDrawable(Context context, String layoutMode) {
+        String mode = AppSettings.normalizeUiLayoutMode(layoutMode);
+        float d = density(context);
+        int accent = getPrimaryAccentColor(context);
+
+        if (AppSettings.LAYOUT_EDITORIAL.equals(mode)) {
+            float rPx = getThemeCornerRadiusDp(context, 4f) * d;
+            GradientDrawable tintBg = new GradientDrawable();
+            tintBg.setCornerRadius(rPx);
+            tintBg.setColor(withAlpha(accent, isMangaInkTheme(context) ? 0x24 : 0x18));
+
+            GradientDrawable topRule = new GradientDrawable();
+            topRule.setColor(accent);
+
+            LayerDrawable layered = new LayerDrawable(new Drawable[]{tintBg, topRule});
+            layered.setLayerGravity(1, android.view.Gravity.TOP);
+            layered.setLayerHeight(1, Math.max(2, Math.round(2.5f * d)));
+            return layered;
+        }
+
+        boolean isShelf = AppSettings.LAYOUT_SHELF.equals(mode);
+        float rDp = getThemeCornerRadiusDp(context, isShelf ? 14f : 12f);
+        float rPx = rDp * d;
+        if (isAeroTheme(context)) {
+            return buildAeroGelLayer(
+                    rPx,
+                    new int[]{isShelf ? 0xBA22D3EE : 0xAA22D3EE, isShelf ? 0x850284C7 : 0x7A0284C7},
+                    Math.max(1, Math.round((isShelf ? 1.1f : 1.0f) * d)),
+                    isShelf ? 0xD9FFFFFF : 0xCCFFFFFF);
+        }
+        if (isLiquidGlassTheme(context)) {
+            return buildGlassLayer(
+                    rPx,
+                    new int[]{isShelf ? 0x5967E8F9 : 0x4D67E8F9, isShelf ? 0x3338BDF8 : 0x2938BDF8},
+                    Math.max(1, Math.round((isShelf ? 1.1f : 1.0f) * d)),
+                    isShelf ? 0x99FFFFFF : 0x8CE0F7FF);
+        }
+        return createPillDrawable(
+                context,
+                withAlpha(accent, isShelf ? 0x2E : 0x26),
+                withAlpha(accent, isShelf ? 0x8C : 0x73),
+                isShelf ? 1.1f : 1.0f,
+                rDp);
+    }
+
+    public static Drawable createFoldedMenuPanelDrawable(Context context) {
+        if (isLiquidGlassTheme(context)) {
+            return createLiquidGlassFloatingPanelDrawable(context);
         }
         if (isAeroTheme(context)) {
-            return new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xEC0C466B, 0xFA061E34});
+            float d = density(context);
+            return buildAeroGelLayer(
+                    20f * d,
+                    new int[]{0xC80E476E, 0xB0062038},
+                    Math.max(1, Math.round(1.25f * d)),
+                    0x99E0F7FF);
         }
-        return new android.graphics.drawable.ColorDrawable(withAlpha(getSurfaceColor(context), 0xF5));
+        if (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context)) {
+            return createPillDrawable(
+                    context,
+                    withAlpha(getSurfaceColor(context), 0xF2),
+                    getBottomDockDividerColor(context),
+                    1.1f,
+                    getThemeCornerRadiusDp(context, 12f));
+        }
+        return null;
+    }
+
+    public static int getFoldedMenuScrimColor(Context context) {
+        if (isMobileSaoEnabled()) return 0xC40E1014;
+        if (isTensuraTheme(context)) return 0xC8050E22;
+        if (isLiquidGlassTheme(context)) return 0x4D040810;
+        if (isAeroTheme(context)) return 0x78041729;
+        if (isCatppuccinTheme(context)) return 0xBA11111B;
+        if (isYorhaTheme(context)) return 0xBA11110E;
+        if (isMangaInkTheme(context)) return 0xC408080B;
+        return 0xB30A0D18;
     }
 
     public static Drawable createPageIndicatorDrawable(Context context) {

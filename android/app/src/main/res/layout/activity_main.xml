@@ -425,6 +425,7 @@
                 android:background="@color/frost_border" />
 
             <LinearLayout
+                android:id="@+id/layout_bottom_nav_row"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
                 android:gravity="center_vertical"
