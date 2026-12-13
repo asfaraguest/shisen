@@ -95,10 +95,10 @@
     <string name="detail_related_seasons_title">関連シリーズ</string>
     <string name="detail_related_movies_title">劇場版・映画</string>
     <string name="detail_episodes_title">エピソード一覧</string>
-    <string name="detail_play_ep1">▶ 第1話 再生</string>
-    <string name="detail_resume_format">▶ 第%d話 再生</string>
-    <string name="detail_favorite">+ お気に入り</string>
-    <string name="detail_saved">★ 保存済み</string>
+    <string name="detail_play_ep1">第1話 再生</string>
+    <string name="detail_resume_format">第%d話 再生</string>
+    <string name="detail_favorite">お気に入り</string>
+    <string name="detail_saved">保存済み</string>
     <string name="detail_not_aired">未放送</string>
     <string name="detail_aired_format">%d話放送済み</string>
     <string name="detail_total_format">(全%d話)</string>
@@ -176,7 +176,7 @@
     <string name="settings_section_system">システム情報</string>
     <string name="settings_check_update">🔄 最新版を確認</string>
     <string name="settings_clear_cache">🗑️ アプリのキャッシュを削除</string>
-    <string name="settings_support_trakteer">☕ Trakteerで開発者を支援</string>
+    <string name="settings_support_trakteer">Trakteerで開発者を支援</string>
     <string name="settings_support_trakteer_desc">開発者にコーヒーをご馳走し、サーバー運用を支援</string>
     <string name="settings_cache_cleared">キャッシュを削除しました</string>
     <string name="settings_app_version">Shisen (視線)</string>

@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.2.13] - 2026-12-13
+
+### Diperbaiki
+- **Garis Aksen Sudut Membulat di Layout Editorial (`AnimeThemeManager.java`):**
+  - Mengganti garis atas lurus (`topRule`) pada `createBottomDockItemIndicatorDrawable()` dan `createDialogFrostDrawable()` menjadi border aksen membulat (`1.1dp`, alpha `0x80`) saat tema memiliki sudut membulat (`rDp > 2f`), sehingga tidak lagi memotong sudut dialog, selector tema, maupun dock Editorial.
+- **Tombol Double Glyph (`values{,-en,-es,-ja}/strings.xml`):**
+  - Menghapus prefix glyph Unicode duplikat (`▶ `, `★ `, `+ `, `☕ `) pada `detail_play_ep1`, `detail_resume_format`, `detail_saved`, `detail_favorite`, dan `settings_support_trakteer` karena tombol sudah memiliki ikon vektor/komponen ikon tersendiri.
+
 ## [1.2.12] - 2026-12-13
 
 ### Diperbaiki

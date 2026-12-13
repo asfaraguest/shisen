@@ -95,10 +95,10 @@
     <string name="detail_related_seasons_title">SEASONS RELACIONADOS</string>
     <string name="detail_related_movies_title">PELÍCULAS RELACIONADAS</string>
     <string name="detail_episodes_title">LISTA DE EPISODIOS</string>
-    <string name="detail_play_ep1">▶ Ver Episodio 1</string>
-    <string name="detail_resume_format">▶ Continuar Episodio %d</string>
-    <string name="detail_favorite">+ Favorito</string>
-    <string name="detail_saved">★ Guardado</string>
+    <string name="detail_play_ep1">Ver Episodio 1</string>
+    <string name="detail_resume_format">Continuar Episodio %d</string>
+    <string name="detail_favorite">Favorito</string>
+    <string name="detail_saved">Guardado</string>
     <string name="detail_not_aired">Aún no emitido</string>
     <string name="detail_aired_format">%d episodios emitidos</string>
     <string name="detail_total_format">(Total %d eps)</string>
@@ -176,7 +176,7 @@
     <string name="settings_section_system">Información del Sistema</string>
     <string name="settings_check_update">🔄 Comprobar actualización</string>
     <string name="settings_clear_cache">🗑️ Limpiar caché de la app</string>
-    <string name="settings_support_trakteer">☕ Apoyar al desarrollador en Trakteer</string>
+    <string name="settings_support_trakteer">Apoyar al desarrollador en Trakteer</string>
     <string name="settings_support_trakteer_desc">Invita a un café para apoyar el desarrollo y servidores de Shisen</string>
     <string name="settings_cache_cleared">Caché de la aplicación eliminada con éxito</string>
     <string name="settings_app_version">Shisen (視線)</string>

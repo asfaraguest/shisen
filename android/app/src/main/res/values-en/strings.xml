@@ -95,10 +95,10 @@
     <string name="detail_related_seasons_title">RELATED SEASONS</string>
     <string name="detail_related_movies_title">RELATED MOVIES</string>
     <string name="detail_episodes_title">EPISODE LIST</string>
-    <string name="detail_play_ep1">▶ Watch Episode 1</string>
-    <string name="detail_resume_format">▶ Resume Episode %d</string>
-    <string name="detail_favorite">+ Favorite</string>
-    <string name="detail_saved">★ Saved</string>
+    <string name="detail_play_ep1">Watch Episode 1</string>
+    <string name="detail_resume_format">Resume Episode %d</string>
+    <string name="detail_favorite">Favorite</string>
+    <string name="detail_saved">Saved</string>
     <string name="detail_not_aired">Not Yet Aired</string>
     <string name="detail_aired_format">%d Episodes Aired</string>
     <string name="detail_total_format">(Total %d)</string>
@@ -176,7 +176,7 @@
     <string name="settings_section_system">SYSTEM &amp; UPDATES</string>
     <string name="settings_check_update">🔄 Check for Updates</string>
     <string name="settings_clear_cache">🗑️ Clear App Cache</string>
-    <string name="settings_support_trakteer">☕ Support Developer on Trakteer</string>
+    <string name="settings_support_trakteer">Support Developer on Trakteer</string>
     <string name="settings_support_trakteer_desc">Treat a coffee to support Shisen development &amp; server costs</string>
     <string name="settings_cache_cleared">App cache cleared successfully</string>
     <string name="settings_app_version">Shisen (視線)</string>

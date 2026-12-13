@@ -95,10 +95,10 @@
     <string name="detail_related_seasons_title">MUSIM &amp; SERI TERKAIT</string>
     <string name="detail_related_movies_title">FILM &amp; MOVIE TERKAIT</string>
     <string name="detail_episodes_title">DAFTAR EPISODE</string>
-    <string name="detail_play_ep1">▶ Putar Episode 1</string>
-    <string name="detail_resume_format">▶ Lanjut Episode %d</string>
-    <string name="detail_favorite">+ Favorit</string>
-    <string name="detail_saved">★ Tersimpan</string>
+    <string name="detail_play_ep1">Putar Episode 1</string>
+    <string name="detail_resume_format">Lanjut Episode %d</string>
+    <string name="detail_favorite">Favorit</string>
+    <string name="detail_saved">Tersimpan</string>
     <string name="detail_not_aired">Belum Tayang</string>
     <string name="detail_aired_format">%d Ep Tayang</string>
     <string name="detail_total_format">(Total %d)</string>
@@ -176,7 +176,7 @@
     <string name="settings_section_system">SISTEM &amp; PEMBARUAN</string>
     <string name="settings_check_update">🔄 Cek Pembaruan</string>
     <string name="settings_clear_cache">🗑️ Bersihkan Cache Aplikasi</string>
-    <string name="settings_support_trakteer">☕ Dukung Pengembang di Trakteer</string>
+    <string name="settings_support_trakteer">Dukung Pengembang di Trakteer</string>
     <string name="settings_support_trakteer_desc">Traktir kopi untuk mendukung kelangsungan server &amp; pengembangan Shisen</string>
     <string name="settings_cache_cleared">Cache aplikasi berhasil dibersihkan</string>
     <string name="settings_app_version">Shisen (視線)</string>

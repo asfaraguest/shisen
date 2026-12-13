@@ -2061,10 +2061,17 @@ public class AnimeThemeManager {
         int accent = getPrimaryAccentColor(context);
 
         if (AppSettings.LAYOUT_EDITORIAL.equals(mode)) {
-            float rPx = getThemeCornerRadiusDp(context, 4f) * d;
+            float rDp = getThemeCornerRadiusDp(context, 4f);
+            float rPx = rDp * d;
             GradientDrawable tintBg = new GradientDrawable();
             tintBg.setCornerRadius(rPx);
             tintBg.setColor(withAlpha(accent, isMangaInkTheme(context) ? 0x24 : 0x18));
+
+            // Hindari garis lurus menabrak sudut membulat pada tema rounded
+            if (rDp > 2f) {
+                tintBg.setStroke(Math.max(1, Math.round(1.1f * d)), withAlpha(accent, 0x80));
+                return tintBg;
+            }
 
             GradientDrawable topRule = new GradientDrawable();
             topRule.setColor(accent);
@@ -2766,7 +2773,9 @@ public class AnimeThemeManager {
                     Math.max(1, Math.round(1.3f * d)),
                     0x99E0F7FF);
         } else {
-            int strokeColor = isShelf ? withAlpha(getPrimaryAccentColor(context), 0x80) : getBottomDockDividerColor(context);
+            int strokeColor = (isShelf || (isEditorial && rDp > 2f))
+                    ? withAlpha(getPrimaryAccentColor(context), 0x80)
+                    : getBottomDockDividerColor(context);
             panel = createPillDrawable(
                     context,
                     withAlpha(getSurfaceColor(context), 0xF5),
@@ -2775,7 +2784,7 @@ public class AnimeThemeManager {
                     rDp);
         }
 
-        if (isEditorial) {
+        if (isEditorial && rDp <= 2f) {
             GradientDrawable topRule = new GradientDrawable();
             topRule.setColor(getPrimaryAccentColor(context));
             LayerDrawable editorialPanel = new LayerDrawable(new Drawable[]{panel, topRule});
