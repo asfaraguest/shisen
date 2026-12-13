@@ -2,6 +2,13 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.2.12] - 2026-12-13
+
+### Diperbaiki
+- **True Floating Dock di Mode Compact (`activity_main.xml`, `mobile/DeviceNav.java`, `MainActivity.java`, `AnimeThemeManager.java`):**
+  - Memindahkan `layout_bottom_nav` dari `LinearLayout` ke `FrameLayout` root (`layout_gravity="bottom"`) agar grid dan settings menggulir di belakang dock tanpa terpotong.
+  - Menonaktifkan intersepsi klik wrapper luar dock di mode Compact, menambah elevasi `10dp`, radius dasar `24dp` bertema + permukaan semi-transparan `0xE6` di seluruh 10 tema, serta menyesuaikan padding/margin bawah agar grid, pagination split, dan folded menu memiliki jarak bersih di atas dock & navigation bar.
+
 ## [1.2.11] - 2026-12-13
 
 ### Ditambahkan

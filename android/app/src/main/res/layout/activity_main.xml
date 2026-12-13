@@ -409,33 +409,37 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1" />
+    </LinearLayout>
 
-        <!-- DEDICATED DOCKED BOTTOM NAVBAR (3 Layout Alternatif Shisen Mobile Portrait) -->
-        <LinearLayout
-            android:id="@+id/layout_bottom_nav"
+    <!-- DEDICATED FLOATING / DOCKED BOTTOM NAVBAR (Overlaid over feed so content scrolls underneath) -->
+    <LinearLayout
+        android:id="@+id/layout_bottom_nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/view_bottom_nav_divider"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:orientation="vertical"
+            android:layout_height="1dp"
+            android:background="@color/frost_border" />
+
+        <LinearLayout
+            android:id="@+id/layout_bottom_nav_row"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="4dp"
             android:clickable="true"
-            android:focusable="true"
-            android:visibility="gone">
-
-            <View
-                android:id="@+id/view_bottom_nav_divider"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/frost_border" />
-
-            <LinearLayout
-                android:id="@+id/layout_bottom_nav_row"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="6dp"
-                android:paddingVertical="4dp">
+            android:focusable="true">
 
                 <LinearLayout
                     android:id="@+id/nav_bottom_musim"
@@ -593,7 +597,6 @@
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
 
     <!-- FULLSCREEN BACKDROP SCRIM FOR FOLDED FLOATING MENU -->
     <View

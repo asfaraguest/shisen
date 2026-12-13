@@ -683,14 +683,12 @@ public class MainActivity extends AppCompatActivity {
             scrollSubFilters.setPadding(padH, padV, padH, padV);
         }
         int splitSize = Math.round((isCompact ? 38f : 44f) * d);
-        int splitBottom = Math.round((isCompact ? 10f : 14f) * d);
         for (TextView btn : new TextView[]{btnSplitPrevPage, tvSplitPageIndicator, btnSplitNextPage}) {
             if (btn != null && btn.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
                 android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) btn.getLayoutParams();
-                if (lp.width != splitSize || lp.height != splitSize || lp.bottomMargin != splitBottom) {
+                if (lp.width != splitSize || lp.height != splitSize) {
                     lp.width = splitSize;
                     lp.height = splitSize;
-                    lp.bottomMargin = splitBottom;
                     btn.setLayoutParams(lp);
                 }
             }
@@ -878,16 +876,29 @@ public class MainActivity extends AppCompatActivity {
 
             boolean usesDedicatedBottomNav = !hasSidebar && AppSettings.usesBottomDockNavigation(this);
             if (rvGrid != null) {
-                int bottomDp = hasSidebar ? 18 : (usesDedicatedBottomNav ? (isCompact ? 62 : (isEditorial ? 74 : 72)) : 80);
+                int bottomDp = hasSidebar ? 18 : (usesDedicatedBottomNav ? (isCompact ? 96 : (isEditorial ? 88 : 90)) : 80);
                 int basePaddingBottom = (int) (bottomDp * density);
-                int finalBottom = usesDedicatedBottomNav ? basePaddingBottom : (basePaddingBottom + bottomInset);
+                int finalBottom = basePaddingBottom + (hasSidebar ? 0 : bottomInset);
                 int basePaddingH = (int) ((isCompact ? 4 : (isEditorial ? 12 : (isShelf ? 6 : 8))) * density);
                 int basePaddingTop = (int) ((isCompact ? 4 : (isEditorial ? 10 : (isShelf ? 8 : 6))) * density);
                 rvGrid.setPadding((hasSidebar ? 0 : leftInset) + basePaddingH, basePaddingTop, rightInset + basePaddingH, finalBottom);
             }
+            if (!id.shisen.app.ui.player.PlayerKeys.isTv()) {
+                int splitBottomDp = usesDedicatedBottomNav ? (isCompact ? 76 : (isShelf ? 73 : 71)) : 14;
+                int splitBottom = Math.round(splitBottomDp * density) + (hasSidebar ? 0 : bottomInset);
+                for (TextView btn : new TextView[]{btnSplitPrevPage, tvSplitPageIndicator, btnSplitNextPage}) {
+                    if (btn != null && btn.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) btn.getLayoutParams();
+                        if (lp.bottomMargin != splitBottom) {
+                            lp.bottomMargin = splitBottom;
+                            btn.setLayoutParams(lp);
+                        }
+                    }
+                }
+            }
             if (scrollSettingsView != null && !id.shisen.app.ui.player.PlayerKeys.isTv()) {
                 int settingsBottom = usesDedicatedBottomNav
-                        ? (int) (20 * density)
+                        ? ((int) ((isCompact ? 92 : 84) * density) + bottomInset)
                         : ((int) ((hasSidebar ? 24 : 84) * density) + bottomInset);
                 scrollSettingsView.setPadding(
                         scrollSettingsView.getPaddingLeft(),

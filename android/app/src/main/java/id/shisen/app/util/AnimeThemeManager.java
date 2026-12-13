@@ -1978,7 +1978,7 @@ public class AnimeThemeManager {
         String mode = AppSettings.normalizeUiLayoutMode(layoutMode);
         if (AppSettings.LAYOUT_COMPACT.equals(mode)) {
             float d = density(context);
-            float rDp = getThemeCornerRadiusDp(context, 22f);
+            float rDp = getThemeCornerRadiusDp(context, 24f);
             float rPx = rDp * d;
             if (isAeroTheme(context)) {
                 return buildAeroGelLayer(
@@ -2000,14 +2000,14 @@ public class AnimeThemeManager {
             if (isMobileSaoEnabled()) {
                 return createPillDrawable(
                         context,
-                        withAlpha(getSaoSurfaceColor(), 0xF5),
+                        withAlpha(getSaoSurfaceColor(), 0xE6),
                         withAlpha(getPrimaryAccentColor(context), 0x73),
                         1.1f,
                         0f);
             }
             return createPillDrawable(
                     context,
-                    withAlpha(getSurfaceColor(context), 0xF5),
+                    withAlpha(getSurfaceColor(context), 0xE6),
                     getBottomDockDividerColor(context),
                     isMangaInkTheme(context) ? 1.4f : 1.1f,
                     rDp);
