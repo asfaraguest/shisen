@@ -502,7 +502,7 @@ public class MainActivity extends AppCompatActivity {
                     !isTv ? AnimeThemeManager.createSaoHeaderBadgeDrawable(this)
                           : AnimeThemeManager.createSearchCapsuleDrawable(this));
             if (!isTv) {
-                tvCurrentMenuBadge.setTextColor((isTensura || isLiquidGlass) ? 0xFFE8F4FF : accent);
+                tvCurrentMenuBadge.setTextColor((isTensura || isLiquidGlass || isAero) ? 0xFFE8F4FF : accent);
             }
         }
         if (pbLoading != null) {
@@ -556,13 +556,17 @@ public class MainActivity extends AppCompatActivity {
                     new int[]{0x00000000, AnimeThemeManager.withAlpha(accent, isTv ? 0x4D : 0x66), 0x00000000}));
         }
         if (!isTv && layoutContextualBar != null) {
-            int voidC = AnimeThemeManager.getVoidColor(this);
-            int ctxTop = AnimeThemeManager.withAlpha(voidC, isLiquidGlass ? 0x73 : (isAero ? 0x99 : (isClassic ? 0x80 : 0xB3)));
-            int ctxBot = AnimeThemeManager.withAlpha(voidC, 0x00);
-            android.graphics.drawable.GradientDrawable ctxBg = new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{ctxTop, ctxBot});
-            AnimeThemeManager.applyBackgroundPreservingPadding(layoutContextualBar, ctxBg);
+            if (findViewById(R.id.layout_tv_side_rail) != null) {
+                layoutContextualBar.setBackgroundColor(Color.TRANSPARENT);
+            } else {
+                int voidC = AnimeThemeManager.getVoidColor(this);
+                int ctxTop = AnimeThemeManager.withAlpha(voidC, isLiquidGlass ? 0x73 : (isAero ? 0x99 : (isClassic ? 0x80 : 0xB3)));
+                int ctxBot = AnimeThemeManager.withAlpha(voidC, 0x00);
+                android.graphics.drawable.GradientDrawable ctxBg = new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{ctxTop, ctxBot});
+                AnimeThemeManager.applyBackgroundPreservingPadding(layoutContextualBar, ctxBg);
+            }
         }
         if (!isTv && btnClearHistoryAll != null) {
             AnimeThemeManager.applyBackgroundPreservingPadding(
@@ -605,7 +609,7 @@ public class MainActivity extends AppCompatActivity {
                         tvPageIndicator, AnimeThemeManager.createPageIndicatorDrawable(this));
             }
             float splitElev = isTensura ? 0f : 10f * getResources().getDisplayMetrics().density;
-            int splitBtnColor = (isTensura || isLiquidGlass) ? 0xFFE8F4FF : 0xFFF1F5F9;
+            int splitBtnColor = (isTensura || isLiquidGlass || isAero) ? 0xFFE8F4FF : 0xFFF1F5F9;
             if (btnSplitPrevPage != null) {
                 btnSplitPrevPage.setElevation(splitElev);
                 AnimeThemeManager.applyBackgroundPreservingPadding(
@@ -645,11 +649,57 @@ public class MainActivity extends AppCompatActivity {
         if (settingsViewController != null) {
             settingsViewController.applyTheme();
         }
+        applyLayoutModeChrome();
+    }
+
+    /** Menyesuaikan tipografi header, jarak, & tombol split sesuai 4 mode tata letak Mobile. */
+    private void applyLayoutModeChrome() {
+        if (id.shisen.app.ui.player.PlayerKeys.isTv()) return;
+        String mode = AppSettings.getUiLayoutMode(this);
+        boolean isEditorial = AppSettings.LAYOUT_EDITORIAL.equals(mode);
+        boolean isCompact = AppSettings.LAYOUT_COMPACT.equals(mode);
+        boolean isShelf = AppSettings.LAYOUT_SHELF.equals(mode);
+        boolean hasSidebar = findViewById(R.id.layout_tv_side_rail) != null;
+        float d = getResources().getDisplayMetrics().density;
+
+        if (tvAppLogo != null && !hasSidebar) {
+            tvAppLogo.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,
+                    isEditorial ? 19f : (isCompact ? 15.5f : (isShelf ? 17.5f : 18f)));
+            tvAppLogo.setLetterSpacing(isEditorial ? 0.16f : (isCompact ? 0.06f : (isShelf ? 0.09f : 0.10f)));
+        }
+        if (tvAppLogoKanji != null && !hasSidebar) {
+            boolean hasKanji = !TextUtils.isEmpty(getString(R.string.app_logo_kanji));
+            tvAppLogoKanji.setVisibility((!isCompact && hasKanji) ? View.VISIBLE : View.GONE);
+        }
+        if (tvCurrentMenuBadge != null) {
+            tvCurrentMenuBadge.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,
+                    isEditorial ? 10f : (isCompact ? 9f : 9.5f));
+            tvCurrentMenuBadge.setLetterSpacing(isEditorial ? 0.09f : (isCompact ? 0.04f : 0.06f));
+        }
+        if (scrollSubFilters != null) {
+            int padH = Math.round(12f * d);
+            int padV = Math.round((isCompact ? 2f : (isEditorial || isShelf ? 6f : 5f)) * d);
+            scrollSubFilters.setPadding(padH, padV, padH, padV);
+        }
+        int splitSize = Math.round((isCompact ? 38f : 44f) * d);
+        int splitBottom = Math.round((isCompact ? 10f : 14f) * d);
+        for (TextView btn : new TextView[]{btnSplitPrevPage, tvSplitPageIndicator, btnSplitNextPage}) {
+            if (btn != null && btn.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
+                android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) btn.getLayoutParams();
+                if (lp.width != splitSize || lp.height != splitSize || lp.bottomMargin != splitBottom) {
+                    lp.width = splitSize;
+                    lp.height = splitSize;
+                    lp.bottomMargin = splitBottom;
+                    btn.setLayoutParams(lp);
+                }
+            }
+        }
     }
 
     /* package */ void applyUiLayoutMode() {
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) return;
         syncAdapterLayoutMode(true);
+        applyLayoutModeChrome();
         if (deviceNav != null) {
             deviceNav.updateNavigationChrome();
         }
@@ -789,10 +839,18 @@ public class MainActivity extends AppCompatActivity {
 
             boolean hasSidebar = !id.shisen.app.ui.player.PlayerKeys.isTv()
                     && findViewById(R.id.layout_tv_side_rail) != null;
+            String layoutMode = id.shisen.app.ui.player.PlayerKeys.isTv()
+                    ? AppSettings.LAYOUT_ORIGINAL : AppSettings.getUiLayoutMode(this);
+            boolean isEditorial = AppSettings.LAYOUT_EDITORIAL.equals(layoutMode);
+            boolean isCompact = AppSettings.LAYOUT_COMPACT.equals(layoutMode);
+            boolean isShelf = AppSettings.LAYOUT_SHELF.equals(layoutMode);
 
             if (layoutAuroraTop != null) {
                 currentHeaderTopInset = topInset;
-                int baseHeight = (int) ((hasSidebar ? 48 : 54) * density);
+                int baseDp = hasSidebar
+                        ? (isCompact ? 44 : (isEditorial ? 50 : 48))
+                        : (isCompact ? 46 : (isEditorial ? 58 : (isShelf ? 56 : 54)));
+                int baseHeight = (int) (baseDp * density);
                 ViewGroup.LayoutParams lp = layoutAuroraTop.getLayoutParams();
                 if (lp != null) {
                     lp.height = baseHeight + topInset;
@@ -811,10 +869,12 @@ public class MainActivity extends AppCompatActivity {
 
             boolean usesDedicatedBottomNav = !hasSidebar && AppSettings.usesBottomDockNavigation(this);
             if (rvGrid != null) {
-                int basePaddingBottom = (int) ((hasSidebar ? 18 : (usesDedicatedBottomNav ? 72 : 80)) * density);
+                int bottomDp = hasSidebar ? 18 : (usesDedicatedBottomNav ? (isCompact ? 62 : (isEditorial ? 74 : 72)) : 80);
+                int basePaddingBottom = (int) (bottomDp * density);
                 int finalBottom = usesDedicatedBottomNav ? basePaddingBottom : (basePaddingBottom + bottomInset);
-                int basePaddingH = (int) (2 * density);
-                rvGrid.setPadding((hasSidebar ? 0 : leftInset) + basePaddingH, rvGrid.getPaddingTop(), rightInset + basePaddingH, finalBottom);
+                int basePaddingH = (int) ((isCompact ? 4 : (isEditorial ? 12 : (isShelf ? 6 : 8))) * density);
+                int basePaddingTop = (int) ((isCompact ? 4 : (isEditorial ? 10 : (isShelf ? 8 : 6))) * density);
+                rvGrid.setPadding((hasSidebar ? 0 : leftInset) + basePaddingH, basePaddingTop, rightInset + basePaddingH, finalBottom);
             }
             if (scrollSettingsView != null && !id.shisen.app.ui.player.PlayerKeys.isTv()) {
                 int settingsBottom = usesDedicatedBottomNav
@@ -1642,21 +1702,23 @@ public class MainActivity extends AppCompatActivity {
                     chip.setClickable(true);
                     id.shisen.app.util.TvFocusHelper.attachFocusScale(chip, 1.05f);
                     boolean selected = values[i].equals(current);
+                    int onAccent = AnimeThemeManager.getOnAccentTextColor(MainActivity.this);
                     AnimeThemeManager.applyBackgroundPreservingPadding(chip, AnimeThemeManager.createChipDrawable(MainActivity.this, selected));
-                    chip.setTextColor(selected ? 0xFF080C14 : 0xFF94A3B8);
+                    chip.setTextColor(selected ? onAccent : 0xFF94A3B8);
                     if (chip.getCompoundDrawables()[0] != null) {
-                        chip.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(selected ? 0xFF080C14 : 0xFF94A3B8));
+                        chip.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(selected ? onAccent : 0xFF94A3B8));
                     }
                     chip.setOnClickListener(v -> {
                         HapticHelper.performClick(v);
+                        int onAccentClick = AnimeThemeManager.getOnAccentTextColor(MainActivity.this);
                         for (int j = 0; j < ids.length; j++) {
                             TextView c = dialog.findViewById(ids[j]);
                             if (c != null) {
                                 boolean nowSel = (j == idx);
                                 AnimeThemeManager.applyBackgroundPreservingPadding(c, AnimeThemeManager.createChipDrawable(MainActivity.this, nowSel));
-                                c.setTextColor(nowSel ? 0xFF080C14 : 0xFF94A3B8);
+                                c.setTextColor(nowSel ? onAccentClick : 0xFF94A3B8);
                                 if (c.getCompoundDrawables()[0] != null) {
-                                    c.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(nowSel ? 0xFF080C14 : 0xFF94A3B8));
+                                    c.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(nowSel ? onAccentClick : 0xFF94A3B8));
                                 }
                             }
                         }
@@ -1975,7 +2037,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (isSelected) {
             chip.setBackground(AnimeThemeManager.createChipDrawable(this, true));
-            chip.setTextColor(0xFF080C14);
+            chip.setTextColor(AnimeThemeManager.getOnAccentTextColor(this));
             chip.setTypeface(null, android.graphics.Typeface.BOLD);
         } else {
             chip.setBackground(AnimeThemeManager.createChipDrawable(this, false));

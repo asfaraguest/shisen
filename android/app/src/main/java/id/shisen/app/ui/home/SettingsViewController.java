@@ -307,6 +307,7 @@ public class SettingsViewController {
         if (host == null || host.isFinishing() || host.isDestroyed()) return;
 
         View dialogView = LayoutInflater.from(host).inflate(R.layout.dialog_setting_option_picker, null);
+        AnimeThemeManager.applyCustomDialogTheme(dialogView, host);
         AlertDialog dialog = new AlertDialog.Builder(host)
                 .setView(dialogView)
                 .create();
@@ -533,6 +534,7 @@ public class SettingsViewController {
     private void showOptionPickerDialog(int titleRes, String[] titles, String[] descs, int[] colors,
                                         int selectedIdx, java.util.function.IntConsumer onPick) {
         View dialogView = LayoutInflater.from(host).inflate(R.layout.dialog_setting_option_picker, null);
+        AnimeThemeManager.applyCustomDialogTheme(dialogView, host);
         AlertDialog dialog = new AlertDialog.Builder(host).setView(dialogView).create();
         if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         TextView tvTitle = dialogView.findViewById(R.id.tv_option_picker_title);
@@ -618,6 +620,7 @@ public class SettingsViewController {
         final int[] subColors = {0xFF38BDF8, 0xFF10B981, 0xFFEF4444};
 
         View dialogView = LayoutInflater.from(host).inflate(R.layout.dialog_setting_option_picker, null);
+        AnimeThemeManager.applyCustomDialogTheme(dialogView, host);
         AlertDialog dialog = new AlertDialog.Builder(host)
                 .setView(dialogView)
                 .create();
@@ -1181,7 +1184,11 @@ public class SettingsViewController {
         if (tvTogglePromptIcon != null) tvTogglePromptIcon.setTextColor(accent);
         if (tvToggleSystemIcon != null) tvToggleSystemIcon.setTextColor(accent);
         if (btnResetPrompt != null) btnResetPrompt.setTextColor(accent);
-        if (btnAiSave != null) btnAiSave.setTextColor(AnimeThemeManager.getPrimaryButtonTextColor(host));
+        if (btnAiSave != null) {
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnAiSave, AnimeThemeManager.createFrostedGlassButtonDrawable(host, true, true));
+            btnAiSave.setTextColor(AnimeThemeManager.getPrimaryButtonTextColor(host));
+        }
     }
 
     private void applyDividerColorRecursive(View view, int dividerColor) {

@@ -385,7 +385,6 @@ public class DetailActivity extends AppCompatActivity {
             }
         }
         boolean aero = !id.shisen.app.ui.player.PlayerKeys.isTv() && AnimeThemeManager.isAeroTheme(this);
-        boolean darkInk = sao || tensura || classic || AnimeThemeManager.isCatppuccinTheme(this) || AnimeThemeManager.isYorhaTheme(this);
         if (ivBackdrop instanceof id.shisen.app.ui.widget.FadingPosterImageView) {
             ((id.shisen.app.ui.widget.FadingPosterImageView) ivBackdrop)
                     .setBottomFadeEnabled(scrim != null && (tensura || liquidGlass || aero), 0.44f);
@@ -503,7 +502,7 @@ public class DetailActivity extends AppCompatActivity {
         }
         if (btnBatchDownload != null) {
             btnBatchDownload.setBackgroundTintList(null);
-            btnBatchDownload.setCornerRadius(sao ? 0 : Math.round(15f * d));
+            btnBatchDownload.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 15f) * d));
             btnBatchDownload.setStrokeWidth(0);
             btnBatchDownload.setIconTint(android.content.res.ColorStateList.valueOf(accent));
             btnBatchDownload.setTextColor(ContextCompat.getColor(this, R.color.text_frost_bright));
@@ -768,7 +767,7 @@ public class DetailActivity extends AppCompatActivity {
         int brightText = ContextCompat.getColor(this, R.color.text_frost_bright);
         int subtleText = ContextCompat.getColor(this, R.color.text_frost_subtle);
         int gold = ContextCompat.getColor(this, R.color.star_gold);
-        float radiusDp = sao ? 0f : 12f;
+        float radiusDp = AnimeThemeManager.getThemeCornerRadiusDp(this, 12f);
 
         if (chipGroupMeta != null) {
             chipGroupMeta.removeAllViews();
@@ -874,15 +873,14 @@ public class DetailActivity extends AppCompatActivity {
         if (btnBookmark == null || anime == null) return;
         int accent = AnimeThemeManager.getPrimaryAccentColor(this);
         int fgColor = bookmarked ? accent : ContextCompat.getColor(this, R.color.text_frost_bright);
+        float d = getResources().getDisplayMetrics().density;
         btnBookmark.setBackgroundTintList(null);
-        if (AnimeThemeManager.isMobileSaoEnabled()) {
-            btnBookmark.setStateListAnimator(null);
-            if (btnBookmark instanceof com.google.android.material.button.MaterialButton) {
-                com.google.android.material.button.MaterialButton bmMb =
-                        (com.google.android.material.button.MaterialButton) btnBookmark;
-                bmMb.setCornerRadius(0);
-                bmMb.setStrokeWidth(0);
-            }
+        btnBookmark.setStateListAnimator(null);
+        if (btnBookmark instanceof com.google.android.material.button.MaterialButton) {
+            com.google.android.material.button.MaterialButton bmMb =
+                    (com.google.android.material.button.MaterialButton) btnBookmark;
+            bmMb.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 22f) * d));
+            bmMb.setStrokeWidth(0);
         }
         if (btnBookmark instanceof com.google.android.material.button.MaterialButton) {
             com.google.android.material.button.MaterialButton bmMb =
@@ -1235,7 +1233,7 @@ public class DetailActivity extends AppCompatActivity {
         int surface = AnimeThemeManager.getSurfaceColor(this);
         int border = AnimeThemeManager.getBorderColor(this);
 
-        float tabRadius = AnimeThemeManager.isMobileSaoEnabled() ? 0f : 8 * density;
+        float tabRadius = AnimeThemeManager.getThemeCornerRadiusDp(this, 8f) * density;
         android.graphics.drawable.GradientDrawable focused = new android.graphics.drawable.GradientDrawable();
         focused.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
         focused.setCornerRadius(tabRadius);

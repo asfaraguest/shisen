@@ -401,7 +401,8 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
         id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                 holder.tvRowNumber,
                 id.shisen.app.util.AnimeThemeManager.createPillDrawable(
-                        context, badgeFill, badgeStroke, 1f, sao ? 0f : 8f));
+                        context, badgeFill, badgeStroke, 1f,
+                        id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(context, 8f)));
 
         String rawTitle = ep.title != null ? ep.title.trim() : "";
         boolean hasDescriptiveTitle = !rawTitle.isEmpty()
@@ -479,7 +480,7 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
                                     id.shisen.app.util.AnimeThemeManager.withAlpha(pillColor, 0x22),
                                     id.shisen.app.util.AnimeThemeManager.withAlpha(pillColor, 0x66),
                                     0.8f,
-                                    sao ? 0f : 10f));
+                                    id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(context, 10f)));
                     holder.tvRowPill.setVisibility(View.VISIBLE);
                 } else {
                     holder.tvRowPill.setVisibility(View.GONE);

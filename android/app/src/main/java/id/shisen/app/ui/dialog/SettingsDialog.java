@@ -333,7 +333,10 @@ public class SettingsDialog {
 
         if (!sao) {
             Button btnSave = root.findViewById(R.id.btn_settings_save_ai);
-            if (btnSave != null) btnSave.setBackgroundTintList(accentTint);
+            if (btnSave != null) {
+                btnSave.setBackgroundTintList(accentTint);
+                btnSave.setTextColor(AnimeThemeManager.getPrimaryButtonTextColor(activity));
+            }
 
             Button btnClear = root.findViewById(R.id.btn_settings_clear_ai);
             if (btnClear instanceof com.google.android.material.button.MaterialButton) {

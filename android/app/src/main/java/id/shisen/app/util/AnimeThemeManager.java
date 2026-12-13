@@ -1318,6 +1318,27 @@ public class AnimeThemeManager {
         GradientDrawable flatGlass = new GradientDrawable();
         flatGlass.setShape(GradientDrawable.RECTANGLE);
         flatGlass.setCornerRadius(r);
+        if (isAeroTheme(context)) {
+            int[] bgColors = isCurrent
+                    ? new int[]{withAlpha(blendArgb(surface, accent, 0.42f), 0xCC), withAlpha(surface, 0xB8)}
+                    : (isWatched
+                    ? new int[]{withAlpha(blendArgb(surface, hpGreen, 0.18f), 0xA8), withAlpha(surface, 0x8F)}
+                    : new int[]{0x990E476E, 0x78082D47});
+            return wrapRipple(buildAeroGelLayer(r, bgColors, strokePx, isCurrent ? accent : (isWatched ? withAlpha(hpGreen, 0x80) : 0x8CE0F7FF)),
+                    withAlpha(accent, 0x40), r);
+        }
+        if (isLiquidGlassTheme(context)) {
+            int[] bgColors = isCurrent
+                    ? new int[]{withAlpha(blendArgb(surface, accent, 0.35f), 0xB8), withAlpha(surface, 0x8C)}
+                    : (isWatched
+                    ? new int[]{withAlpha(blendArgb(surface, hpGreen, 0.14f), 0x8A), withAlpha(surface, 0x73)}
+                    : new int[]{0x6B121E33, 0x520B1424});
+            return wrapRipple(buildGlassLayer(r, bgColors, strokePx, isCurrent ? accent : (isWatched ? withAlpha(hpGreen, 0x80) : 0x59FFFFFF)),
+                    withAlpha(accent, 0x38), r);
+        }
+        if (!isCurrent && !isWatched && (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context))) {
+            strokeColor = getBorderColor(context);
+        }
         flatGlass.setColor(fillColor);
         flatGlass.setStroke(strokePx, strokeColor);
         return wrapRipple(flatGlass, withAlpha(accent, 0x38), r);
@@ -2135,6 +2156,15 @@ public class AnimeThemeManager {
                     0xB3FFFFFF
             );
         }
+        if (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context)) {
+            float rDp = getThemeCornerRadiusDp(context, 18f);
+            return createPillDrawable(
+                    context,
+                    getVoidColor(context),
+                    getPrimaryAccentColor(context),
+                    isMangaInkTheme(context) ? 1.4f : 1.2f,
+                    rDp);
+        }
         int accent = getPrimaryAccentColor(context);
         int surface = getSurfaceColor(context);
 
@@ -2725,8 +2755,9 @@ public class AnimeThemeManager {
             );
         }
         if (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context)) {
-            float rDp = isCatppuccinTheme(context) ? 0f : (isMangaInkTheme(context) ? 2f : 4f);
-            return createPillDrawable(context, withAlpha(getVoidColor(context), 0xDE), getBorderColor(context), 1f, rDp);
+            float rDp = getThemeCornerRadiusDp(context, 4f);
+            int fill = isYorhaTheme(context) ? withAlpha(getSurfaceColor(context), 0xE8) : withAlpha(getVoidColor(context), 0xDE);
+            return createPillDrawable(context, fill, getBorderColor(context), isMangaInkTheme(context) ? 1.3f : 1f, rDp);
         }
         return createPillDrawable(context, withAlpha(getVoidColor(context), 0xCC), getBorderColor(context), 1f, 6f);
     }
@@ -2734,7 +2765,7 @@ public class AnimeThemeManager {
     public static Drawable createDialogItemSelectorDrawable(Context context) {
         int accent = getPrimaryAccentColor(context);
         float d = density(context);
-        float r = (isMobileSaoEnabled() || isCatppuccinTheme(context)) ? 0f : 10f * d;
+        float r = getThemeCornerRadiusDp(context, 10f) * d;
         StateListDrawable sld = new StateListDrawable();
 
         GradientDrawable pressed = new GradientDrawable();

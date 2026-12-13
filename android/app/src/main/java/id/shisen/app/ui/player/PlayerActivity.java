@@ -652,7 +652,7 @@ public class PlayerActivity extends AppCompatActivity {
                     mb.setStateListAnimator(null);
                     AnimeThemeManager.applyBackgroundPreservingPadding(
                             mb, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false));
-                } else if (liquidGlass || tensura) {
+                } else if (liquidGlass || tensura || aero) {
                     mb.setBackgroundTintList(null);
                     mb.setCornerRadius((int) (17f * d));
                     mb.setStrokeWidth(0);
@@ -660,6 +660,7 @@ public class PlayerActivity extends AppCompatActivity {
                     AnimeThemeManager.applyBackgroundPreservingPadding(
                             mb, AnimeThemeManager.createMobileGlassEpisodeTileDrawable(this, false, false));
                 } else {
+                    mb.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 17f) * d));
                     mb.setBackgroundTintList(elevatedTint);
                     mb.setStrokeColor(borderTint);
                 }
@@ -675,7 +676,15 @@ public class PlayerActivity extends AppCompatActivity {
                 mb.setStateListAnimator(null);
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         mb, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false));
+            } else if (liquidGlass || tensura || aero) {
+                mb.setBackgroundTintList(null);
+                mb.setCornerRadius((int) (17f * d));
+                mb.setStrokeWidth(0);
+                mb.setStateListAnimator(null);
+                AnimeThemeManager.applyBackgroundPreservingPadding(
+                        mb, AnimeThemeManager.createMobileGlassEpisodeTileDrawable(this, false, false));
             } else {
+                mb.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 17f) * d));
                 mb.setBackgroundTintList(ColorStateList.valueOf(surface));
                 mb.setStrokeColor(borderTint);
             }
@@ -689,7 +698,7 @@ public class PlayerActivity extends AppCompatActivity {
                 mb.setStateListAnimator(null);
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         mb, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, true));
-            } else if (liquidGlass || tensura) {
+            } else if (liquidGlass || tensura || aero) {
                 mb.setBackgroundTintList(null);
                 mb.setCornerRadius((int) (17f * d));
                 mb.setStrokeWidth(0);
@@ -697,6 +706,7 @@ public class PlayerActivity extends AppCompatActivity {
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         mb, AnimeThemeManager.createMobileGlassEpisodeTileDrawable(this, true, false));
             } else {
+                mb.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 17f) * d));
                 mb.setBackgroundTintList(ColorStateList.valueOf(ColorUtils.blendARGB(voidColor, accent, 0.16f)));
                 mb.setStrokeColor(accentTint);
             }
@@ -704,7 +714,7 @@ public class PlayerActivity extends AppCompatActivity {
             mb.setTextColor(accent);
         }
 
-        float hudRadius = sao ? 0f : 20f;
+        float hudRadius = AnimeThemeManager.getThemeCornerRadiusDp(this, 20f);
         int hudStroke = sao ? AnimeThemeManager.withAlpha(border, 0x99) : AnimeThemeManager.withAlpha(accent, 0x4D);
         int hudFill = AnimeThemeManager.withAlpha(sao ? surface : voidColor, sao ? 0xE6 : 0xCC);
         if (hudHoldSpeed != null) {
@@ -736,7 +746,7 @@ public class PlayerActivity extends AppCompatActivity {
             AnimeThemeManager.applyBackgroundPreservingPadding(layoutBuffering,
                     AnimeThemeManager.createPillDrawable(
                             this, hudFill, AnimeThemeManager.withAlpha(sao ? border : accent, sao ? 0x99 : 0x33),
-                            1f, sao ? 0f : 16f));
+                            1f, AnimeThemeManager.getThemeCornerRadiusDp(this, 16f)));
         }
         if (pbBuffering != null) pbBuffering.setIndeterminateTintList(accentTint);
         if (tvBufferingText != null) tvBufferingText.setTextColor(accent);
@@ -754,6 +764,7 @@ public class PlayerActivity extends AppCompatActivity {
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         mb, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, true));
             } else {
+                mb.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 20f) * d));
                 mb.setBackgroundTintList(ColorStateList.valueOf(AnimeThemeManager.withAlpha(voidColor, 0xD9)));
                 mb.setStrokeColor(accentTint);
             }

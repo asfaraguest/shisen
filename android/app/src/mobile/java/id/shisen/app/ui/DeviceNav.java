@@ -367,7 +367,11 @@ public final class DeviceNav {
 
         float d = host.getResources().getDisplayMetrics().density;
         int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
-        int inactiveColor = ContextCompat.getColor(host, R.color.text_frost_subtle);
+        boolean isAero = id.shisen.app.util.AnimeThemeManager.isAeroTheme(host);
+        boolean isLiquidGlass = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host);
+        int inactiveColor = (isAero || isLiquidGlass)
+                ? 0xFFCFE6F7
+                : ContextCompat.getColor(host, R.color.text_frost_subtle);
         boolean moreTabActive = isFoldedMenuOpen
                 || currentTab == MainActivity.MainTab.AIRING
                 || currentTab == MainActivity.MainTab.RIWAYAT
@@ -396,7 +400,10 @@ public final class DeviceNav {
                 }
             }
             if (icons[i] != null) {
-                icons[i].setImageTintList(android.content.res.ColorStateList.valueOf(isActive ? accent : inactiveColor));
+                int iconTint = isActive
+                        ? ((isShelf && (isAero || isLiquidGlass)) ? 0xFFF0FAFF : accent)
+                        : inactiveColor;
+                icons[i].setImageTintList(android.content.res.ColorStateList.valueOf(iconTint));
                 ViewGroup.LayoutParams iconLp = icons[i].getLayoutParams();
                 if (isShelf && isActive) {
                     int w = Math.round(46f * d);
@@ -424,7 +431,7 @@ public final class DeviceNav {
                 labels[i].setTextColor(isActive ? accent : inactiveColor);
                 labels[i].setTypeface(null, isActive ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
                 labels[i].setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, isCompact ? 9.5f : 10f);
-                labels[i].setLetterSpacing(isEditorial ? 0.04f : (isShelf ? 0.01f : 0f));
+                labels[i].setLetterSpacing(isEditorial ? 0.06f : (isShelf ? 0.02f : 0f));
             }
         }
     }
@@ -577,6 +584,7 @@ public final class DeviceNav {
         };
 
         int activeColor = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
+        int activeTextColor = id.shisen.app.util.AnimeThemeManager.isAeroTheme(host) ? 0xFFF0FAFF : activeColor;
         int inactiveColor = ContextCompat.getColor(host, R.color.text_frost_bright);
 
         boolean collapsedSidebar = (layoutSideRail != null && scrollSidebarMenu != null);
@@ -622,7 +630,7 @@ public final class DeviceNav {
             if (!collapsedSidebar || items[i] == host.menuItemSettings) {
                 tintMenuIcon(items[i], activeColor, isActive);
             }
-            titles[i].setTextColor(isActive ? activeColor : inactiveColor);
+            titles[i].setTextColor(isActive ? activeTextColor : inactiveColor);
             titles[i].setTypeface(null, isActive ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         }
 

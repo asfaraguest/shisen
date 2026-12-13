@@ -527,12 +527,7 @@ public class SurpriseCardDialog {
         AnimeThemeManager.applyBackgroundPreservingPadding(
                 btn, AnimeThemeManager.createFrostedGlassButtonDrawable(context, isPrimary, isActive));
         if (isPrimary) {
-            boolean darkInk = AnimeThemeManager.isMobileSaoEnabled()
-                    || AnimeThemeManager.isCatppuccinTheme(context)
-                    || AnimeThemeManager.isTensuraTheme(context)
-                    || AnimeThemeManager.isClassicTheme(context)
-                    || AnimeThemeManager.isYorhaTheme(context);
-            btn.setTextColor(darkInk ? 0xFF080C14 : 0xFFFFFFFF);
+            btn.setTextColor(AnimeThemeManager.getPrimaryButtonTextColor(context));
         } else {
             btn.setTextColor(0xFFF1F5F9);
         }

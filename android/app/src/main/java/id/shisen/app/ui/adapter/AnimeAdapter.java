@@ -490,6 +490,12 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
             } else if (tensura || liquidGlass || aero || isTv) {
                 holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createFrostedHeroBottomScrimDrawable());
+            } else if (catppuccin || yorha || mangaInk) {
+                holder.viewHeroScrim.setBackground(new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0x00000000,
+                                id.shisen.app.util.AnimeThemeManager.withAlpha(surface, 0x8C),
+                                id.shisen.app.util.AnimeThemeManager.withAlpha(surface, 0xEB)}));
             } else {
                 holder.viewHeroScrim.setBackgroundResource(R.drawable.bg_hero_gradient_scrim);
             }
@@ -504,8 +510,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         if (holder.tvHeroGenres != null) {
             holder.tvHeroGenres.setTextColor(tensura ? 0xFF7DD3FC : accent);
         }
-        boolean darkInkPrimary = sao || tensura || classic || catppuccin || yorha;
-        int playFgColor = darkInkPrimary ? 0xFF051224 : 0xFFF0FAFF;
+        int playFgColor = id.shisen.app.util.AnimeThemeManager.getPrimaryButtonTextColor(context);
         if (holder.btnHeroPlay != null) {
             if (holder.btnHeroPlay instanceof com.google.android.material.button.MaterialButton) {
                 com.google.android.material.button.MaterialButton playMb =
@@ -515,7 +520,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 playMb.setIconPadding(Math.round(6f * d));
                 playMb.setIconGravity(com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START);
                 playMb.setIconTint(android.content.res.ColorStateList.valueOf(playFgColor));
-                playMb.setCornerRadius((sao || catppuccin) ? 0 : Math.round((mangaInk ? 2f : (yorha ? 4f : 22f)) * d));
+                playMb.setCornerRadius(Math.round(id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(context, 22f) * d));
                 playMb.setStrokeWidth(0);
             }
             holder.btnHeroPlay.setBackgroundTintList(null);
