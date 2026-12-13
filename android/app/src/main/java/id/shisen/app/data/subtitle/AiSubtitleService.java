@@ -1089,12 +1089,23 @@ Output:
             }
 
             String t = m.group(2).trim();
-            if (t.contains("||")) {
-                t = t.substring(t.lastIndexOf("||") + 2).trim();
+            int dblIdx = t.lastIndexOf("||");
+            if (dblIdx >= 0) {
+                String left = t.substring(0, dblIdx).trim();
+                String right = t.substring(dblIdx + 2).trim();
+                t = (right.isEmpty() || (!left.isEmpty()
+                        && SmartLexicon.isLikelyUntranslatedEnglish("", right)
+                        && !SmartLexicon.isLikelyUntranslatedEnglish("", left)))
+                        ? left : right;
             } else if (t.contains("|") || t.contains("｜")) {
                 String[] parts = t.split("[|｜]");
                 if (parts.length >= 2) {
-                    t = parts[parts.length - 1].trim();
+                    String left = parts[0].trim();
+                    String right = parts[parts.length - 1].trim();
+                    t = (right.isEmpty() || (!left.isEmpty()
+                            && SmartLexicon.isLikelyUntranslatedEnglish("", right)
+                            && !SmartLexicon.isLikelyUntranslatedEnglish("", left)))
+                            ? left : right;
                 }
             }
             t = TLC_PREFIX_PATTERN.matcher(t).replaceFirst("").trim();
@@ -1166,7 +1177,7 @@ Output:
         File cacheDir = new File(context.getCacheDir(), "sub_cache");
         if (!cacheDir.exists()) cacheDir.mkdirs();
         String promptHash = sha1(customPrompt != null ? customPrompt.trim() : "");
-        String cacheKey = sha1(sourceIdentifier + "|" + effectiveModel + "|" + promptHash + "_instant_ai_id_v7");
+        String cacheKey = sha1(sourceIdentifier + "|" + effectiveModel + "|" + promptHash + "_instant_ai_id_v8");
         return new File(cacheDir, cacheKey + ".json");
     }
 
@@ -1771,17 +1782,30 @@ Output:
                 untranslated++;
             }
         }
-        return (untranslated * 100 / Math.max(1, limit)) > 25;
+        return (untranslated * 100 / Math.max(1, limit)) > 10;
     }
 
     static String stripTrailingSourceEcho(String translated, String srcLine) {
         if (translated == null || srcLine == null || srcLine.isEmpty()) return translated != null ? translated : "";
         String t = translated.trim();
+        int arrowIdx = t.indexOf(" -> ");
+        if (arrowIdx < 0) arrowIdx = t.indexOf(" => ");
+        if (arrowIdx > 0) {
+            String left = t.substring(0, arrowIdx).trim();
+            String right = t.substring(arrowIdx + 4).trim();
+            if (!right.isEmpty()
+                    && (left.equalsIgnoreCase(srcLine.trim()) || SmartLexicon.isLikelyUntranslatedEnglish(srcLine, left))
+                    && !SmartLexicon.isLikelyUntranslatedEnglish(srcLine, right)) {
+                t = right;
+            }
+        }
         if (t.endsWith(")")) {
             int openIdx = t.lastIndexOf('(');
             if (openIdx > 0) {
                 String inner = t.substring(openIdx + 1, t.length() - 1).trim();
-                if (inner.equalsIgnoreCase(srcLine.trim()) || SmartLexicon.isLikelyUntranslatedEnglish(srcLine, inner)) {
+                if (inner.equalsIgnoreCase(srcLine.trim())
+                        || SmartLexicon.isLikelyUntranslatedEnglish(srcLine, inner)
+                        || SmartLexicon.isLikelyUntranslatedEnglish(inner, inner)) {
                     String prefix = t.substring(0, openIdx).trim();
                     if (!prefix.isEmpty()) return prefix;
                 }

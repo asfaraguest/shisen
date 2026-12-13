@@ -217,11 +217,7 @@ public class DownloadSelectionDialog {
 
     private static RadioGroup setupQualityGroupAndTheme(Activity activity, View view, AlertDialog dialog) {
         int accent = AnimeThemeManager.getPrimaryAccentColor(activity);
-        int confirmFg = (AnimeThemeManager.isMobileSaoEnabled()
-                || AnimeThemeManager.isTensuraTheme(activity)
-                || AnimeThemeManager.isClassicTheme(activity)
-                || AnimeThemeManager.isCatppuccinTheme(activity)
-                || AnimeThemeManager.isYorhaTheme(activity)) ? 0xFF051224 : Color.WHITE;
+        int confirmFg = AnimeThemeManager.getPrimaryButtonTextColor(activity);
 
         TextView scopeHeader = view.findViewById(R.id.tv_batch_scope_header);
         TextView qualityHeader = view.findViewById(R.id.tv_batch_quality_header);

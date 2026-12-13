@@ -578,6 +578,8 @@ public class PlayerActivity extends AppCompatActivity {
         boolean sao = AnimeThemeManager.isMobileSaoEnabled();
         boolean tensura = AnimeThemeManager.isTensuraTheme(this);
         boolean liquidGlass = AnimeThemeManager.isLiquidGlassTheme(this);
+        boolean aero = AnimeThemeManager.isAeroTheme(this);
+        boolean translucentTheme = tensura || liquidGlass || aero;
         float d = getResources().getDisplayMetrics().density;
 
         View playerRoot = findViewById(R.id.layout_player_root);
@@ -592,24 +594,23 @@ public class PlayerActivity extends AppCompatActivity {
         if (layoutPortraitBottom != null) {
             if (sao) {
                 layoutPortraitBottom.setBackground(AnimeThemeManager.createSaoCanvasDrawable(this));
-            } else if (tensura || liquidGlass) {
+            } else if (translucentTheme) {
                 layoutPortraitBottom.setBackground(new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                         new int[]{AnimeThemeManager.withAlpha(voidColor, 0x80), AnimeThemeManager.withAlpha(voidColor, 0xE6)}));
             } else {
-                // Shisen Classic: gradasi malam dingin berdimensi tanpa menimpa rasa aplikasi
                 layoutPortraitBottom.setBackground(new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                         new int[]{surface, voidColor}));
             }
         }
         if (layoutPortraitHeaderCard != null) {
-            int topColor = (tensura || liquidGlass)
+            int topColor = translucentTheme
                     ? AnimeThemeManager.withAlpha(surface, liquidGlass ? 0x7A : 0xB8)
                     : surface;
             int bottomColor = sao
                     ? 0x00111317
-                    : ((tensura || liquidGlass)
+                    : (translucentTheme
                         ? AnimeThemeManager.withAlpha(voidColor, 0x33)
                         : AnimeThemeManager.withAlpha(voidColor, 0xF2));
             AnimeThemeManager.applyBackgroundPreservingPadding(
@@ -626,7 +627,7 @@ public class PlayerActivity extends AppCompatActivity {
                     new int[]{0x00000000, midColor, 0x00000000}));
         }
         if (cardPortraitPoster != null) {
-            cardPortraitPoster.setRadius(sao ? 0f : (liquidGlass ? 10f * d : 8f * d));
+            cardPortraitPoster.setRadius(AnimeThemeManager.getThemeCornerRadiusDp(this, (liquidGlass || aero) ? 10f : 8f) * d);
             cardPortraitPoster.setStrokeColor(AnimeThemeManager.withAlpha(accent, 0x4D));
         }
         if (cardPortraitSynopsis != null) {
@@ -5155,6 +5156,11 @@ public class PlayerActivity extends AppCompatActivity {
             return;
         }
         isActivityRunning = true;
+        if (player == null && anime != null && currentIndex >= 0 && currentIndex < episodeList.size()) {
+            long resumeMs = Math.max(0L, PlaybackDataHolder.getPositionMs());
+            setupPlayer();
+            playEpisodeWithServer(currentIndex, preferredServer, resumeMs);
+        }
         updateOrientationLayout(getResources().getConfiguration().orientation);
         View root = findViewById(R.id.layout_player_root);
         if (root != null) {
@@ -5238,6 +5244,9 @@ public class PlayerActivity extends AppCompatActivity {
             try {
                 stopService(new Intent(PlayerActivity.this, PlaybackService.class));
             } catch (Throwable ignored) {}
+            if (playerView != null) {
+                playerView.setPlayer(null);
+            }
             try {
                 player.release();
             } catch (Throwable ignored) {}
@@ -5363,6 +5372,9 @@ public class PlayerActivity extends AppCompatActivity {
         if (player.isPlaying()) {
             player.pause();
         } else {
+            if (player.getPlaybackState() == Player.STATE_IDLE) {
+                player.prepare();
+            }
             player.play();
         }
     }

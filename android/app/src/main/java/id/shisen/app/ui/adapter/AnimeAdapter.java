@@ -473,10 +473,10 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         }
         if (holder.ivHeroBackdrop instanceof id.shisen.app.ui.widget.FadingPosterImageView) {
             ((id.shisen.app.ui.widget.FadingPosterImageView) holder.ivHeroBackdrop)
-                    .setBottomFadeEnabled(tensura || liquidGlass || isTv, isTv ? 0.36f : 0.42f);
+                    .setBottomFadeEnabled(tensura || liquidGlass || aero || isTv, isTv ? 0.36f : 0.42f);
         }
         if (holder.viewHeroScrimHorizontal != null) {
-            if (tensura || liquidGlass || isTv) {
+            if (tensura || liquidGlass || aero || isTv) {
                 holder.viewHeroScrimHorizontal.setBackground(
                         id.shisen.app.util.AnimeThemeManager.createTensuraHeroHorizontalScrimDrawable());
                 holder.viewHeroScrimHorizontal.setVisibility(View.VISIBLE);
@@ -488,7 +488,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             holder.viewHeroScrim.setVisibility(View.VISIBLE);
             if (sao) {
                 holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
-            } else if (tensura || liquidGlass || isTv) {
+            } else if (tensura || liquidGlass || aero || isTv) {
                 holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createFrostedHeroBottomScrimDrawable());
             } else {
                 holder.viewHeroScrim.setBackgroundResource(R.drawable.bg_hero_gradient_scrim);

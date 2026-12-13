@@ -461,12 +461,15 @@ public class AiSubtitleServiceTest {
         assertTrue(AiSubtitleService.isTlcNoopOk("TIDAK ADA"));
         assertFalse(AiSubtitleService.isTlcNoopOk("1|Halo"));
 
-        String tlcOut = "1|How are you? || Kamu gimana?\n2|[FINAL] Baik.\n3|DRAFT: Ayo!\n4|-> Siap, Tuan!";
+        String tlcOut = "1|How are you? || Kamu gimana?\n2|[FINAL] Baik.\n3|DRAFT: Ayo!\n4|-> Siap, Tuan!\n5|Aku sudah siap! || I am ready!";
         java.util.Map<Integer, String> parsed = AiSubtitleService.parseIdLines(tlcOut, 5);
         assertEquals("Kamu gimana?", parsed.get(1));
         assertEquals("Baik.", parsed.get(2));
         assertEquals("Ayo!", parsed.get(3));
         assertEquals("Siap, Tuan!", parsed.get(4));
+        assertEquals("Aku sudah siap!", parsed.get(5));
+        assertEquals("Aku sudah siap!", AiSubtitleService.stripTrailingSourceEcho("I am ready! -> Aku sudah siap!", "I am ready!"));
+        assertEquals("Aku sudah siap!", AiSubtitleService.stripTrailingSourceEcho("Aku sudah siap! (I am ready)", "I am ready, let's go!"));
     }
 
     @Test

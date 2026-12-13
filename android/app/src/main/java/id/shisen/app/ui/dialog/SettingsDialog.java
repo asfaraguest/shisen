@@ -209,7 +209,7 @@ public class SettingsDialog {
         boolean isJa = LocaleHelper.LANG_JA.equalsIgnoreCase(active);
         boolean isEs = LocaleHelper.LANG_ES.equalsIgnoreCase(active);
 
-        int selectedColor = Color.parseColor("#080C14");
+        int selectedColor = AnimeThemeManager.getOnAccentTextColor(activity);
         int normalColor = ContextCompat.getColor(activity, R.color.text_frost_bright);
 
         TextView[] chips = {btnLangId, btnLangEn, btnLangJa, btnLangEs};
@@ -620,7 +620,7 @@ public class SettingsDialog {
         AnimeThemeManager.applyBackgroundPreservingPadding(
                 chip, AnimeThemeManager.createChipDrawable(context, isSelected));
         if (isSelected) {
-            chip.setTextColor(Color.parseColor("#080C14"));
+            chip.setTextColor(AnimeThemeManager.getOnAccentTextColor(context));
         } else {
             chip.setTextColor(ContextCompat.getColor(context, R.color.text_frost_bright));
         }

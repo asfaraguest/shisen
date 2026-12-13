@@ -446,7 +446,8 @@ public final class DeviceNav {
             if (tvKanji != null) tvKanji.setVisibility(View.GONE);
         }
         if (railDividerSettings != null) {
-            railDividerSettings.setBackgroundColor(id.shisen.app.util.AnimeThemeManager.getSaoHairlineColor());
+            railDividerSettings.setBackgroundColor(
+                    id.shisen.app.util.AnimeThemeManager.getBottomDockDividerColor(host));
         }
         if (layoutFoldedMenu != null) {
             android.graphics.drawable.Drawable panelBg =

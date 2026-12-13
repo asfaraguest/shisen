@@ -8,6 +8,18 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.RadialGradient;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
@@ -131,27 +143,77 @@ public class SurpriseCardDialog {
         }
 
         int accent = AnimeThemeManager.getPrimaryAccentColor(context);
-        AnimeThemeManager.applyCustomDialogTheme(root, context);
+        int secondary = AnimeThemeManager.getSecondaryAccentColor(context);
+        int surface = AnimeThemeManager.getSurfaceColor(context);
+        int border = AnimeThemeManager.getBorderColor(context);
+        int voidColor = AnimeThemeManager.getVoidColor(context);
+        boolean glossy = AnimeThemeManager.isAeroTheme(context) || AnimeThemeManager.isLiquidGlassTheme(context);
+
+        if (btnClose != null) {
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnClose, AnimeThemeManager.createFrostedIconButtonDrawable(context));
+            btnClose.setImageTintList(ColorStateList.valueOf(0xFFF1F5F9));
+        }
+
         TextView tvHeader = root.findViewById(R.id.tv_surprise_header);
         if (tvHeader != null) tvHeader.setTextColor(accent);
+        if (tvMeta != null) tvMeta.setTextColor(accent);
+        if (tvStatus != null) {
+            tvStatus.setTextColor(AnimeThemeManager.blendArgb(0xFFF1F5F9, accent, 0.25f));
+        }
+
+        View viewGlow = root.findViewById(R.id.view_surprise_glow);
+        if (viewGlow != null) {
+            GradientDrawable glow = new GradientDrawable();
+            glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+            glow.setGradientRadius(165f * density);
+            glow.setColors(new int[]{AnimeThemeManager.withAlpha(accent, 0x3A), 0x00000000});
+            viewGlow.setBackground(glow);
+        }
+
+        View viewScrim = root.findViewById(R.id.view_surprise_scrim);
+        if (viewScrim != null) {
+            viewScrim.setBackground(new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0x00000000, AnimeThemeManager.withAlpha(voidColor, 0x99), AnimeThemeManager.withAlpha(voidColor, 0xF2)}
+            ));
+        }
+
+        if (viewShimmer != null) {
+            int shimmerMid = AnimeThemeManager.withAlpha(AnimeThemeManager.blendArgb(0xFFFFFFFF, accent, 0.35f), 0x4C);
+            viewShimmer.setBackground(new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{0x00FFFFFF, shimmerMid, 0x00FFFFFF}
+            ));
+        }
+
+        float cardRadiusPx = AnimeThemeManager.getThemeCornerRadiusDp(context, 16f) * density;
+        float backRadiusPx = AnimeThemeManager.getThemeCornerRadiusDp(context, 14f) * density;
         if (cardFrontFace instanceof androidx.cardview.widget.CardView) {
             androidx.cardview.widget.CardView cv = (androidx.cardview.widget.CardView) cardFrontFace;
-            cv.setCardBackgroundColor(AnimeThemeManager.getSurfaceColor(context));
-            cv.setRadius(AnimeThemeManager.getThemeCornerRadiusDp(context, 16f) * density);
+            cv.setCardBackgroundColor(surface);
+            cv.setRadius(cardRadiusPx);
         }
-        if (btnWatch != null) {
-            btnWatch.setBackgroundTintList(null);
-            AnimeThemeManager.applyBackgroundPreservingPadding(
-                    btnWatch, AnimeThemeManager.createFrostedGlassButtonDrawable(context, true, true));
+
+        ImageView ivFrontFrame = root.findViewById(R.id.iv_card_front_frame);
+        if (ivFrontFrame != null) {
+            ivFrontFrame.setImageDrawable(new ThemedCardDrawable(
+                    false, density, cardRadiusPx, accent, secondary, surface, border, voidColor, glossy));
         }
-        if (btnDetail != null) {
-            AnimeThemeManager.applyBackgroundPreservingPadding(
-                    btnDetail, AnimeThemeManager.createFrostedGlassButtonDrawable(context, false, true));
+        if (ivBackFace != null) {
+            ivBackFace.setImageDrawable(new ThemedCardDrawable(
+                    true, density, backRadiusPx, accent, secondary, surface, border, voidColor, glossy));
         }
-        if (btnDrawAgain != null) {
-            AnimeThemeManager.applyBackgroundPreservingPadding(
-                    btnDrawAgain, AnimeThemeManager.createFrostedGlassButtonDrawable(context, false, false));
+        for (ImageView deckCard : deckCards) {
+            if (deckCard != null) {
+                deckCard.setImageDrawable(new ThemedCardDrawable(
+                        true, density, backRadiusPx, accent, secondary, surface, border, voidColor, glossy));
+            }
         }
+
+        applyThemedButton(btnWatch, true, true, density);
+        applyThemedButton(btnDetail, false, true, density);
+        applyThemedButton(btnDrawAgain, false, false, density);
 
         if (btnClose != null) {
             btnClose.setOnClickListener(v -> {
@@ -450,5 +512,200 @@ public class SurpriseCardDialog {
             activeAnimatorSet = null;
         }
         setHardwareLayer(false);
+    }
+
+    private void applyThemedButton(Button btn, boolean isPrimary, boolean isActive, float density) {
+        if (btn == null) return;
+        btn.setBackgroundTintList(null);
+        btn.setStateListAnimator(null);
+        if (btn instanceof com.google.android.material.button.MaterialButton) {
+            com.google.android.material.button.MaterialButton mb =
+                    (com.google.android.material.button.MaterialButton) btn;
+            mb.setStrokeWidth(0);
+            mb.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(context, 20f) * density));
+        }
+        AnimeThemeManager.applyBackgroundPreservingPadding(
+                btn, AnimeThemeManager.createFrostedGlassButtonDrawable(context, isPrimary, isActive));
+        if (isPrimary) {
+            boolean darkInk = AnimeThemeManager.isMobileSaoEnabled()
+                    || AnimeThemeManager.isCatppuccinTheme(context)
+                    || AnimeThemeManager.isTensuraTheme(context)
+                    || AnimeThemeManager.isClassicTheme(context)
+                    || AnimeThemeManager.isYorhaTheme(context);
+            btn.setTextColor(darkInk ? 0xFF080C14 : 0xFFFFFFFF);
+        } else {
+            btn.setTextColor(0xFFF1F5F9);
+        }
+    }
+
+    /** Drawable prosedural untuk bagian belakang & bingkai depan kartu agar mengikuti seluruh tema aktif. */
+    private static final class ThemedCardDrawable extends Drawable {
+        private final boolean isBack;
+        private final float d;
+        private final float radius;
+        private final int accent;
+        private final int secondary;
+        private final int surface;
+        private final int border;
+        private final int voidColor;
+        private final boolean glossy;
+        private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF rect = new RectF();
+        private final Path path = new Path();
+
+        ThemedCardDrawable(boolean isBack, float density, float radius, int accent,
+                           int secondary, int surface, int border, int voidColor, boolean glossy) {
+            this.isBack = isBack;
+            this.d = density;
+            this.radius = radius;
+            this.accent = accent;
+            this.secondary = secondary;
+            this.surface = surface;
+            this.border = border;
+            this.voidColor = voidColor;
+            this.glossy = glossy;
+            strokePaint.setStyle(Paint.Style.STROKE);
+            strokePaint.setStrokeCap(Paint.Cap.ROUND);
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            Rect b = getBounds();
+            if (b.isEmpty()) return;
+            float w = b.width();
+            float h = b.height();
+            float cx = b.centerX();
+            float cy = b.centerY();
+
+            if (isBack) {
+                rect.set(b);
+                int topBg = AnimeThemeManager.blendArgb(voidColor, surface, 0.8f) | 0xFF000000;
+                int botBg = voidColor | 0xFF000000;
+                fillPaint.setShader(new LinearGradient(b.left, b.top, b.right, b.bottom,
+                        topBg, botBg, Shader.TileMode.CLAMP));
+                canvas.drawRoundRect(rect, radius, radius, fillPaint);
+
+                fillPaint.setShader(new RadialGradient(cx, cy, Math.max(w, h) * 0.45f,
+                        AnimeThemeManager.withAlpha(accent, 0x38), 0x00000000, Shader.TileMode.CLAMP));
+                canvas.drawRoundRect(rect, radius, radius, fillPaint);
+                fillPaint.setShader(null);
+
+                // Kisi berlian halus
+                strokePaint.setStrokeWidth(1f * d);
+                strokePaint.setColor(AnimeThemeManager.withAlpha(accent, 0x28));
+                drawDiamond(canvas, cx, cy, w * 0.40f, h * 0.42f);
+                drawDiamond(canvas, cx, cy, w * 0.30f, h * 0.34f);
+
+                // Bingkai luar & dalam
+                rect.set(b.left + 8f * d, b.top + 8f * d, b.right - 8f * d, b.bottom - 8f * d);
+                strokePaint.setStrokeWidth(1.6f * d);
+                strokePaint.setColor(AnimeThemeManager.withAlpha(secondary, 0xAA));
+                float rOuter = Math.max(0f, radius - 4f * d);
+                canvas.drawRoundRect(rect, rOuter, rOuter, strokePaint);
+
+                rect.set(b.left + 14f * d, b.top + 14f * d, b.right - 14f * d, b.bottom - 14f * d);
+                strokePaint.setStrokeWidth(0.9f * d);
+                strokePaint.setColor(AnimeThemeManager.withAlpha(border, 0xAA));
+                float rInner = Math.max(0f, rOuter - 3f * d);
+                canvas.drawRoundRect(rect, rInner, rInner, strokePaint);
+
+                drawCornerBrackets(canvas, b.left + 14f * d, b.top + 14f * d,
+                        b.right - 14f * d, b.bottom - 14f * d, 22f * d, 2.4f * d);
+
+                // Astrolab & emblem bintang 4-sudut pusat
+                strokePaint.setStrokeWidth(1.4f * d);
+                strokePaint.setColor(AnimeThemeManager.withAlpha(accent, 0x99));
+                canvas.drawCircle(cx, cy, w * 0.24f, strokePaint);
+                strokePaint.setStrokeWidth(0.9f * d);
+                strokePaint.setColor(0x66F8FAFC);
+                canvas.drawCircle(cx, cy, w * 0.18f, strokePaint);
+
+                strokePaint.setStrokeWidth(1.3f * d);
+                strokePaint.setColor(AnimeThemeManager.withAlpha(accent, 0x80));
+                canvas.drawLine(cx, cy - h * 0.26f, cx, cy - w * 0.14f, strokePaint);
+                canvas.drawLine(cx, cy + w * 0.14f, cx, cy + h * 0.26f, strokePaint);
+                canvas.drawLine(cx - w * 0.28f, cy, cx - w * 0.14f, cy, strokePaint);
+                canvas.drawLine(cx + w * 0.14f, cy, cx + w * 0.28f, cy, strokePaint);
+
+                drawFourPointStar(canvas, cx, cy, w * 0.16f, AnimeThemeManager.withAlpha(secondary, 0xE6));
+                drawFourPointStar(canvas, cx, cy, w * 0.08f, botBg);
+                fillPaint.setColor(0xFFFFFFFF);
+                canvas.drawCircle(cx, cy, 3.6f * d, fillPaint);
+
+                drawFourPointStar(canvas, cx, b.top + 44f * d, 9f * d, AnimeThemeManager.withAlpha(secondary, 0xCC));
+                drawFourPointStar(canvas, cx, b.bottom - 44f * d, 9f * d, AnimeThemeManager.withAlpha(secondary, 0xCC));
+            } else {
+                // Bingkai kartu depan
+                rect.set(b.left + 2f * d, b.top + 2f * d, b.right - 2f * d, b.bottom - 2f * d);
+                strokePaint.setStrokeWidth(2.0f * d);
+                strokePaint.setColor(AnimeThemeManager.withAlpha(secondary, 0xCC));
+                canvas.drawRoundRect(rect, radius, radius, strokePaint);
+
+                rect.set(b.left + 6f * d, b.top + 6f * d, b.right - 6f * d, b.bottom - 6f * d);
+                strokePaint.setStrokeWidth(0.9f * d);
+                strokePaint.setColor(AnimeThemeManager.withAlpha(border, 0x99));
+                float rInner = Math.max(0f, radius - 3f * d);
+                canvas.drawRoundRect(rect, rInner, rInner, strokePaint);
+
+                drawCornerBrackets(canvas, b.left + 6f * d, b.top + 6f * d,
+                        b.right - 6f * d, b.bottom - 6f * d, 20f * d, 2.8f * d);
+            }
+
+            if (glossy) {
+                rect.set(b.left, b.top, b.right, b.top + h * 0.45f);
+                fillPaint.setShader(new LinearGradient(b.left, b.top, b.left, rect.bottom,
+                        0x24FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+                canvas.drawRoundRect(rect, radius, radius, fillPaint);
+                fillPaint.setShader(null);
+            }
+        }
+
+        private void drawDiamond(Canvas canvas, float cx, float cy, float rx, float ry) {
+            path.reset();
+            path.moveTo(cx, cy - ry);
+            path.lineTo(cx + rx, cy);
+            path.lineTo(cx, cy + ry);
+            path.lineTo(cx - rx, cy);
+            path.close();
+            canvas.drawPath(path, strokePaint);
+        }
+
+        private void drawCornerBrackets(Canvas canvas, float l, float t, float r, float b, float len, float strokePx) {
+            strokePaint.setStrokeWidth(strokePx);
+            strokePaint.setColor(accent);
+            path.reset();
+            path.moveTo(l, t + len); path.lineTo(l, t); path.lineTo(l + len, t);
+            path.moveTo(r - len, t); path.lineTo(r, t); path.lineTo(r, t + len);
+            path.moveTo(l, b - len); path.lineTo(l, b); path.lineTo(l + len, b);
+            path.moveTo(r - len, b); path.lineTo(r, b); path.lineTo(r, b - len);
+            canvas.drawPath(path, strokePaint);
+        }
+
+        private void drawFourPointStar(Canvas canvas, float cx, float cy, float arm, int color) {
+            float waist = arm * 0.26f;
+            path.reset();
+            path.moveTo(cx, cy - arm);
+            path.lineTo(cx + waist, cy - waist);
+            path.lineTo(cx + arm, cy);
+            path.lineTo(cx + waist, cy + waist);
+            path.lineTo(cx, cy + arm);
+            path.lineTo(cx - waist, cy + waist);
+            path.lineTo(cx - arm, cy);
+            path.lineTo(cx - waist, cy - waist);
+            path.close();
+            fillPaint.setColor(color);
+            canvas.drawPath(path, fillPaint);
+        }
+
+        @Override public void setAlpha(int alpha) {
+            fillPaint.setAlpha(alpha);
+            strokePaint.setAlpha(alpha);
+        }
+        @Override public void setColorFilter(@Nullable ColorFilter colorFilter) {
+            fillPaint.setColorFilter(colorFilter);
+            strokePaint.setColorFilter(colorFilter);
+        }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 }

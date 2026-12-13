@@ -278,6 +278,11 @@ public class SmartLexiconTest {
         assertTrue(SmartLexicon.isLikelyUntranslatedEnglish(
                 "Wait, are you seriously leaving now?",
                 "Wait, are you seriously leaving now?"));
+        assertTrue(SmartLexicon.isLikelyUntranslatedEnglish(
+                "Run away!", "Run away!"));
+        assertTrue(SmartLexicon.isLikelyUntranslatedEnglish(
+                "I didn't mean to hurt you, but I think he lied.",
+                "Maaf, aku nggak bermaksud, but I think dia bohong."));
 
         // Tidak boleh false-positive pada kalimat Indonesia dengan istilah RPG/nama karakter
         assertFalse(SmartLexicon.isLikelyUntranslatedEnglish(
@@ -286,6 +291,8 @@ public class SmartLexiconTest {
                 "Skill: Stun!", "Skill: Stun!"));
         assertFalse(SmartLexicon.isLikelyUntranslatedEnglish(
                 "Nibutani?", "Nibutani?"));
+        assertFalse(SmartLexicon.isLikelyUntranslatedEnglish(
+                "Takashi Sato", "Takashi Sato"));
         assertFalse(SmartLexicon.isLikelyUntranslatedEnglish(
                 "I am a player in Satisfy.", "Aku pemain di game Satisfy."));
 

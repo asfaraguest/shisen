@@ -1655,9 +1655,12 @@ public class SmartLexicon {
                 if (countRegexMatches(STRICT_EN_WORD_RE, strippedSrc) >= 1) {
                     return true;
                 }
+                if (normSrc.split("\\s+").length >= 2 && Pattern.compile("\\b[a-z]{2,}").matcher(strippedSrc).find()) {
+                    return true;
+                }
             }
         }
-        return candEn >= 2 && candEn > candId;
+        return candEn >= 2 || (candEn >= 1 && candId == 0);
     }
 
     private static String applyRulePreservingCase(Rule rule, String input) {

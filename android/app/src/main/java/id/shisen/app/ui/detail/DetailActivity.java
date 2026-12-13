@@ -379,8 +379,7 @@ public class DetailActivity extends AppCompatActivity {
         View scrim = findViewById(R.id.view_detail_gradient_scrim);
         if (layoutDetailRoot != null) {
             if (scrim == null) {
-                // Mode landscape 2-panel pakai kanvas gelap #060912 agar backdrop & scrim horizontal persis Shisen-TV
-                layoutDetailRoot.setBackgroundColor(0xFF060912);
+                layoutDetailRoot.setBackgroundColor(AnimeThemeManager.getVoidColor(this));
             } else {
                 layoutDetailRoot.setBackground(AnimeThemeManager.createRootCanvasDrawable(this));
             }
@@ -419,21 +418,14 @@ public class DetailActivity extends AppCompatActivity {
         }
         if (btnPlayPrimary != null) {
             btnPlayPrimary.setBackgroundTintList(null);
-            int playFg = darkInk ? 0xFF051224 : Color.WHITE;
-            if (sao || tensura || liquidGlass) {
-                btnPlayPrimary.setStateListAnimator(null);
-                if (btnPlayPrimary instanceof com.google.android.material.button.MaterialButton) {
-                    com.google.android.material.button.MaterialButton playMb =
-                            (com.google.android.material.button.MaterialButton) btnPlayPrimary;
-                    playMb.setCornerRadius((tensura || liquidGlass || classic) ? Math.round(22f * d) : 0);
-                    playMb.setStrokeWidth(0);
-                }
-            } else if (classic && btnPlayPrimary instanceof com.google.android.material.button.MaterialButton) {
-                ((com.google.android.material.button.MaterialButton) btnPlayPrimary).setCornerRadius(Math.round(22f * d));
-            }
+            int playFg = AnimeThemeManager.getPrimaryButtonTextColor(this);
+            btnPlayPrimary.setStateListAnimator(null);
             if (btnPlayPrimary instanceof com.google.android.material.button.MaterialButton) {
-                ((com.google.android.material.button.MaterialButton) btnPlayPrimary)
-                        .setIconTint(android.content.res.ColorStateList.valueOf(playFg));
+                com.google.android.material.button.MaterialButton playMb =
+                        (com.google.android.material.button.MaterialButton) btnPlayPrimary;
+                playMb.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 22f) * d));
+                playMb.setStrokeWidth(0);
+                playMb.setIconTint(android.content.res.ColorStateList.valueOf(playFg));
             }
             AnimeThemeManager.applyBackgroundPreservingPadding(
                     btnPlayPrimary, AnimeThemeManager.createFrostedGlassButtonDrawable(this, true, true));
@@ -444,14 +436,12 @@ public class DetailActivity extends AppCompatActivity {
                 applyBookmarkUiState(isBookmarkedCached);
             } else {
                 btnBookmark.setBackgroundTintList(null);
-                if (sao || tensura || liquidGlass || classic) {
-                    btnBookmark.setStateListAnimator(null);
-                    if (btnBookmark instanceof com.google.android.material.button.MaterialButton) {
-                        com.google.android.material.button.MaterialButton bmMb =
-                                (com.google.android.material.button.MaterialButton) btnBookmark;
-                        bmMb.setCornerRadius((tensura || liquidGlass || classic) ? Math.round(22f * d) : 0);
-                        bmMb.setStrokeWidth(0);
-                    }
+                btnBookmark.setStateListAnimator(null);
+                if (btnBookmark instanceof com.google.android.material.button.MaterialButton) {
+                    com.google.android.material.button.MaterialButton bmMb =
+                            (com.google.android.material.button.MaterialButton) btnBookmark;
+                    bmMb.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 22f) * d));
+                    bmMb.setStrokeWidth(0);
                 }
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         btnBookmark, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, false));
@@ -462,16 +452,10 @@ public class DetailActivity extends AppCompatActivity {
         com.google.android.material.card.MaterialCardView cardPoster = findViewById(R.id.card_detail_poster);
         if (cardPoster != null) {
             cardPoster.setCardBackgroundColor(surface);
-            cardPoster.setStrokeColor(liquidGlass ? border : AnimeThemeManager.withAlpha(accent, sao ? 0x80 : 0x99));
-            if (sao) {
-                cardPoster.setRadius(0f);
-                cardPoster.setCardElevation(0f);
-                cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
-            } else if (tensura || liquidGlass || classic) {
-                cardPoster.setRadius((liquidGlass ? 16f : 12f) * d);
-                cardPoster.setCardElevation(classic ? 6f * d : 0f);
-                cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
-            }
+            cardPoster.setStrokeColor((liquidGlass || aero) ? border : AnimeThemeManager.withAlpha(accent, sao ? 0x80 : 0x99));
+            cardPoster.setRadius(AnimeThemeManager.getThemeCornerRadiusDp(this, (liquidGlass || aero) ? 16f : 12f) * d);
+            cardPoster.setCardElevation(classic ? 6f * d : 0f);
+            cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
         }
         com.google.android.material.card.MaterialCardView cardSynopsis = findViewById(R.id.card_detail_synopsis);
         if (cardSynopsis != null) {

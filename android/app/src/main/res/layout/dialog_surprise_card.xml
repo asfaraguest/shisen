@@ -51,6 +51,13 @@
             android:clipChildren="false"
             android:clipToPadding="false">
 
+            <View
+                android:id="@+id/view_surprise_glow"
+                android:layout_width="280dp"
+                android:layout_height="340dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no" />
+
             <ImageView
                 android:id="@+id/iv_deck_card_1"
                 android:layout_width="220dp"
@@ -129,6 +136,7 @@
 
                         <!-- Gradient bawah agar judul selalu kontras -->
                         <View
+                            android:id="@+id/view_surprise_scrim"
                             android:layout_width="match_parent"
                             android:layout_height="156dp"
                             android:layout_gravity="bottom"
@@ -144,6 +152,7 @@
 
                         <!-- Bingkai Kartu Depan -->
                         <ImageView
+                            android:id="@+id/iv_card_front_frame"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:contentDescription="@null"

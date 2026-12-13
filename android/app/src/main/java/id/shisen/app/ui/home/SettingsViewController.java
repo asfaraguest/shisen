@@ -1047,7 +1047,7 @@ public class SettingsViewController {
 
         TextView[] chips = {btnLangId, btnLangEn, btnLangJa, btnLangEs};
         boolean[] states = {isId, isEn, isJa, isEs};
-        int selectedColor = Color.parseColor("#080C14");
+        int selectedColor = AnimeThemeManager.getOnAccentTextColor(host);
         int normalColor = ContextCompat.getColor(host, R.color.text_frost_bright);
 
         for (int i = 0; i < chips.length; i++) {
@@ -1181,7 +1181,7 @@ public class SettingsViewController {
         if (tvTogglePromptIcon != null) tvTogglePromptIcon.setTextColor(accent);
         if (tvToggleSystemIcon != null) tvToggleSystemIcon.setTextColor(accent);
         if (btnResetPrompt != null) btnResetPrompt.setTextColor(accent);
-        if (btnAiSave != null) btnAiSave.setTextColor(Color.parseColor("#080C14"));
+        if (btnAiSave != null) btnAiSave.setTextColor(AnimeThemeManager.getPrimaryButtonTextColor(host));
     }
 
     private void applyDividerColorRecursive(View view, int dividerColor) {
