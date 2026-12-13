@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_qs_sleep_timer">Temporizador</string>
+    <string name="player_sleep_off">Apagado</string>
+    <string name="player_sleep_minutes">%d min</string>
+    <string name="player_sleep_end_of_ep">Fin del episodio</string>
+    <string name="player_toast_sleep_set">Temporizador: %s</string>
+    <string name="player_toast_sleep_off">Temporizador apagado</string>
+    <string name="player_toast_sleep_expired">Temporizador finalizado, reproducción pausada</string>
+</resources>

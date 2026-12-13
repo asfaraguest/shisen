@@ -147,7 +147,8 @@ public class SettingsDialog {
                 R.id.card_theme_aero,
                 R.id.card_theme_catppuccin,
                 R.id.card_theme_yorha,
-                R.id.card_theme_manga_ink
+                R.id.card_theme_manga_ink,
+                R.id.card_theme_sakura
         };
         int[] radioIds = {
                 R.id.rb_theme_neon_blue,
@@ -158,7 +159,8 @@ public class SettingsDialog {
                 R.id.rb_theme_aero,
                 R.id.rb_theme_catppuccin,
                 R.id.rb_theme_yorha,
-                R.id.rb_theme_manga_ink
+                R.id.rb_theme_manga_ink,
+                R.id.rb_theme_sakura
         };
         String[] themeKeys = {
                 AnimeThemeManager.THEME_NEON_BLUE,
@@ -169,7 +171,8 @@ public class SettingsDialog {
                 AnimeThemeManager.THEME_AERO,
                 AnimeThemeManager.THEME_CATPPUCCIN,
                 AnimeThemeManager.THEME_YORHA,
-                AnimeThemeManager.THEME_MANGA_INK
+                AnimeThemeManager.THEME_MANGA_INK,
+                AnimeThemeManager.THEME_SAKURA
         };
 
         Runnable updateRadios = () -> {
@@ -240,7 +243,8 @@ public class SettingsDialog {
                 R.id.card_theme_aero,
                 R.id.card_theme_catppuccin,
                 R.id.card_theme_yorha,
-                R.id.card_theme_manga_ink
+                R.id.card_theme_manga_ink,
+                R.id.card_theme_sakura
         };
         int[] swatchIds = {
                 R.id.swatch_theme_neon_blue,
@@ -251,11 +255,12 @@ public class SettingsDialog {
                 R.id.swatch_theme_aero,
                 R.id.swatch_theme_catppuccin,
                 R.id.swatch_theme_yorha,
-                R.id.swatch_theme_manga_ink
+                R.id.swatch_theme_manga_ink,
+                R.id.swatch_theme_sakura
         };
         int[] swatchColors = {
                 0xFF00F0FF, 0xFFF59E0B, 0xFF38BDF8, 0xFF4DC3FF, 0xFF67E8F9,
-                0xFF22D3EE, 0xFFCBA6F7, 0xFFE2D5B5, 0xFFFF4757
+                0xFF22D3EE, 0xFFCBA6F7, 0xFFE2D5B5, 0xFFFF4757, 0xFFFF8FAB
         };
         String[] themeKeys = {
                 AnimeThemeManager.THEME_NEON_BLUE,
@@ -266,7 +271,8 @@ public class SettingsDialog {
                 AnimeThemeManager.THEME_AERO,
                 AnimeThemeManager.THEME_CATPPUCCIN,
                 AnimeThemeManager.THEME_YORHA,
-                AnimeThemeManager.THEME_MANGA_INK
+                AnimeThemeManager.THEME_MANGA_INK,
+                AnimeThemeManager.THEME_SAKURA
         };
         float cardRadius = AnimeThemeManager.getThemeCornerRadiusDp(activity, 12f);
         for (int i = 0; i < cardIds.length; i++) {

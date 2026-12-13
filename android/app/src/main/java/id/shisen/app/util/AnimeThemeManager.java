@@ -41,6 +41,7 @@ public class AnimeThemeManager {
     public static final String THEME_CATPPUCCIN = "catppuccin";
     public static final String THEME_YORHA = "yorha";
     public static final String THEME_MANGA_INK = "manga_ink";
+    public static final String THEME_SAKURA = "sakura";
 
     private static volatile boolean tensuraActiveCache = false;
     private static volatile boolean liquidGlassActiveCache = false;
@@ -49,6 +50,7 @@ public class AnimeThemeManager {
     private static volatile boolean catppuccinActiveCache = false;
     private static volatile boolean yorhaActiveCache = false;
     private static volatile boolean mangaInkActiveCache = false;
+    private static volatile boolean sakuraActiveCache = false;
     private static volatile String cachedThemeKey = null;
     private static volatile int themeVersion = 1;
 
@@ -60,7 +62,8 @@ public class AnimeThemeManager {
     public static boolean isMobileSaoEnabled() {
         return !id.shisen.app.ui.player.PlayerKeys.isTv()
                 && !tensuraActiveCache && !liquidGlassActiveCache && !classicActiveCache
-                && !aeroActiveCache && !catppuccinActiveCache && !yorhaActiveCache && !mangaInkActiveCache;
+                && !aeroActiveCache && !catppuccinActiveCache && !yorhaActiveCache
+                && !mangaInkActiveCache && !sakuraActiveCache;
     }
 
     public static boolean isTensuraTheme() {
@@ -112,6 +115,10 @@ public class AnimeThemeManager {
         return context != null ? THEME_MANGA_INK.equals(getTheme(context)) : mangaInkActiveCache;
     }
 
+    public static boolean isSakuraTheme(Context context) {
+        return context != null ? THEME_SAKURA.equals(getTheme(context)) : sakuraActiveCache;
+    }
+
     private static void updateThemeCaches(String theme) {
         cachedThemeKey = theme;
         tensuraActiveCache = THEME_TENSURA.equals(theme);
@@ -121,16 +128,18 @@ public class AnimeThemeManager {
         catppuccinActiveCache = THEME_CATPPUCCIN.equals(theme);
         yorhaActiveCache = THEME_YORHA.equals(theme);
         mangaInkActiveCache = THEME_MANGA_INK.equals(theme);
+        sakuraActiveCache = THEME_SAKURA.equals(theme);
     }
 
     private static String normalizeThemeKey(String raw) {
         if (THEME_AINCRAD.equals(raw) || THEME_CLASSIC.equals(raw)
                 || THEME_TENSURA.equals(raw) || THEME_LIQUID_GLASS.equals(raw)
                 || THEME_AERO.equals(raw) || THEME_CATPPUCCIN.equals(raw)
-                || THEME_YORHA.equals(raw) || THEME_MANGA_INK.equals(raw)) {
+                || THEME_YORHA.equals(raw) || THEME_MANGA_INK.equals(raw)
+                || THEME_SAKURA.equals(raw)) {
             return raw;
         }
-        // Migrasi otomatis tema lama yang dihapus ("shinkai", "cyber", "sakura", "ghibli") ke Biru Neon (Default)
+        // Migrasi otomatis tema lama yang dihapus ("shinkai", "cyber", "ghibli") ke Biru Neon (Default)
         return THEME_NEON_BLUE;
     }
 
@@ -165,6 +174,8 @@ public class AnimeThemeManager {
         switch (normalized) {
             case THEME_TENSURA:
                 return R.drawable.bg_tensura_canvas;
+            case THEME_SAKURA:
+                return R.drawable.bg_anime_canvas_sakura;
             case THEME_CLASSIC:
             case THEME_AINCRAD:
                 return R.drawable.bg_anime_canvas_shinkai;
@@ -202,6 +213,8 @@ public class AnimeThemeManager {
                 return 0xFFE2D5B5;
             case THEME_MANGA_INK:
                 return 0xFFFF4757;
+            case THEME_SAKURA:
+                return 0xFFFF8FAB;
             case THEME_NEON_BLUE:
             default:
                 return 0xFF00F0FF;
@@ -231,6 +244,8 @@ public class AnimeThemeManager {
                 return 0xFFF59E0B;
             case THEME_MANGA_INK:
                 return 0xFFF43F5E;
+            case THEME_SAKURA:
+                return 0xFFF472B6;
             case THEME_NEON_BLUE:
             default:
                 return 0xFF38BDF8;
@@ -261,6 +276,8 @@ public class AnimeThemeManager {
                 return 0xFF24221A;
             case THEME_MANGA_INK:
                 return 0xFF1A1A20;
+            case THEME_SAKURA:
+                return 0xFF261322;
             case THEME_NEON_BLUE:
             default:
                 return 0xFF0E1424;
@@ -291,6 +308,8 @@ public class AnimeThemeManager {
                 return 0xFF5E5847;
             case THEME_MANGA_INK:
                 return 0xA6E4E4E7;
+            case THEME_SAKURA:
+                return 0x73FFB3C6;
             case THEME_NEON_BLUE:
             default:
                 return 0xFF1E2C4A;
@@ -326,6 +345,8 @@ public class AnimeThemeManager {
                 return 0xFF11110E;
             case THEME_MANGA_INK:
                 return 0xFF0A0A0E;
+            case THEME_SAKURA:
+                return 0xFF160B14;
             case THEME_NEON_BLUE:
             default:
                 return 0xFF060810;
@@ -892,12 +913,16 @@ public class AnimeThemeManager {
 
     /** Warna teks kontras di atas latar aksen solid (chip/badge) sesuai tema aktif. */
     public static int getOnAccentTextColor(Context context) {
-        return isMangaInkTheme(context) ? Color.WHITE : 0xFF080C14;
+        if (isMangaInkTheme(context)) return Color.WHITE;
+        if (isSakuraTheme(context)) return 0xFF2B0918;
+        return 0xFF080C14;
     }
 
     /** Warna teks kontras di atas tombol aksi utama tema aktif. */
     public static int getPrimaryButtonTextColor(Context context) {
-        return (isLiquidGlassTheme(context) || isMangaInkTheme(context)) ? Color.WHITE : 0xFF080C14;
+        if (isLiquidGlassTheme(context) || isMangaInkTheme(context)) return Color.WHITE;
+        if (isSakuraTheme(context)) return 0xFF2B0918;
+        return 0xFF080C14;
     }
 
     /** Kanvas Frutiger Aero 2007: langit biru-aqua cerah + pita aurora emerald + orba kaca spekular. */
@@ -1291,9 +1316,10 @@ public class AnimeThemeManager {
         float d = density(context);
         float r = isLiquidGlassTheme(context) ? 12f * d
                 : (isAeroTheme(context) ? 16f * d
+                : (isSakuraTheme(context) ? 15f * d
                 : (isYorhaTheme(context) ? 4f * d
                 : (isMangaInkTheme(context) ? 2f * d
-                : ((isTensuraTheme(context) || isClassicTheme(context)) ? 10f * d : 0f))));
+                : ((isTensuraTheme(context) || isClassicTheme(context)) ? 10f * d : 0f)))));
         int accent = getPrimaryAccentColor(context);
         int surface = getSurfaceColor(context);
         int hpGreen = 0xFF22C55E;
@@ -1454,9 +1480,9 @@ public class AnimeThemeManager {
             if (card.getForeground() instanceof SaoAccentFrameForegroundDrawable) {
                 card.setForeground(null);
             }
-        } else if (!isTv && (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context))) {
+        } else if (!isTv && (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context) || isSakuraTheme(context))) {
             float d = density(context);
-            float radDp = getThemeCornerRadiusDp(context, 4f);
+            float radDp = getThemeCornerRadiusDp(context, isSakuraTheme(context) ? (isHero ? 18f : 15f) : 4f);
             card.setRadius(radDp * d);
             card.setCardElevation(0f);
             card.setCardBackgroundColor(surface);
@@ -1539,6 +1565,11 @@ public class AnimeThemeManager {
             applyBackgroundPreservingPadding(card, wrapRipple(gel, withAlpha(getPrimaryAccentColor(context), 0x40), 16f * d));
         } else if (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context)) {
             float rDp = isCatppuccinTheme(context) ? 0f : (isMangaInkTheme(context) ? 2f : 4f);
+            applyBackgroundPreservingPadding(card,
+                    wrapRipple(createPillDrawable(context, surface, border, 1.1f, rDp),
+                            withAlpha(getPrimaryAccentColor(context), 0x38), rDp * d));
+        } else if (isSakuraTheme(context)) {
+            float rDp = getThemeCornerRadiusDp(context, 15f);
             applyBackgroundPreservingPadding(card,
                     wrapRipple(createPillDrawable(context, surface, border, 1.1f, rDp),
                             withAlpha(getPrimaryAccentColor(context), 0x38), rDp * d));
@@ -1934,6 +1965,7 @@ public class AnimeThemeManager {
         }
         if (THEME_MANGA_INK.equals(n)) return 2f;
         if (THEME_YORHA.equals(n)) return 4f;
+        if (THEME_SAKURA.equals(n)) return roundedDefaultDp >= 10f ? Math.max(roundedDefaultDp, 15f) : roundedDefaultDp;
         return roundedDefaultDp;
     }
 
@@ -2129,6 +2161,7 @@ public class AnimeThemeManager {
         if (isCatppuccinTheme(context)) return 0xBA11111B;
         if (isYorhaTheme(context)) return 0xBA11110E;
         if (isMangaInkTheme(context)) return 0xC408080B;
+        if (isSakuraTheme(context)) return 0xBA160B14;
         return 0xB30A0D18;
     }
 
@@ -2412,6 +2445,23 @@ public class AnimeThemeManager {
                     rDp);
             return wrapRipple(btn, withAlpha(accent, 0x38), rDp * d);
         }
+        if (isSakuraTheme(context)) {
+            float rDp = getThemeCornerRadiusDp(context, 16f);
+            int sur = getSurfaceColor(context);
+            Drawable normal = createPillDrawable(
+                    context,
+                    isPrimaryAccent ? accent : (isActiveState ? blendArgb(sur, accent, 0.18f) : sur),
+                    isPrimaryAccent ? accent : (isActiveState ? accent : getBorderColor(context)),
+                    isActiveState ? 1.2f : 1.0f,
+                    rDp);
+            Drawable focused = createPillDrawable(
+                    context,
+                    isPrimaryAccent ? blendArgb(accent, Color.WHITE, 0.14f) : blendArgb(sur, accent, 0.28f),
+                    isPrimaryAccent ? Color.WHITE : accent,
+                    2.2f,
+                    rDp);
+            return wrapFocusRipple(normal, focused, withAlpha(accent, 0x40), rDp * d);
+        }
         int surface = getSurfaceColor(context);
         float radius = 24f * d;
 
@@ -2573,6 +2623,8 @@ public class AnimeThemeManager {
                 return 0xFF11110E;
             case THEME_MANGA_INK:
                 return 0xFF0A0A0E;
+            case THEME_SAKURA:
+                return 0xFF160B14;
             case THEME_NEON_BLUE:
             default:
                 return 0xFF060810;
@@ -2600,6 +2652,7 @@ public class AnimeThemeManager {
         RadioButton rbCatppuccin = view.findViewById(R.id.rb_theme_catppuccin);
         RadioButton rbYorha = view.findViewById(R.id.rb_theme_yorha);
         RadioButton rbMangaInk = view.findViewById(R.id.rb_theme_manga_ink);
+        RadioButton rbSakura = view.findViewById(R.id.rb_theme_sakura);
         View btnClose = view.findViewById(R.id.btn_close_theme_dialog);
 
         String current = getTheme(activity);
@@ -2619,6 +2672,8 @@ public class AnimeThemeManager {
             rbYorha.setChecked(true);
         } else if (THEME_MANGA_INK.equals(current) && rbMangaInk != null) {
             rbMangaInk.setChecked(true);
+        } else if (THEME_SAKURA.equals(current) && rbSakura != null) {
+            rbSakura.setChecked(true);
         } else if (rbNeonBlue != null) {
             rbNeonBlue.setChecked(true);
         }
@@ -2641,6 +2696,8 @@ public class AnimeThemeManager {
                 selected = THEME_YORHA;
             } else if (checkedId == R.id.rb_theme_manga_ink) {
                 selected = THEME_MANGA_INK;
+            } else if (checkedId == R.id.rb_theme_sakura) {
+                selected = THEME_SAKURA;
             }
 
             setTheme(activity, selected);
@@ -2926,20 +2983,20 @@ public class AnimeThemeManager {
     private static boolean isAnyThemeAccent(int c) {
         return c == 0xFF38BDF8 || c == 0xFFF59E0B || c == 0xFFFB7185 || c == 0xFF00F0FF || c == 0xFF10B981
                 || c == 0xFF4DC3FF || c == 0xFF67E8F9 || c == 0xFF22D3EE || c == 0xFFCBA6F7
-                || c == 0xFFE2D5B5 || c == 0xFFFF4757;
+                || c == 0xFFE2D5B5 || c == 0xFFFF4757 || c == 0xFFFF8FAB;
     }
 
     private static boolean isAnyThemeSurface(int c) {
         return c == 0xFF10162A || c == 0xFF191C22 || c == 0xFF1C1226 || c == 0xFF0E1424 || c == 0xFF0E211E
                 || c == 0xC40A1B38 || c == 0x6B121E33 || c == 0xFF252538 || c == 0xFF24221A
-                || c == 0xFF1A1A20 || c == 0x8F0F4970 || c == 0x990F4B73
+                || c == 0xFF1A1A20 || c == 0x8F0F4970 || c == 0x990F4B73 || c == 0xFF261322
                 || c == 0xFF181825 || c == 0xFF1C1B17 || c == 0xFF141419 || c == 0x780D3856;
     }
 
     private static boolean isAnyThemeBorder(int c) {
         return c == 0xFF233252 || c == 0xFF2E3440 || c == 0xFF381D47 || c == 0xFF1E2C4A || c == 0xFF1B3D37 || c == 0xFF243859
                 || c == 0x6638BDF8 || c == 0x59FFFFFF || c == 0xFF585B70 || c == 0xFF5E5847
-                || c == 0xA6E4E4E7 || c == 0x99E0F7FF || c == 0xAAE0F7FF
+                || c == 0xA6E4E4E7 || c == 0x99E0F7FF || c == 0xAAE0F7FF || c == 0x73FFB3C6
                 || c == 0xFF45475A || c == 0xFF4E4A3E || c == 0x8CE4E4E7 || c == 0x8CE0F7FF;
     }
 
@@ -2954,7 +3011,8 @@ public class AnimeThemeManager {
                 || c == blendArgb(0xFF252538, 0xFF585B70, 0.45f)
                 || c == blendArgb(0xFF24221A, 0xFF5E5847, 0.45f)
                 || c == blendArgb(0xFF1A1A20, 0xA6E4E4E7, 0.45f)
-                || c == blendArgb(0x8F0F4970, 0x99E0F7FF, 0.45f);
+                || c == blendArgb(0x8F0F4970, 0x99E0F7FF, 0.45f)
+                || c == blendArgb(0xFF261322, 0x73FFB3C6, 0.45f);
     }
 
     private static void remapDialogChildren(View view, Context context, int accent, int surface, int border, int elevated, int voidColor) {
@@ -2965,7 +3023,8 @@ public class AnimeThemeManager {
                 || id == R.id.swatch_theme_aincrad || id == R.id.swatch_theme_classic
                 || id == R.id.swatch_theme_tensura || id == R.id.swatch_theme_liquid_glass
                 || id == R.id.swatch_theme_aero || id == R.id.swatch_theme_catppuccin
-                || id == R.id.swatch_theme_yorha || id == R.id.swatch_theme_manga_ink) {
+                || id == R.id.swatch_theme_yorha || id == R.id.swatch_theme_manga_ink
+                || id == R.id.swatch_theme_sakura) {
             return;
         }
 
@@ -2978,7 +3037,7 @@ public class AnimeThemeManager {
                 || id == R.id.rb_theme_classic || id == R.id.rb_theme_tensura
                 || id == R.id.rb_theme_liquid_glass || id == R.id.rb_theme_aero
                 || id == R.id.rb_theme_catppuccin || id == R.id.rb_theme_yorha
-                || id == R.id.rb_theme_manga_ink) {
+                || id == R.id.rb_theme_manga_ink || id == R.id.rb_theme_sakura) {
             boolean checked = (view instanceof CompoundButton) && ((CompoundButton) view).isChecked();
             applyBackgroundPreservingPadding(view, createModalItemSurfaceDrawable(context, checked, layoutMode));
             return;
@@ -3067,7 +3126,7 @@ public class AnimeThemeManager {
                     && id != R.id.card_theme_classic && id != R.id.card_theme_tensura
                     && id != R.id.card_theme_liquid_glass && id != R.id.card_theme_aero
                     && id != R.id.card_theme_catppuccin && id != R.id.card_theme_yorha
-                    && id != R.id.card_theme_manga_ink) {
+                    && id != R.id.card_theme_manga_ink && id != R.id.card_theme_sakura) {
                 applyBackgroundPreservingPadding(view, createModalItemSurfaceDrawable(context, view.isSelected(), layoutMode));
             }
         } else if (view.getBackground() instanceof android.graphics.drawable.ColorDrawable) {

@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.2.11] - 2026-12-13
+
+### Ditambahkan
+- **Tema Cute Pink (`THEME_SAKURA` / `Sakura Pink`):**
+  - Menambah tema pastel pink & rose-berry (`#FF8FAB` / `#261322` / `#160B14`) dengan sudut bulat manis (15–18dp), teks kontras tinggi (`0xFF2B0918`), kanvas `bg_anime_canvas_sakura.xml`, hero scrim senada, dan dukungan penuh pada pemilih tema Mobile & Android TV.
+- **Sleep Timer di Video Player (`PlayerActivity.java`, `strings_sleep_timer.xml`):**
+  - Menambah preset **Mati / 15m / 30m / 45m / 60m / Akhir Episode** di dialog Quick Settings player (mendukung D-pad TV & sentuh Mobile), dengan hitung mundur langsung `MM:SS`, jeda otomatis tanpa auto-next saat waktu habis, serta pembersihan handler aman di `onDestroy()`.
+
 ## [1.2.10] - 2026-12-13
 
 ### Ditambahkan

@@ -214,7 +214,8 @@ public class SettingsViewController {
                 AnimeThemeManager.THEME_AERO,
                 AnimeThemeManager.THEME_CATPPUCCIN,
                 AnimeThemeManager.THEME_YORHA,
-                AnimeThemeManager.THEME_MANGA_INK
+                AnimeThemeManager.THEME_MANGA_INK,
+                AnimeThemeManager.THEME_SAKURA
         };
         final int[] themeTitles = {
                 R.string.settings_theme_neon_blue_title,
@@ -225,7 +226,8 @@ public class SettingsViewController {
                 R.string.settings_theme_aero_title,
                 R.string.settings_theme_catppuccin_title,
                 R.string.settings_theme_yorha_title,
-                R.string.settings_theme_manga_ink_title
+                R.string.settings_theme_manga_ink_title,
+                R.string.settings_theme_sakura_title
         };
         final int[] themeDescs = {
                 R.string.settings_theme_neon_blue_desc,
@@ -236,11 +238,12 @@ public class SettingsViewController {
                 R.string.settings_theme_aero_desc,
                 R.string.settings_theme_catppuccin_desc,
                 R.string.settings_theme_yorha_desc,
-                R.string.settings_theme_manga_ink_desc
+                R.string.settings_theme_manga_ink_desc,
+                R.string.settings_theme_sakura_desc
         };
         final int[] themeColors = {
                 0xFF00F0FF, 0xFFF59E0B, 0xFF38BDF8, 0xFF4DC3FF, 0xFF67E8F9,
-                0xFF22D3EE, 0xFFCBA6F7, 0xFFE2D5B5, 0xFFFF4757
+                0xFF22D3EE, 0xFFCBA6F7, 0xFFE2D5B5, 0xFFFF4757, 0xFFFF8FAB
         };
 
         showOptionPickerDialog(
@@ -1020,6 +1023,7 @@ public class SettingsViewController {
                 case AnimeThemeManager.THEME_CATPPUCCIN: titleRes = R.string.settings_theme_catppuccin_title; break;
                 case AnimeThemeManager.THEME_YORHA: titleRes = R.string.settings_theme_yorha_title; break;
                 case AnimeThemeManager.THEME_MANGA_INK: titleRes = R.string.settings_theme_manga_ink_title; break;
+                case AnimeThemeManager.THEME_SAKURA: titleRes = R.string.settings_theme_sakura_title; break;
             }
             tvCurrentThemeName.setText(titleRes);
         }

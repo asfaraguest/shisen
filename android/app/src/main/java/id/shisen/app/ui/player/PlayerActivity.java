@@ -272,6 +272,31 @@ public class PlayerActivity extends AppCompatActivity {
     private final Handler subtitleHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingSubLoadRunnable;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Handler sleepTimerHandler = new Handler(Looper.getMainLooper());
+    private long sleepTimerEndElapsedMs = 0L;
+    private boolean sleepTimerEndOfEpisode = false;
+    private int sleepTimerPresetMinutes = 0; // 0=off, >0=menit, -1=akhir episode
+    private TextView tvSleepTimerRowValue;
+    private final Runnable sleepTimerTickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (isFinishing() || isDestroyed() || sleepTimerEndElapsedMs <= 0L) return;
+            long remainingMs = sleepTimerEndElapsedMs - android.os.SystemClock.elapsedRealtime();
+            if (remainingMs <= 0L) {
+                sleepTimerEndElapsedMs = 0L;
+                sleepTimerPresetMinutes = 0;
+                if (player != null && player.isPlaying()) {
+                    player.pause();
+                }
+                Toast.makeText(PlayerActivity.this, R.string.player_toast_sleep_expired, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (activeQsDialog != null && activeQsDialog.isShowing() && tvSleepTimerRowValue != null) {
+                tvSleepTimerRowValue.setText(formatSleepRemaining(remainingMs));
+            }
+            sleepTimerHandler.postDelayed(this, 1000L);
+        }
+    };
 
     private float currentSpeed = 1.0f;
     private boolean isScreenLocked = false;
@@ -1478,7 +1503,19 @@ public class PlayerActivity extends AppCompatActivity {
                             } catch (Throwable ignored) {}
                         });
                     }
-                    if (AppSettings.isAutoNextEpisodeEnabled(PlayerActivity.this) && getNextEpisodeIndex() != -1) {
+                    if (sleepTimerEndOfEpisode) {
+                        sleepTimerEndOfEpisode = false;
+                        sleepTimerPresetMinutes = 0;
+                        if (player != null && player.isPlaying()) {
+                            player.pause();
+                        }
+                        Toast.makeText(PlayerActivity.this, R.string.player_toast_sleep_expired, Toast.LENGTH_SHORT).show();
+                        if (PlayerKeys.isTv()) {
+                            showTvController(true);
+                        } else if (playerView != null) {
+                            playerView.showController();
+                        }
+                    } else if (AppSettings.isAutoNextEpisodeEnabled(PlayerActivity.this) && getNextEpisodeIndex() != -1) {
                         playNextEpisode();
                     } else if (PlayerKeys.isTv()) {
                         showTvController(true);
@@ -4744,6 +4781,7 @@ public class PlayerActivity extends AppCompatActivity {
         activeQsDialog = dialog;
         dialog.setOnDismissListener(d -> {
             if (activeQsDialog == d) activeQsDialog = null;
+            tvSleepTimerRowValue = null;
         });
         trackDialog(dialog);
 
@@ -4792,6 +4830,9 @@ public class PlayerActivity extends AppCompatActivity {
                         Toast.makeText(this, getString(R.string.player_toast_auto_next,
                                 getString(next ? R.string.label_enabled : R.string.label_disabled)), Toast.LENGTH_SHORT).show();
                     });
+            View sleepRow = addQuickSettingRow(container, dialog, R.drawable.ic_speed,
+                    getString(R.string.player_qs_sleep_timer), getSleepTimerStatusLabel(), this::showSleepTimerDialog);
+            tvSleepTimerRowValue = sleepRow.findViewById(R.id.tv_qs_row_value);
             if (isLandscape) {
                 addQuickSettingRow(container, dialog, R.drawable.ic_fullscreen, getString(R.string.player_qs_aspect), aspectLabel, this::cycleAspectRatio);
             }
@@ -4828,7 +4869,7 @@ public class PlayerActivity extends AppCompatActivity {
         }
     }
 
-    private void addQuickSettingRow(LinearLayout container,
+    private View addQuickSettingRow(LinearLayout container,
                                     Dialog parentDialog,
                                     int iconRes,
                                     String label,
@@ -4848,10 +4889,14 @@ public class PlayerActivity extends AppCompatActivity {
         }
         if (tvLabel != null) tvLabel.setText(label);
         if (tvValue != null) {
-            tvValue.setText(value);
-            tvValue.setTextColor(accent);
-            AnimeThemeManager.applyBackgroundPreservingPadding(
-                    tvValue, AnimeThemeManager.createBadgeFrostDrawable(this));
+            if (value == null || value.isEmpty()) {
+                tvValue.setVisibility(View.GONE);
+            } else {
+                tvValue.setText(value);
+                tvValue.setTextColor(accent);
+                AnimeThemeManager.applyBackgroundPreservingPadding(
+                        tvValue, AnimeThemeManager.createBadgeFrostDrawable(this));
+            }
         }
         if (PlayerKeys.isTv()) {
             id.shisen.app.util.TvFocusHelper.attachFocusScale(row, 1.03f);
@@ -4862,6 +4907,134 @@ public class PlayerActivity extends AppCompatActivity {
             if (action != null) action.run();
         });
         container.addView(row);
+        return row;
+    }
+
+    private void showSleepTimerDialog() {
+        boolean isTv = PlayerKeys.isTv();
+        boolean isLandscape = isLandscapeLayoutActive();
+
+        View sheetView = LayoutInflater.from(this).inflate(R.layout.dialog_player_quick_settings, null);
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(sheetView);
+        trackDialog(dialog);
+
+        AnimeThemeManager.applyCustomDialogTheme(sheetView, this);
+        View handle = sheetView.findViewById(R.id.view_qs_handle);
+        if (handle != null) {
+            handle.setVisibility(isLandscape ? View.GONE : View.VISIBLE);
+        }
+        if (!isLandscape) {
+            final int origL = sheetView.getPaddingLeft();
+            final int origT = sheetView.getPaddingTop();
+            final int origR = sheetView.getPaddingRight();
+            final int origB = sheetView.getPaddingBottom();
+            ViewCompat.setOnApplyWindowInsetsListener(sheetView, (v, wi) -> {
+                Insets nav = wi.getInsets(WindowInsetsCompat.Type.navigationBars());
+                v.setPadding(origL, origT, origR, origB + nav.bottom);
+                return wi;
+            });
+        }
+        ImageView headerIcon = sheetView.findViewById(R.id.iv_qs_header_icon);
+        int accent = AnimeThemeManager.getPrimaryAccentColor(this);
+        if (headerIcon != null) {
+            headerIcon.setImageResource(R.drawable.ic_speed);
+            headerIcon.setImageTintList(ColorStateList.valueOf(accent));
+        }
+        TextView tvTitle = sheetView.findViewById(R.id.tv_qs_title);
+        if (tvTitle != null) tvTitle.setText(R.string.player_qs_sleep_timer);
+
+        View btnClose = sheetView.findViewById(R.id.btn_qs_close);
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                dialog.dismiss();
+            });
+        }
+
+        LinearLayout container = sheetView.findViewById(R.id.layout_qs_items);
+        if (container != null) {
+            int[] presets = {0, 15, 30, 45, 60, -1};
+            String activeBadge = getString(R.string.player_badge_active);
+            for (int preset : presets) {
+                String label;
+                if (preset == 0) label = getString(R.string.player_sleep_off);
+                else if (preset == -1) label = getString(R.string.player_sleep_end_of_ep);
+                else label = getString(R.string.player_sleep_minutes, preset);
+
+                boolean isActive = (preset == sleepTimerPresetMinutes)
+                        && (preset == 0 || (preset == -1 && sleepTimerEndOfEpisode) || sleepTimerEndElapsedMs > 0L);
+                String val = isActive
+                        ? (preset > 0 ? formatSleepRemaining(Math.max(0L, sleepTimerEndElapsedMs - android.os.SystemClock.elapsedRealtime())) : activeBadge)
+                        : "";
+                addQuickSettingRow(container, dialog, R.drawable.ic_speed, label, val, () -> applySleepTimer(preset));
+            }
+        }
+
+        Window win = dialog.getWindow();
+        if (win != null) {
+            win.setBackgroundDrawableResource(android.R.color.transparent);
+            win.setDimAmount(0.48f);
+            WindowManager.LayoutParams lp = win.getAttributes();
+            if (isLandscape) {
+                lp.gravity = android.view.Gravity.END;
+                lp.width = (int) dpToPx(340);
+                lp.height = WindowManager.LayoutParams.MATCH_PARENT;
+            } else {
+                lp.gravity = android.view.Gravity.BOTTOM;
+                int screenW = getResources().getDisplayMetrics().widthPixels;
+                lp.width = Math.min(screenW, (int) dpToPx(520));
+                lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            }
+            win.setAttributes(lp);
+        }
+
+        dialog.show();
+        if (isTv && container != null && container.getChildCount() > 0) {
+            View first = container.getChildAt(0);
+            if (first != null) first.post(first::requestFocus);
+        }
+    }
+
+    private void applySleepTimer(int presetMinutes) {
+        sleepTimerHandler.removeCallbacks(sleepTimerTickRunnable);
+        sleepTimerEndElapsedMs = 0L;
+        sleepTimerEndOfEpisode = false;
+        sleepTimerPresetMinutes = presetMinutes;
+
+        if (presetMinutes == 0) {
+            Toast.makeText(this, R.string.player_toast_sleep_off, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (presetMinutes == -1) {
+            sleepTimerEndOfEpisode = true;
+            Toast.makeText(this, getString(R.string.player_toast_sleep_set,
+                    getString(R.string.player_sleep_end_of_ep)), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        sleepTimerEndElapsedMs = android.os.SystemClock.elapsedRealtime() + presetMinutes * 60_000L;
+        sleepTimerHandler.post(sleepTimerTickRunnable);
+        Toast.makeText(this, getString(R.string.player_toast_sleep_set,
+                getString(R.string.player_sleep_minutes, presetMinutes)), Toast.LENGTH_SHORT).show();
+    }
+
+    private String getSleepTimerStatusLabel() {
+        if (sleepTimerEndOfEpisode) {
+            return getString(R.string.player_sleep_end_of_ep);
+        }
+        if (sleepTimerEndElapsedMs > 0L) {
+            long rem = Math.max(0L, sleepTimerEndElapsedMs - android.os.SystemClock.elapsedRealtime());
+            return formatSleepRemaining(rem);
+        }
+        return getString(R.string.player_sleep_off);
+    }
+
+    private String formatSleepRemaining(long remainingMs) {
+        long totalSec = (remainingMs + 999L) / 1000L;
+        long mins = totalSec / 60L;
+        long secs = totalSec % 60L;
+        return String.format(Locale.US, "%02d:%02d", mins, secs);
     }
 
     private void showSafetyUnlockPill() {
@@ -5326,6 +5499,8 @@ public class PlayerActivity extends AppCompatActivity {
         gestureHandler.removeCallbacksAndMessages(null);
         subtitleHandler.removeCallbacksAndMessages(null);
         mainHandler.removeCallbacksAndMessages(null);
+        sleepTimerHandler.removeCallbacksAndMessages(null);
+        tvSleepTimerRowValue = null;
         progressHandler.removeCallbacksAndMessages(null);
         if (pipReceiverRegistered && pipReceiver != null) {
             try {

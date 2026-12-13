@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_qs_sleep_timer">Sleep Timer</string>
+    <string name="player_sleep_off">Off</string>
+    <string name="player_sleep_minutes">%d min</string>
+    <string name="player_sleep_end_of_ep">End of Episode</string>
+    <string name="player_toast_sleep_set">Sleep timer: %s</string>
+    <string name="player_toast_sleep_off">Sleep timer off</string>
+    <string name="player_toast_sleep_expired">Sleep timer ended, playback paused</string>
+</resources>

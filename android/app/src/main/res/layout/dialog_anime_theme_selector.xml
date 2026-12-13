@@ -190,11 +190,26 @@
                 android:id="@+id/rb_theme_manga_ink"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
+                android:layout_marginBottom="10dp"
                 android:background="@drawable/bg_folded_menu_pill"
                 android:padding="12dp"
                 android:buttonTint="#FF4757"
                 android:text="Sumi Manga Ink (Crimson)\nTinta Hitam · Screentone Halftone · Garis Panel Tajam"
+                android:textColor="@color/text_frost_bright"
+                android:textSize="12.5sp"
+                android:fontFamily="sans-serif-medium"
+                android:lineSpacingExtra="2dp" />
+
+            <!-- 10. Sakura Pink (Kawaii) -->
+            <RadioButton
+                android:id="@+id/rb_theme_sakura"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/bg_folded_menu_pill"
+                android:padding="12dp"
+                android:buttonTint="#FF8FAB"
+                android:text="Sakura Pink (Kawaii)\nPastel Pink Lembut · Rose Berry · Sudut Bulat Manis"
                 android:textColor="@color/text_frost_bright"
                 android:textSize="12.5sp"
                 android:fontFamily="sans-serif-medium"

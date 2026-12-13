@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_qs_sleep_timer">スリープタイマー</string>
+    <string name="player_sleep_off">オフ</string>
+    <string name="player_sleep_minutes">%d分</string>
+    <string name="player_sleep_end_of_ep">エピソード終了時</string>
+    <string name="player_toast_sleep_set">スリープタイマー: %s</string>
+    <string name="player_toast_sleep_off">スリープタイマーをオフにしました</string>
+    <string name="player_toast_sleep_expired">スリープタイマーが終了し、再生を一時停止しました</string>
+</resources>

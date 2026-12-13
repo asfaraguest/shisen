@@ -19,6 +19,7 @@ public class AnimeThemeManagerTest {
         assertEquals("catppuccin", AnimeThemeManager.THEME_CATPPUCCIN);
         assertEquals("yorha", AnimeThemeManager.THEME_YORHA);
         assertEquals("manga_ink", AnimeThemeManager.THEME_MANGA_INK);
+        assertEquals("sakura", AnimeThemeManager.THEME_SAKURA);
     }
 
     @Test
@@ -33,11 +34,11 @@ public class AnimeThemeManagerTest {
                 AnimeThemeManager.getCanvasBackgroundResIdForTheme(AnimeThemeManager.THEME_TENSURA));
         assertEquals(R.drawable.bg_anime_canvas_cyber,
                 AnimeThemeManager.getCanvasBackgroundResIdForTheme(AnimeThemeManager.THEME_LIQUID_GLASS));
+        assertEquals(R.drawable.bg_anime_canvas_sakura,
+                AnimeThemeManager.getCanvasBackgroundResIdForTheme(AnimeThemeManager.THEME_SAKURA));
         // Migrasi otomatis tema lama & fallback null/unknown ke Biru Neon (Default)
         assertEquals(R.drawable.bg_anime_canvas_cyber,
                 AnimeThemeManager.getCanvasBackgroundResIdForTheme("shinkai"));
-        assertEquals(R.drawable.bg_anime_canvas_cyber,
-                AnimeThemeManager.getCanvasBackgroundResIdForTheme("sakura"));
         assertEquals(R.drawable.bg_anime_canvas_cyber,
                 AnimeThemeManager.getCanvasBackgroundResIdForTheme("ghibli"));
         assertEquals(R.drawable.bg_anime_canvas_cyber,

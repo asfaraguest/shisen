@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_qs_sleep_timer">Timer Tidur</string>
+    <string name="player_sleep_off">Mati</string>
+    <string name="player_sleep_minutes">%d menit</string>
+    <string name="player_sleep_end_of_ep">Akhir Episode</string>
+    <string name="player_toast_sleep_set">Timer tidur: %s</string>
+    <string name="player_toast_sleep_off">Timer tidur dimatikan</string>
+    <string name="player_toast_sleep_expired">Timer tidur selesai, pemutaran dijeda</string>
+</resources>

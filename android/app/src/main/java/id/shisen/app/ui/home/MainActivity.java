@@ -409,7 +409,8 @@ public class MainActivity extends AppCompatActivity {
         boolean isClassic = !isTv && AnimeThemeManager.isClassicTheme(this);
         boolean isAero = !isTv && AnimeThemeManager.isAeroTheme(this);
         boolean isModernSkin = !isTv && (AnimeThemeManager.isCatppuccinTheme(this)
-                || AnimeThemeManager.isYorhaTheme(this) || AnimeThemeManager.isMangaInkTheme(this));
+                || AnimeThemeManager.isYorhaTheme(this) || AnimeThemeManager.isMangaInkTheme(this)
+                || AnimeThemeManager.isSakuraTheme(this));
 
         if (layoutMainRoot != null) {
             layoutMainRoot.setBackground(AnimeThemeManager.createRootCanvasDrawable(this));

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <!-- Atmospheric Sakura Blossom Night Gradient -->
+    <!-- Atmospheric Sakura Pink & Rose-Berry Gradient -->
     <gradient
         android:angle="270"
-        android:startColor="#241328"
-        android:centerColor="#160D1F"
-        android:endColor="#0F0815"
+        android:startColor="#281222"
+        android:centerColor="#1C0D18"
+        android:endColor="#140912"
         android:type="linear" />
 </shape>
