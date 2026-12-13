@@ -202,7 +202,13 @@ public final class DeviceNav {
             return true;
         }
 
-        // 2. Fallback ke chip sub-filter jika sedang tampil
+        // 2. Jika tab Pengaturan aktif, arahkan fokus ke panel Pengaturan
+        View settingsView = host.findViewById(R.id.scroll_settings_view);
+        if (settingsView != null && settingsView.getVisibility() == View.VISIBLE && settingsView.requestFocus()) {
+            return true;
+        }
+
+        // 3. Fallback ke chip sub-filter jika sedang tampil
         View scrollSub = host.findViewById(R.id.scroll_sub_filters);
         ViewGroup layoutChips = host.findViewById(R.id.layout_sub_chips);
         if (scrollSub != null && scrollSub.getVisibility() == View.VISIBLE
@@ -247,6 +253,15 @@ public final class DeviceNav {
                     host.menuItemSettings,
                     id.shisen.app.util.AnimeThemeManager.createTvFocusDrawable(host, true));
             tintRailIcon(host.menuItemSettings, accent);
+        }
+        int[] topBtnIds = {R.id.btn_clear_history_all, R.id.btn_clear_search};
+        for (int btnId : topBtnIds) {
+            View topBtn = host.findViewById(btnId);
+            if (topBtn != null) {
+                id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                        topBtn,
+                        id.shisen.app.util.AnimeThemeManager.createTvFocusDrawable(host, false));
+            }
         }
         updateTvRailHighlight(host.getCurrentTab());
     }

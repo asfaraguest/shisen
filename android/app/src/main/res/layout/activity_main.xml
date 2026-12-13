@@ -10,6 +10,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical">
 
         <!-- DYNAMIC FLUID TOPBAR (54dp Aurora Header) -->
@@ -413,6 +415,8 @@
             android:id="@+id/layout_bottom_nav"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:clickable="true"
             android:focusable="true"

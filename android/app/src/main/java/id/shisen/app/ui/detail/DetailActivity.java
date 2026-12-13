@@ -410,7 +410,7 @@ public class DetailActivity extends AppCompatActivity {
         }
         if (btnBack != null) {
             AnimeThemeManager.applyBackgroundPreservingPadding(
-                    btnBack, AnimeThemeManager.createFrostedIconButtonDrawable(this));
+                    btnBack, ensureTvFocusRing(this, AnimeThemeManager.createFrostedIconButtonDrawable(this), false, 17f));
             if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
                 btnBack.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
             }
@@ -427,7 +427,7 @@ public class DetailActivity extends AppCompatActivity {
                 playMb.setIconTint(android.content.res.ColorStateList.valueOf(playFg));
             }
             AnimeThemeManager.applyBackgroundPreservingPadding(
-                    btnPlayPrimary, AnimeThemeManager.createFrostedGlassButtonDrawable(this, true, true));
+                    btnPlayPrimary, ensureTvFocusRing(this, AnimeThemeManager.createFrostedGlassButtonDrawable(this, true, true), true, 22f));
             btnPlayPrimary.setTextColor(playFg);
         }
         if (btnBookmark != null) {
@@ -443,7 +443,7 @@ public class DetailActivity extends AppCompatActivity {
                     bmMb.setStrokeWidth(0);
                 }
                 AnimeThemeManager.applyBackgroundPreservingPadding(
-                        btnBookmark, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, false));
+                        btnBookmark, ensureTvFocusRing(this, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, false), false, 22f));
                 btnBookmark.setTextColor(ContextCompat.getColor(this, R.color.text_frost_bright));
             }
         }
@@ -462,7 +462,13 @@ public class DetailActivity extends AppCompatActivity {
         }
 
         if (tvMeta != null) tvMeta.setTextColor(accent);
-        if (tvSynopsisToggle != null) tvSynopsisToggle.setTextColor(accent);
+        if (tvSynopsisToggle != null) {
+            tvSynopsisToggle.setTextColor(accent);
+            if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+                AnimeThemeManager.applyBackgroundPreservingPadding(
+                        tvSynopsisToggle, AnimeThemeManager.createTvFocusDrawable(this, false));
+            }
+        }
         int[] headerIds = {
                 R.id.tv_synopsis_header,
                 R.id.tv_episode_header,
@@ -507,7 +513,7 @@ public class DetailActivity extends AppCompatActivity {
             btnBatchDownload.setIconTint(android.content.res.ColorStateList.valueOf(accent));
             btnBatchDownload.setTextColor(ContextCompat.getColor(this, R.color.text_frost_bright));
             AnimeThemeManager.applyBackgroundPreservingPadding(
-                    btnBatchDownload, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, true));
+                    btnBatchDownload, ensureTvFocusRing(this, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, true), false, 15f));
         }
         if (layoutEpisodeRanges != null) {
             for (int i = 0; i < layoutEpisodeRanges.getChildCount(); i++) {
@@ -889,9 +895,28 @@ public class DetailActivity extends AppCompatActivity {
             bmMb.setIconTint(android.content.res.ColorStateList.valueOf(fgColor));
         }
         AnimeThemeManager.applyBackgroundPreservingPadding(
-                btnBookmark, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, bookmarked));
+                btnBookmark, ensureTvFocusRing(this, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, bookmarked), false, 22f));
         btnBookmark.setText(getString(bookmarked ? R.string.detail_saved : R.string.detail_favorite));
         btnBookmark.setTextColor(fgColor);
+    }
+
+    /** Menjamin tombol TV memiliki focus ring bertema di seluruh 9 tema. */
+    public static android.graphics.drawable.Drawable ensureTvFocusRing(
+            Context ctx, android.graphics.drawable.Drawable base, boolean isPrimary, float cornerRadiusDp) {
+        if (ctx == null || base == null || !id.shisen.app.ui.player.PlayerKeys.isTv()) return base;
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int accent = AnimeThemeManager.getPrimaryAccentColor(ctx);
+        float radiusPx = AnimeThemeManager.getThemeCornerRadiusDp(ctx, cornerRadiusDp) * d;
+        android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+        ring.setColor(Color.TRANSPARENT);
+        ring.setCornerRadius(radiusPx);
+        ring.setStroke(Math.max(3, Math.round(2.5f * d)), isPrimary ? Color.WHITE : accent);
+        android.graphics.drawable.LayerDrawable focused =
+                new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{base, ring});
+        android.graphics.drawable.StateListDrawable sld = new android.graphics.drawable.StateListDrawable();
+        sld.addState(new int[]{android.R.attr.state_focused}, focused);
+        sld.addState(new int[]{}, base);
+        return sld;
     }
 
     public static int calculateEpisodeSpan(int widthPixels, float density) {
@@ -1084,7 +1109,13 @@ public class DetailActivity extends AppCompatActivity {
                 btnPlayPrimary.setText(getString(R.string.detail_not_available));
             }
             btnPlayPrimary.setEnabled(false);
+            btnPlayPrimary.setFocusable(false);
             btnPlayPrimary.setAlpha(0.5f);
+            if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+                if (btnBack != null && btnBookmark != null) btnBack.setNextFocusDownId(btnBookmark.getId());
+                if (tvSynopsisToggle != null && btnBookmark != null) tvSynopsisToggle.setNextFocusUpId(btnBookmark.getId());
+                if (btnBookmark != null) btnBookmark.setNextFocusLeftId(View.NO_ID);
+            }
             if (btnPlayPrimary.hasFocus()) {
                 if (btnBookmark != null && btnBookmark.isFocusable()) {
                     btnBookmark.requestFocus();
@@ -1094,7 +1125,13 @@ public class DetailActivity extends AppCompatActivity {
             }
         } else {
             btnPlayPrimary.setEnabled(true);
+            btnPlayPrimary.setFocusable(true);
             btnPlayPrimary.setAlpha(1.0f);
+            if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+                if (btnBack != null) btnBack.setNextFocusDownId(btnPlayPrimary.getId());
+                if (tvSynopsisToggle != null) tvSynopsisToggle.setNextFocusUpId(btnPlayPrimary.getId());
+                if (btnBookmark != null) btnBookmark.setNextFocusLeftId(btnPlayPrimary.getId());
+            }
             if (lastWatchedEp > 0 && prog != null) {
                 if (!prog.shouldResume() && prog.durationMs > 0 && prog.progressMs >= prog.durationMs - 30_000) {
                     btnPlayPrimary.setText(getString(R.string.detail_resume_format, lastWatchedEp + 1));

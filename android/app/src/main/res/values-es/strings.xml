@@ -144,8 +144,8 @@
     <string name="settings_layout_editorial_desc">Tarjetas amplias con título completo, sinopsis y barra inferior</string>
     <string name="settings_layout_compact_title">Galería Compacta</string>
     <string name="settings_layout_compact_desc">Pósteres densos de 3 columnas y barra inferior</string>
-    <string name="settings_layout_shelf_title">Carriles Horizontales</string>
-    <string name="settings_layout_shelf_desc">Estantes horizontales estilo streaming y barra inferior</string>
+    <string name="settings_layout_shelf_title">Escaparate Destacado</string>
+    <string name="settings_layout_shelf_desc">Banner destacado, cuadrícula de 2 columnas y barra inferior</string>
     <string name="nav_bottom_season">Temporada</string>
     <string name="nav_bottom_schedule">Horario</string>
     <string name="nav_bottom_catalog">Catálogo</string>

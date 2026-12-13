@@ -261,9 +261,10 @@ public final class DeviceNav {
 
         if (layoutBottomNav != null) {
             if (isCompactDock) {
-                int hMargin = Math.round(14f * density);
-                int vMargin = Math.round(8f * density);
-                layoutBottomNav.setPadding(leftInset + hMargin, 0, rightInset + hMargin, bottomInset + vMargin);
+                int hMargin = Math.round(16f * density);
+                int topMargin = Math.round(6f * density);
+                int bottomMargin = Math.round(10f * density);
+                layoutBottomNav.setPadding(leftInset + hMargin, topMargin, rightInset + hMargin, bottomInset + bottomMargin);
             } else {
                 layoutBottomNav.setPadding(leftInset, 0, rightInset, bottomInset);
             }
@@ -285,7 +286,7 @@ public final class DeviceNav {
         }
 
         int menuBottomMargin = useBottomDock
-                ? ((int) ((isCompactDock ? 64 : 66) * density) + bottomInset)
+                ? ((int) ((isCompactDock ? 76 : 66) * density) + bottomInset)
                 : (baseBottomMargin + (int) (48 * density) + (int) (10 * density));
 
         boolean isLand = host != null && host.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
@@ -328,22 +329,26 @@ public final class DeviceNav {
         float d = host.getResources().getDisplayMetrics().density;
 
         layoutBottomNav.setElevation(0f);
+        layoutBottomNav.setClipChildren(false);
+        layoutBottomNav.setClipToPadding(false);
         android.graphics.drawable.Drawable dockBg =
                 id.shisen.app.util.AnimeThemeManager.createBottomDockDrawable(host, layoutMode);
         if (isCompact && layoutBottomNavRow != null) {
             layoutBottomNav.setBackground(null);
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(layoutBottomNavRow, dockBg);
-            layoutBottomNavRow.setElevation(6f * d);
+            layoutBottomNavRow.setPadding(Math.round(8f * d), Math.round(4f * d), Math.round(8f * d), Math.round(4f * d));
+            layoutBottomNavRow.setElevation(8f * d);
         } else {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(layoutBottomNav, dockBg);
             if (layoutBottomNavRow != null) {
                 layoutBottomNavRow.setBackground(null);
+                layoutBottomNavRow.setPadding(Math.round(6f * d), Math.round(4f * d), Math.round(6f * d), Math.round(4f * d));
                 layoutBottomNavRow.setElevation(0f);
             }
         }
         if (layoutBottomNavRow != null) {
             ViewGroup.LayoutParams rowLp = layoutBottomNavRow.getLayoutParams();
-            int targetH = Math.round((isCompact ? 48f : (isShelf ? 60f : 58f)) * d);
+            int targetH = Math.round((isCompact ? 56f : (isShelf ? 60f : 58f)) * d);
             if (rowLp != null && rowLp.height != targetH) {
                 rowLp.height = targetH;
                 layoutBottomNavRow.setLayoutParams(rowLp);

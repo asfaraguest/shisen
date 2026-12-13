@@ -144,8 +144,8 @@
     <string name="settings_layout_editorial_desc">Wide detail cards with full title, synopsis, &amp; bottom nav dock</string>
     <string name="settings_layout_compact_title">Compact Gallery</string>
     <string name="settings_layout_compact_desc">Dense 3-column poster wall &amp; bottom nav dock</string>
-    <string name="settings_layout_shelf_title">Swimlane Home</string>
-    <string name="settings_layout_shelf_desc">Horizontal streaming shelves &amp; bottom nav dock</string>
+    <string name="settings_layout_shelf_title">Spotlight Showcase</string>
+    <string name="settings_layout_shelf_desc">Featured hero spotlight, comfortable 2-column grid &amp; bottom nav dock</string>
     <string name="nav_bottom_season">Season</string>
     <string name="nav_bottom_schedule">Schedule</string>
     <string name="nav_bottom_catalog">Catalog</string>

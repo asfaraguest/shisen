@@ -144,8 +144,8 @@
     <string name="settings_layout_editorial_desc">フルタイトル・あらすじ付きワイドカードと下部ナビドック</string>
     <string name="settings_layout_compact_title">コンパクトギャラリー</string>
     <string name="settings_layout_compact_desc">高密度3列ポスター表示と下部ナビドック</string>
-    <string name="settings_layout_shelf_title">スイムレーン</string>
-    <string name="settings_layout_shelf_desc">横スクロールのストリーミング棚表示と下部ナビドック</string>
+    <string name="settings_layout_shelf_title">スポットライト</string>
+    <string name="settings_layout_shelf_desc">注目バナー＋見やすい2列グリッドと下部ナビドック</string>
     <string name="nav_bottom_season">今期</string>
     <string name="nav_bottom_schedule">曜日</string>
     <string name="nav_bottom_catalog">作品一覧</string>

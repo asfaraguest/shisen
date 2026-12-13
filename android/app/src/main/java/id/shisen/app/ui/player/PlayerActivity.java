@@ -697,7 +697,8 @@ public class PlayerActivity extends AppCompatActivity {
                 mb.setStrokeWidth(0);
                 mb.setStateListAnimator(null);
                 AnimeThemeManager.applyBackgroundPreservingPadding(
-                        mb, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, true));
+                        mb, id.shisen.app.ui.detail.DetailActivity.ensureTvFocusRing(
+                                this, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, true), false, 0f));
             } else if (liquidGlass || tensura || aero) {
                 mb.setBackgroundTintList(null);
                 mb.setCornerRadius((int) (17f * d));
@@ -762,7 +763,8 @@ public class PlayerActivity extends AppCompatActivity {
                 mb.setStrokeWidth(0);
                 mb.setStateListAnimator(null);
                 AnimeThemeManager.applyBackgroundPreservingPadding(
-                        mb, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, true));
+                        mb, id.shisen.app.ui.detail.DetailActivity.ensureTvFocusRing(
+                                this, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false, true), false, 0f));
             } else {
                 mb.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 20f) * d));
                 mb.setBackgroundTintList(ColorStateList.valueOf(AnimeThemeManager.withAlpha(voidColor, 0xD9)));

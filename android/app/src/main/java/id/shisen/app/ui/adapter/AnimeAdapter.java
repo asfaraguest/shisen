@@ -527,7 +527,8 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             holder.btnHeroPlay.setStateListAnimator(null);
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                     holder.btnHeroPlay,
-                    id.shisen.app.util.AnimeThemeManager.createFrostedGlassButtonDrawable(context, true));
+                    DetailActivity.ensureTvFocusRing(
+                            context, id.shisen.app.util.AnimeThemeManager.createFrostedGlassButtonDrawable(context, true), true, 22f));
             holder.btnHeroPlay.setTextColor(playFgColor);
         }
         if (holder.btnHeroInfo instanceof com.google.android.material.button.MaterialButton) {
@@ -548,7 +549,8 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             infoBtn.setStateListAnimator(null);
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                     infoBtn,
-                    id.shisen.app.util.AnimeThemeManager.createFrostedGlassButtonDrawable(context, false));
+                    DetailActivity.ensureTvFocusRing(
+                            context, id.shisen.app.util.AnimeThemeManager.createFrostedGlassButtonDrawable(context, false), false, 22f));
         }
 
         bindTitles(holder.tvHeroTitle, holder.tvHeroAltTitle, anime, "Anime Unggulan");

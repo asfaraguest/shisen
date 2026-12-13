@@ -456,7 +456,9 @@
                     android:id="@+id/rv_detail_episodes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
                     android:clipToPadding="false"
+                    android:padding="4dp"
                     android:nestedScrollingEnabled="false"
                     android:focusable="true"
                     android:nextFocusLeft="@+id/btn_toggle_bookmark"
@@ -516,6 +518,7 @@
                         android:id="@+id/rv_detail_seasons"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:clipChildren="false"
                         android:clipToPadding="false"
                         android:nestedScrollingEnabled="false"
                         android:focusable="true" />
@@ -575,6 +578,7 @@
                         android:id="@+id/rv_detail_movies"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:clipChildren="false"
                         android:clipToPadding="false"
                         android:nestedScrollingEnabled="false"
                         android:focusable="true" />

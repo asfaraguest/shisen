@@ -2,6 +2,22 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.2.10] - 2026-12-13
+
+### Ditambahkan
+- **4 Tema Visual Baru (`AnimeThemeManager.java`):**
+  - **Frutiger Aero** (`aero`), **Catppuccin TUI** (`catppuccin`), **YoRHa HUD** (`yorha`), dan **Sumi Manga Ink** (`manga_ink`), melengkapi total 9 tema penuh dengan kontras tombol/chip, sudut khas, gel/glass layer, dan hero scrim masing-masing.
+- **4 Mode Layout Beranda (`MainActivity.java`, `mobile/DeviceNav.java`, `AppSettings.java`):**
+  - **Original**, **Editorial** (masthead & tipografi berjarak), **Compact** (header ramping + *floating dock* penuh tanpa terpotong), dan **Etalase Sorotan / Spotlight Showcase** (menggantikan Swimlane dengan Hero Banner + grid 2 kolom nyaman).
+
+### Diperbaiki
+- **Video Player Resume Pasca Pause + Layar Mati (`PlayerActivity.java`):**
+  - Melepas `playerView` sebelum `player.release()` di `backgroundStopRunnable`, menginisialisasi ulang player pada `PlaybackDataHolder.getPositionMs()` saat `onResume()`, serta memanggil `player.prepare()` saat `Player.STATE_IDLE`.
+- **Subtitle AI Instant (`AiSubtitleService.java`, `SmartLexicon.java`):**
+  - Memperketat deteksi cue campuran EN+ID dan frasa identik di `isLikelyUntranslatedEnglish()`, menangani urutan `ID || EN` terbalik di `parseIdLines()`, membersihkan prefix `EN ->`/`=>` & echo `(EN)`, serta menaikkan ambang cache ke `_instant_ai_id_v8`.
+- **Kenyamanan & Navigasi Android TV (`tv/DeviceNav.java`, `DetailActivity.java`, `AnimeAdapter.java`, `tv/res/layout/*`):**
+  - Menambah focus ring (`ensureTvFocusRing`) di semua 9 tema pada tombol Detail, Hero, Player, dan Settings, mencegah focus trap saat tombol Play nonaktif, memberi `clipChildren="false"` pada grid TV agar focus scale tidak terpotong, dan memperbaiki `DPAD_RIGHT` dari rail kiri ke area Settings.
+
 ## [1.2.9] - 2026-12-08
 
 ### Ditambahkan

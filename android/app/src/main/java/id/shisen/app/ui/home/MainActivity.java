@@ -699,6 +699,17 @@ public class MainActivity extends AppCompatActivity {
     /* package */ void applyUiLayoutMode() {
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) return;
         syncAdapterLayoutMode(true);
+        if ((currentTab == MainTab.AIRING || currentTab == MainTab.KATALOG)
+                && gridAdapter != null && gridAdapter.getItemCount() > 0) {
+            List<Anime> snapshot = gridAdapter.getItemsSnapshot();
+            if (shouldShowHero() && !snapshot.isEmpty()) {
+                Anime hero = snapshot.get(0);
+                List<Anime> rest = snapshot.size() > 1 ? snapshot.subList(1, snapshot.size()) : new ArrayList<>();
+                gridAdapter.updateFeed(hero, rest);
+            } else {
+                gridAdapter.updateFeed(null, snapshot);
+            }
+        }
         applyLayoutModeChrome();
         if (deviceNav != null) {
             deviceNav.updateNavigationChrome();
@@ -714,11 +725,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean shouldAllowSwimlanesForCurrentFeed() {
-        if (id.shisen.app.ui.player.PlayerKeys.isTv()) return false;
-        boolean isSearching = etSearch != null && !etSearch.getText().toString().trim().isEmpty();
-        return !isSearching && (currentTab == MainTab.MUSIM
-                || currentTab == MainTab.AIRING
-                || currentTab == MainTab.JADWAL);
+        // Mode LAYOUT_SHELF kini memakai Etalase Sorotan (Hero + grid 2 kolom), bukan swimlane horizontal.
+        return false;
     }
 
     private void syncAdapterLayoutMode(boolean clearPool) {
@@ -2736,7 +2744,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean shouldShowHero() {
-        return currentTab == MainTab.MUSIM && currentPage == 1
+        boolean isShowcase = !id.shisen.app.ui.player.PlayerKeys.isTv()
+                && AppSettings.LAYOUT_SHELF.equals(AppSettings.getUiLayoutMode(this));
+        boolean tabAllowed = currentTab == MainTab.MUSIM
+                || (isShowcase && (currentTab == MainTab.AIRING || currentTab == MainTab.KATALOG));
+        return tabAllowed && currentPage == 1
                 && (etSearch == null || etSearch.getText().toString().trim().isEmpty());
     }
 

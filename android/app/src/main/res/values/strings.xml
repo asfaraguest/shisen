@@ -144,8 +144,8 @@
     <string name="settings_layout_editorial_desc">Kartu lebar berdetail judul penuh, sinopsis, &amp; dock navigasi bawah</string>
     <string name="settings_layout_compact_title">Galeri Kompak</string>
     <string name="settings_layout_compact_desc">Grid poster padat 3 kolom lebih hemat layar &amp; dock navigasi bawah</string>
-    <string name="settings_layout_shelf_title">Beranda Swimlane</string>
-    <string name="settings_layout_shelf_desc">Rak streaming horizontal ala TV/OTT &amp; dock navigasi bawah</string>
+    <string name="settings_layout_shelf_title">Etalase Sorotan</string>
+    <string name="settings_layout_shelf_desc">Banner sorotan utama, grid 2 kolom nyaman &amp; dock navigasi bawah</string>
     <string name="nav_bottom_season">Musim</string>
     <string name="nav_bottom_schedule">Jadwal</string>
     <string name="nav_bottom_catalog">Katalog</string>
