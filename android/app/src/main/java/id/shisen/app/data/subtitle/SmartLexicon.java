@@ -1610,7 +1610,10 @@ public class SmartLexicon {
     }
 
     private static final Pattern STRICT_EN_WORD_RE = Pattern.compile(
-            "(?i)\\b(the|is|are|was|were|am|be|been|being|have|has|had|do|does|did|will|would|could|should|can|cannot|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|i'm|you're|he's|she's|it's|we're|they're|i've|you've|we've|they've|i'll|you'll|we'll|they'll|let's|you|your|yours|they|their|them|our|ours|my|mine|his|her|hers|he|she|we|this|that|these|those|what|which|who|whom|whose|where|when|why|how|with|without|from|into|about|because|although|though|however|anyway|actually|seriously|literally|probably|maybe|please|thank|thanks|sorry|wait|excuse|never|always|nothing|something|everything|someone|everyone|anyone|already|still|just|only|really|very|much|more|most|some|any|not|but|and|there|here|going|want|need|know|think)\\b"
+            "(?i)(?<![A-Za-z0-9_-])(?:the|is|are|was|were|am|be|been|being|have|has|had|do|does|did|will|would|could|should|must|shall|might|can|cannot|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|haven't|hasn't|hadn't|wouldn't|couldn't|shouldn't|ain't|i'm|you're|he's|she's|it's|we're|they're|i've|you've|we've|they've|i'll|you'll|we'll|they'll|he'll|she'll|it'll|i'd|you'd|we'd|they'd|it'd|let's|that's|what's|who's|there's|here's|where's|how's|you|your|yours|they|their|them|our|ours|my|mine|his|her|hers|he|she|we|this|that|these|those|what|which|who|whom|whose|where|when|why|how|with|without|from|into|about|because|although|though|however|anyway|actually|seriously|literally|probably|maybe|please|thank|thanks|sorry|wait|excuse|never|always|nothing|something|everything|someone|everyone|anyone|already|still|just|only|really|very|much|more|most|some|any|not|but|and|there|here|going|want|need|know|think|an|in|on|at|to|for|of|it|me|us|if|by|as|or|go|come|get|got|take|make|give|stop|kill|run|stay|leave|look|see|hear|tell|say|said|ask|try|help|die|dead|yes|right|wrong|good|bad|now|then|well|even|also|too|away|under|again|before|after|while|until|since)(?![A-Za-z0-9_-])"
+    );
+    private static final Pattern STRICT_EN_MIXED_RE = Pattern.compile(
+            "(?i)(?<![A-Za-z0-9_-])(?:the|is|are|was|were|am|be|been|being|have|has|had|do|does|did|would|could|should|must|shall|might|cannot|can't|don't|doesn't|didn't|won't|isn't|aren't|wasn't|weren't|haven't|hasn't|hadn't|wouldn't|couldn't|shouldn't|ain't|i'm|you're|he's|she's|it's|we're|they're|i've|you've|we've|they've|i'll|you'll|we'll|they'll|he'll|she'll|it'll|i'd|you'd|we'd|they'd|it'd|let's|that's|what's|who's|there's|here's|where's|how's|you|your|yours|they|their|them|our|ours|my|mine|his|her|hers|she|we|this|that|these|those|what|which|who|whom|whose|where|when|why|how|with|without|from|into|about|because|although|though|however|to|for|of|it|me|us|if|by|as|or|not|but|and|there|here|never|always|nothing|something|everything|someone|everyone|anyone)(?![A-Za-z0-9_-])"
     );
     private static final Pattern ID_COMMON_WORD_RE = Pattern.compile(
             "(?i)\\b(yang|dan|di|ke|dari|ini|itu|aku|kamu|kau|saya|anda|dia|mereka|kita|kami|tidak|nggak|gak|tak|udah|sudah|lagi|mau|bisa|akan|bakal|ada|untuk|buat|dengan|sama|kalau|kalo|tapi|karena|jadi|apa|kenapa|gimana|siapa|mana|aja|saja|banget|sekali|kok|sih|lah|deh|ya|kan|juga|masih|cuma|hanya|harus|jangan|ayo|mari|biar|memang|benar|bener|tahu|tau|pikir|bilang|lihat|dengar|tunggu|maaf|tolong|terima|kasih|makasih|apakah|bukan|belum|pernah|semua|seluruh|setiap|punya|milik|paduka|mulia|tuan|nona)\\b"
@@ -1660,7 +1663,7 @@ public class SmartLexicon {
                 }
             }
         }
-        return candEn >= 2 || (candEn >= 1 && candId == 0);
+        return candEn >= 2 || (candEn >= 1 && (candId == 0 || STRICT_EN_MIXED_RE.matcher(strippedCand).find()));
     }
 
     private static String applyRulePreservingCase(Rule rule, String input) {

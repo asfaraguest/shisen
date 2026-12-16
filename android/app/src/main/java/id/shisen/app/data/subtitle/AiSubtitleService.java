@@ -1580,6 +1580,35 @@ Output:
                 synchronized (workingCues) {
                     snapshot = new ArrayList<>(workingCues);
                 }
+
+                // Retry GTX terakhir untuk cue yang masih berbahasa Inggris sebelum finalisasi
+                List<Integer> finalStuckIndices = new ArrayList<>();
+                List<SubtitleCue> finalStuckCues = new ArrayList<>();
+                int cueLimit = Math.min(enCues.size(), snapshot.size());
+                for (int i = 0; i < cueLimit; i++) {
+                    String enTxt = prepLine(enCues.get(i).text);
+                    if (ALPHABETIC_PATTERN.matcher(enTxt).find()
+                            && SmartLexicon.isLikelyUntranslatedEnglish(enCues.get(i).text, snapshot.get(i).text)) {
+                        finalStuckIndices.add(i);
+                        finalStuckCues.add(enCues.get(i));
+                    }
+                }
+                if (!finalStuckCues.isEmpty()) {
+                    try {
+                        List<String> gtxFinal = GtxTranslator.translateBatchSync(context, finalStuckCues);
+                        for (int k = 0; k < finalStuckIndices.size() && k < gtxFinal.size(); k++) {
+                            int gIdx = finalStuckIndices.get(k);
+                            String fixed = gtxFinal.get(k);
+                            if (fixed != null && !fixed.trim().isEmpty()
+                                    && !SmartLexicon.isLikelyUntranslatedEnglish(enCues.get(gIdx).text, fixed)) {
+                                SubtitleCue orig = snapshot.get(gIdx);
+                                snapshot.set(gIdx, new SubtitleCue(orig.startMs, orig.endMs, fixed));
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                }
+                if (isCancelled != null && isCancelled.getAsBoolean()) return;
+
                 List<SubtitleCue> finalCues = SmartLexicon.sanitizeCuesWithContext(snapshot, "fansub", 3, 15.0);
                 if (cacheFile != null && okOrNoopBatches.get() > 0 && !containsDominantArabicScript(finalCues)
                         && !hasExcessiveUntranslatedEnglish(enCues, finalCues)) {

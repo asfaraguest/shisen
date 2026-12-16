@@ -120,7 +120,7 @@ public class GtxTranslator {
                         List<SubtitleCue> cachedCues = deserializeCues(jsonStr);
                         if (!cachedCues.isEmpty() && !AiSubtitleService.containsDominantArabicScript(cachedCues)) {
                             int untranslated = countUntranslatedCues(cues, cachedCues, isEnglishSource);
-                            boolean isCorruptEnglishCache = !cues.isEmpty() && (untranslated * 100 / cues.size() > 35);
+                            boolean isCorruptEnglishCache = !cues.isEmpty() && (untranslated * 100 / cues.size() > 20);
                             if (isCorruptEnglishCache) {
                                 cacheFile.delete();
                             } else {
@@ -214,8 +214,8 @@ public class GtxTranslator {
                 // 2. Simpan Hasil ke Disk Cache — HANYA jika mayoritas cue benar-benar terjemahan Indonesia (bebas half-English)
                 int untranslatedCount = countUntranslatedCues(cues, sanitizedCues, isEnglishSource);
                 int untranslatedPct = cues.isEmpty() ? 0 : (untranslatedCount * 100 / cues.size());
-                boolean translationSuccessful = cues.isEmpty() || untranslatedPct <= 80;
-                boolean cacheWorthy = cues.isEmpty() || untranslatedPct <= 35;
+                boolean translationSuccessful = cues.isEmpty() || untranslatedPct <= 50;
+                boolean cacheWorthy = cues.isEmpty() || untranslatedPct <= 20;
 
                 if (cacheFile != null && cacheWorthy && !AiSubtitleService.containsDominantArabicScript(sanitizedCues)) {
                     try {
@@ -418,14 +418,17 @@ public class GtxTranslator {
                             for (int pos = 0; pos < count; pos++) {
                                 String text = map.get(pos);
                                 if (text != null && !text.isEmpty()) {
-                                    out[pos] = text;
                                     int batchIdx = subsetIndices != null ? subsetIndices.get(pos) : pos;
-                                    if (!needsRetry(batch.get(batchIdx).text, text, isEn)) {
+                                    boolean isGood = !needsRetry(batch.get(batchIdx).text, text, isEn);
+                                    if (isGood || out[pos] == null || out[pos].isEmpty()) {
+                                        out[pos] = text;
+                                    }
+                                    if (isGood) {
                                         validHits++;
                                     }
                                 }
                             }
-                            if (validHits > 0) {
+                            if (validHits > 0 && validHits * 2 >= count) {
                                 return epIdx;
                             }
                         }
