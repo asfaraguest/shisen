@@ -643,9 +643,20 @@ public class StreamResolver {
     }
 
     private static void tryOtakudesu(Anime anime, Episode episode, Callback callback) {
-        String cleanTitle = (anime.romajiTitle != null && !anime.romajiTitle.isEmpty() && !"null".equalsIgnoreCase(anime.romajiTitle))
+        if (anime == null) {
+            callback.onError(new IOException("Anime tidak ditemukan di Otakudesu"));
+            return;
+        }
+        String rawTitle = (anime.romajiTitle != null && !anime.romajiTitle.isEmpty() && !"null".equalsIgnoreCase(anime.romajiTitle))
                 ? anime.romajiTitle : anime.title;
-        cleanTitle = cleanTitle.replaceAll("(?i)(season|part|s\\d+|2nd|3rd|4th)\\b", "").trim();
+        if (rawTitle == null || rawTitle.trim().isEmpty() || "null".equalsIgnoreCase(rawTitle.trim())) {
+            callback.onError(new IOException("Judul anime kosong untuk Otakudesu"));
+            return;
+        }
+        String cleanTitle = rawTitle.replaceAll("(?i)(season|part|s\\d+|2nd|3rd|4th)\\b", "").trim();
+        if (cleanTitle.isEmpty()) {
+            cleanTitle = rawTitle.trim();
+        }
 
         final String searchQ = cleanTitle;
         OtakudesuScraper.searchAnime(searchQ, new OtakudesuScraper.Callback<List<Anime>>() {
@@ -691,6 +702,10 @@ public class StreamResolver {
         OtakudesuScraper.getEpisodes(otakuSlug, new OtakudesuScraper.Callback<List<Episode>>() {
             @Override
             public void onSuccess(List<Episode> episodes) {
+                if (episodes == null || episodes.isEmpty()) {
+                    callback.onError(new IOException("Episode " + episode.number + " belum dirilis di Otakudesu"));
+                    return;
+                }
                 for (Episode ep : episodes) {
                     if (ep.number == episode.number) {
                         String epSlugOrUrl = (ep.url != null && !ep.url.isEmpty()) ? ep.url : ep.slug;

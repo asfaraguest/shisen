@@ -152,17 +152,29 @@ public class DetailActivity extends AppCompatActivity {
         setupEpisodeRecycler();
 
         final Anime targetAnime = anime;
+        final Anime snapshot = Anime.fromJson(targetAnime.toJson());
+        snapshot.lastPlayedEp = targetAnime.lastPlayedEp;
         final boolean hadEmptySynopsis = (targetAnime.synopsis == null || targetAnime.synopsis.isEmpty());
         DETAIL_DB_IO.execute(() -> {
-            FeedCache.getInstance(this).hydrateAnime(targetAnime);
-            FeedCache.getInstance(this).saveAnimeMeta(targetAnime);
-            if (hadEmptySynopsis && targetAnime.synopsis != null && !targetAnime.synopsis.isEmpty()) {
-                mainHandler.post(() -> {
-                    if (!isFinishing() && !isDestroyed() && targetAnime == anime) {
+            FeedCache cache = FeedCache.getInstance(this);
+            cache.hydrateAnime(snapshot);
+            cache.saveAnimeMeta(snapshot);
+            mainHandler.post(() -> {
+                if (!isFinishing() && !isDestroyed() && targetAnime == anime) {
+                    boolean keepHistoryBadge = targetAnime.lastPlayedEp > 0;
+                    String savedHistoryBadge = targetAnime.epsCounter;
+                    targetAnime.mergeMetadataFrom(snapshot);
+                    FeedCache.syncAiringProgress(targetAnime);
+                    if (keepHistoryBadge) {
+                        targetAnime.epsCounter = savedHistoryBadge;
+                    } else if (snapshot.epsCounter != null && !snapshot.epsCounter.isEmpty()) {
+                        targetAnime.epsCounter = snapshot.epsCounter;
+                    }
+                    if (hadEmptySynopsis && targetAnime.synopsis != null && !targetAnime.synopsis.isEmpty()) {
                         bindAnimeData();
                     }
-                });
-            }
+                }
+            });
         });
 
         loadAccurateEpisodes();
@@ -304,6 +316,7 @@ public class DetailActivity extends AppCompatActivity {
                 });
             }
         }
+        updateEpisodeRecyclerNextFocusUp();
 
         tvSynopsisToggle.setOnClickListener(v -> {
             HapticHelper.performClick(v);
@@ -1181,7 +1194,19 @@ public class DetailActivity extends AppCompatActivity {
             renderRangeTabs(chunkCount);
             applyDisplayedEpisodesForRange(selectedRangeIndex);
         }
+        updateEpisodeRecyclerNextFocusUp();
         refreshDetailDbStatesAsync();
+    }
+
+    private void updateEpisodeRecyclerNextFocusUp() {
+        if (rvEpisodes == null) return;
+        int nextUpId = View.NO_ID;
+        if (scrollEpisodeRanges != null && scrollEpisodeRanges.getVisibility() == View.VISIBLE) {
+            nextUpId = R.id.scroll_episode_ranges;
+        } else if (btnBatchDownload != null && btnBatchDownload.getVisibility() == View.VISIBLE) {
+            nextUpId = R.id.btn_batch_download;
+        }
+        rvEpisodes.setNextFocusUpId(nextUpId);
     }
 
     private void renderRangeTabs(int chunkCount) {
@@ -1241,7 +1266,6 @@ public class DetailActivity extends AppCompatActivity {
                                     && btnBatchDownload.requestFocus()) {
                                 return true;
                             }
-                            return true;
                         } else if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT && rangeIdx == 0) {
                             if (btnBookmark != null && btnBookmark.requestFocus()) {
                                 return true;
@@ -1601,9 +1625,17 @@ public class DetailActivity extends AppCompatActivity {
 
     // TIER 4 Fallback: Otakudesu
     private void fetchOtakudesuFallback() {
-        String cleanTitle = (anime.romajiTitle != null && !anime.romajiTitle.isEmpty() && !"null".equalsIgnoreCase(anime.romajiTitle))
-                ? anime.romajiTitle : anime.title;
-        final String searchTitle = cleanTitle.replaceAll("(?i)(season|part|s\\d+|2nd|3rd|4th)\\b", "").trim();
+        String rawTitle = (anime != null && anime.romajiTitle != null && !anime.romajiTitle.isEmpty() && !"null".equalsIgnoreCase(anime.romajiTitle))
+                ? anime.romajiTitle : (anime != null ? anime.title : null);
+        if (rawTitle == null || rawTitle.trim().isEmpty() || "null".equalsIgnoreCase(rawTitle.trim())) {
+            mainHandler.post(() -> {
+                if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
+                triggerAutoPlayIfPending();
+            });
+            return;
+        }
+        String cleaned = rawTitle.replaceAll("(?i)(season|part|s\\d+|2nd|3rd|4th)\\b", "").trim();
+        final String searchTitle = cleaned.isEmpty() ? rawTitle.trim() : cleaned;
 
         OtakudesuScraper.searchAnime(searchTitle, new OtakudesuScraper.Callback<List<Anime>>() {
             @Override

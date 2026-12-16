@@ -459,7 +459,6 @@
                     android:padding="4dp"
                     android:nestedScrollingEnabled="false"
                     android:focusable="true"
-                    android:nextFocusUp="@+id/btn_batch_download"
                     android:nextFocusLeft="@+id/btn_toggle_bookmark"
                     android:descendantFocusability="afterDescendants" />
 
