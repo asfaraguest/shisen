@@ -16,7 +16,9 @@ import id.shisen.app.util.TitleMatcher;
 public class StreamResolver {
 
     private static final Map<String, String> slugCache = new ConcurrentHashMap<>();
+    private static final Map<String, String> miruroIdCache = new ConcurrentHashMap<>();
     private static final java.util.Set<String> failedHiAnimeKeys = ConcurrentHashMap.newKeySet();
+    private static final java.util.Set<String> failedMiruroKeys = ConcurrentHashMap.newKeySet();
 
     private static String buildAnimeCacheKey(Anime anime) {
         if (anime == null) return "";
@@ -38,6 +40,32 @@ public class StreamResolver {
     public static String getCachedSlug(String key) {
         if (key == null) return null;
         return slugCache.get(key.toLowerCase(Locale.US).trim());
+    }
+
+    public static void cacheMiruroId(Anime anime, String miruroId) {
+        if (anime == null || miruroId == null || miruroId.trim().isEmpty()) return;
+        String idTrim = miruroId.trim();
+        if (anime.anilistId > 0) miruroIdCache.put("al:" + anime.anilistId, idTrim);
+        if (anime.id > 0) miruroIdCache.put("id:" + anime.id, idTrim);
+        if (anime.slug != null && !anime.slug.trim().isEmpty()) {
+            miruroIdCache.put(anime.slug.toLowerCase(Locale.US).trim(), idTrim);
+        }
+    }
+
+    public static String getCachedMiruroId(Anime anime) {
+        if (anime == null) return null;
+        if (anime.anilistId > 0) {
+            String hit = miruroIdCache.get("al:" + anime.anilistId);
+            if (hit != null) return hit;
+        }
+        if (anime.id > 0) {
+            String hit = miruroIdCache.get("id:" + anime.id);
+            if (hit != null) return hit;
+        }
+        if (anime.slug != null && !anime.slug.trim().isEmpty()) {
+            return miruroIdCache.get(anime.slug.toLowerCase(Locale.US).trim());
+        }
+        return null;
     }
 
     /** True jika metadata bahasa atau label track audio mengindikasikan audio Jepang asli. */
@@ -64,7 +92,7 @@ public class StreamResolver {
     }
 
     public static void resolve(Anime anime, Episode episode, Callback callback) {
-        resolveWithServer(anime, episode, "hianime", callback);
+        resolveWithServer(anime, episode, "miruro", callback);
     }
 
     public static void resolveWithServer(Anime anime, Episode episode, String preferredServer, Callback callback) {
@@ -74,7 +102,7 @@ public class StreamResolver {
         }
 
         if ("archive".equalsIgnoreCase(preferredServer)
-                || (("hianime".equalsIgnoreCase(preferredServer) || preferredServer == null)
+                || (("miruro".equalsIgnoreCase(preferredServer) || "hianime".equalsIgnoreCase(preferredServer) || preferredServer == null)
                     && InternetArchiveClient.shouldPreferRawArchiveOverAggregator(anime))) {
             tryInternetArchive(anime, episode, new Callback() {
                 @Override
@@ -84,7 +112,7 @@ public class StreamResolver {
 
                 @Override
                 public void onError(Throwable tArchive) {
-                    resolveDefaultAggregatorChain(anime, episode, tArchive, callback);
+                    resolveDefaultAggregatorChain(anime, episode, preferredServer, tArchive, callback);
                 }
             });
         } else if ("hianimes_se".equalsIgnoreCase(preferredServer)) {
@@ -167,78 +195,91 @@ public class StreamResolver {
                 }
             });
         } else {
-            resolveDefaultAggregatorChain(anime, episode, null, callback);
+            resolveDefaultAggregatorChain(anime, episode, preferredServer, null, callback);
         }
     }
 
-    private static void resolveDefaultAggregatorChain(Anime anime, Episode episode, Throwable priorArchiveErr, Callback callback) {
-        // TIER 1: HiAnime mode SUB ketat (prioritaskan audio Jepang + subtitle)
-        tryHiAnime(anime, episode, false, new Callback() {
+    private static void resolveDefaultAggregatorChain(Anime anime, Episode episode, String preferredServer, Throwable priorArchiveErr, Callback callback) {
+        // TIER 1: Miruro (Primary HLS + native ID/EN subtitle)
+        tryMiruro(anime, episode, preferredServer, new Callback() {
             @Override
             public void onSuccess(StreamSource source) {
                 callback.onSuccess(source);
             }
 
             @Override
-            public void onError(Throwable t1) {
-                // TIER 1.5: HiAnimes.se (Direct MAL / Alternative Embed Fallback SUB)
-                tryHianimesSe(anime, episode, new Callback() {
+            public void onError(Throwable t0) {
+                // TIER 2: HiAnime mode SUB ketat (prioritaskan audio Jepang + subtitle)
+                tryHiAnime(anime, episode, false, new Callback() {
                     @Override
                     public void onSuccess(StreamSource source) {
                         callback.onSuccess(source);
                     }
 
                     @Override
-                    public void onError(Throwable t1b) {
-                        // TIER 2: AniChan (Direct HLS Fallback SUB)
-                        tryAniChan(anime, episode, new Callback() {
+                    public void onError(Throwable t1) {
+                        // TIER 2.5: HiAnimes.se (Direct MAL / Alternative Embed Fallback SUB)
+                        tryHianimesSe(anime, episode, new Callback() {
                             @Override
                             public void onSuccess(StreamSource source) {
                                 callback.onSuccess(source);
                             }
 
                             @Override
-                            public void onError(Throwable t2) {
-                                // TIER 3: Otakudesu (Safety Net Indo Sub)
-                                tryOtakudesu(anime, episode, new Callback() {
+                            public void onError(Throwable t1b) {
+                                // TIER 3: AniChan (Direct HLS Fallback SUB)
+                                tryAniChan(anime, episode, new Callback() {
                                     @Override
                                     public void onSuccess(StreamSource source) {
                                         callback.onSuccess(source);
                                     }
 
                                     @Override
-                                    public void onError(Throwable t3) {
-                                        if (priorArchiveErr != null) {
-                                            IOException allFailedErr = new IOException(
-                                                    "Seluruh sumber stream gagal:\n" +
-                                                    "0. Archive.org: " + priorArchiveErr.getMessage() + "\n" +
-                                                    "1. HiAnime: " + t1.getMessage() + "\n" +
-                                                    "2. HiAnimes.se: " + t1b.getMessage() + "\n" +
-                                                    "3. AniChan: " + t2.getMessage() + "\n" +
-                                                    "4. Otakudesu: " + t3.getMessage()
-                                            );
-                                            tryHiAnimeDubLastResort(episode, allFailedErr, callback);
-                                            return;
-                                        }
-                                        // TIER 4: Internet Archive (Raw Original JP + Subtitle Eksternal)
-                                        tryInternetArchive(anime, episode, new Callback() {
+                                    public void onError(Throwable t2) {
+                                        // TIER 4: Otakudesu (Safety Net Indo Sub)
+                                        tryOtakudesu(anime, episode, new Callback() {
                                             @Override
                                             public void onSuccess(StreamSource source) {
                                                 callback.onSuccess(source);
                                             }
 
                                             @Override
-                                            public void onError(Throwable t4) {
-                                                IOException allFailedErr = new IOException(
-                                                        "Seluruh sumber stream gagal:\n" +
-                                                        "1. HiAnime: " + t1.getMessage() + "\n" +
-                                                        "2. HiAnimes.se: " + t1b.getMessage() + "\n" +
-                                                        "3. AniChan: " + t2.getMessage() + "\n" +
-                                                        "4. Otakudesu: " + t3.getMessage() + "\n" +
-                                                        "5. Archive.org: " + t4.getMessage()
-                                                );
-                                                // TIER 5: Darurat fallback ke DUB hanya jika seluruh sumber SUB/RAW gagal
-                                                tryHiAnimeDubLastResort(episode, allFailedErr, callback);
+                                            public void onError(Throwable t3) {
+                                                if (priorArchiveErr != null) {
+                                                    IOException allFailedErr = new IOException(
+                                                            "Seluruh sumber stream gagal:\n" +
+                                                            "0. Archive.org: " + priorArchiveErr.getMessage() + "\n" +
+                                                            "1. Miruro: " + t0.getMessage() + "\n" +
+                                                            "2. HiAnime: " + t1.getMessage() + "\n" +
+                                                            "2.5. HiAnimes.se: " + t1b.getMessage() + "\n" +
+                                                            "3. AniChan: " + t2.getMessage() + "\n" +
+                                                            "4. Otakudesu: " + t3.getMessage()
+                                                    );
+                                                    tryHiAnimeDubLastResort(episode, allFailedErr, callback);
+                                                    return;
+                                                }
+                                                // TIER 5: Internet Archive (Raw Original JP + Subtitle Eksternal)
+                                                tryInternetArchive(anime, episode, new Callback() {
+                                                    @Override
+                                                    public void onSuccess(StreamSource source) {
+                                                        callback.onSuccess(source);
+                                                    }
+
+                                                    @Override
+                                                    public void onError(Throwable t4) {
+                                                        IOException allFailedErr = new IOException(
+                                                                "Seluruh sumber stream gagal:\n" +
+                                                                "1. Miruro: " + t0.getMessage() + "\n" +
+                                                                "2. HiAnime: " + t1.getMessage() + "\n" +
+                                                                "2.5. HiAnimes.se: " + t1b.getMessage() + "\n" +
+                                                                "3. AniChan: " + t2.getMessage() + "\n" +
+                                                                "4. Otakudesu: " + t3.getMessage() + "\n" +
+                                                                "5. Archive.org: " + t4.getMessage()
+                                                        );
+                                                        // TIER 6: Darurat fallback ke DUB hanya jika seluruh sumber SUB/RAW gagal
+                                                        tryHiAnimeDubLastResort(episode, allFailedErr, callback);
+                                                    }
+                                                });
                                             }
                                         });
                                     }
@@ -292,6 +333,75 @@ public class StreamResolver {
             return;
         }
         callback.onError(priorError);
+    }
+
+    private static void tryMiruro(Anime anime, Episode episode, String preferredServer, Callback callback) {
+        if ("miruro".equalsIgnoreCase(episode.provider)) {
+            String directId = episode.slug != null && !episode.slug.isEmpty() ? episode.slug : "";
+            if (directId.isEmpty() && episode.epId != null && episode.epId.contains("::")) {
+                directId = episode.epId.substring(0, episode.epId.indexOf("::"));
+            }
+            if (!directId.isEmpty()) {
+                MiruroClient.resolveStream(directId, episode.number, preferredServer, new MiruroClient.Callback<StreamSource>() {
+                    @Override
+                    public void onSuccess(StreamSource result) {
+                        callback.onSuccess(result);
+                    }
+
+                    @Override
+                    public void onError(Throwable t) {
+                        callback.onError(t);
+                    }
+                });
+                return;
+            }
+        }
+
+        String failKey = buildAnimeCacheKey(anime);
+        if (!failKey.isEmpty() && failedMiruroKeys.contains(failKey)) {
+            callback.onError(new IOException("Miruro dilewati (negative cache)"));
+            return;
+        }
+
+        String cachedId = getCachedMiruroId(anime);
+        if (cachedId != null && !cachedId.isEmpty()) {
+            MiruroClient.resolveStream(cachedId, episode.number, preferredServer, new MiruroClient.Callback<StreamSource>() {
+                @Override
+                public void onSuccess(StreamSource result) {
+                    callback.onSuccess(result);
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    callback.onError(t);
+                }
+            });
+            return;
+        }
+
+        MiruroClient.resolveMiruroId(anime, new MiruroClient.Callback<String>() {
+            @Override
+            public void onSuccess(String miruroId) {
+                cacheMiruroId(anime, miruroId);
+                MiruroClient.resolveStream(miruroId, episode.number, preferredServer, new MiruroClient.Callback<StreamSource>() {
+                    @Override
+                    public void onSuccess(StreamSource result) {
+                        callback.onSuccess(result);
+                    }
+
+                    @Override
+                    public void onError(Throwable t) {
+                        callback.onError(t);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                if (!failKey.isEmpty()) failedMiruroKeys.add(failKey);
+                callback.onError(t);
+            }
+        });
     }
 
     private static void tryHiAnime(Anime anime, Episode episode, boolean allowDubFallback, Callback callback) {
