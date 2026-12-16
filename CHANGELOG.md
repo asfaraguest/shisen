@@ -2,6 +2,20 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.0] - 2026-12-16
+
+### Ditambahkan & Ditingkatkan
+- **Miruro.cx sebagai Source Utama (`MiruroClient.java`, `StreamResolver.java`, `DetailActivity.java`):**
+  - Menambahkan `MiruroClient` dan menjadikan Miruro.cx sebagai sumber Tier 1 di `DetailActivity` & `StreamResolver`, dengan fallback berjenjang ke HiAnime, AniChan, dan Otakudesu.
+- **Gabungan Daftar Anime Non-Otakudesu (`MainActivity.java`):**
+  - Menggabungkan daftar anime dari sumber non-Otakudesu di halaman utama (`MainActivity`) untuk cakupan katalog yang lebih lengkap.
+
+### Diperbaiki
+- **Normalisasi Bahasa Subtitle (`in` → `id`):**
+  - Menormalkan kode bahasa subtitle `in` menjadi `id` agar kompatibel konsisten dengan pelacakan dan seleksi subtitle Indonesia.
+- **Navigasi D-Pad Android TV (`DetailActivity.java`):**
+  - Memperbaiki fokus dan alur navigasi D-pad pada layar detail di Android TV.
+
 ## [1.2.13] - 2026-12-13
 
 ### Diperbaiki
