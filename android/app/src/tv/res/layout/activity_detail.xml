@@ -223,7 +223,6 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:nextFocusUp="@+id/btn_detail_back"
-                        android:nextFocusDown="@+id/tv_synopsis_toggle"
                         android:nextFocusRight="@+id/btn_toggle_bookmark"
                         android:stateListAnimator="@null" />
 
@@ -249,7 +248,6 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:nextFocusUp="@+id/btn_detail_back"
-                        android:nextFocusDown="@+id/tv_synopsis_toggle"
                         android:nextFocusLeft="@+id/btn_play_primary"
                         android:nextFocusRight="@+id/rv_detail_episodes"
                         android:stateListAnimator="@null" />
@@ -461,6 +459,7 @@
                     android:padding="4dp"
                     android:nestedScrollingEnabled="false"
                     android:focusable="true"
+                    android:nextFocusUp="@+id/btn_batch_download"
                     android:nextFocusLeft="@+id/btn_toggle_bookmark"
                     android:descendantFocusability="afterDescendants" />
 
@@ -521,7 +520,8 @@
                         android:clipChildren="false"
                         android:clipToPadding="false"
                         android:nestedScrollingEnabled="false"
-                        android:focusable="true" />
+                        android:focusable="true"
+                        android:nextFocusLeft="@+id/btn_toggle_bookmark" />
                 </LinearLayout>
 
                 <!-- Section: Related Movies -->
@@ -581,7 +581,8 @@
                         android:clipChildren="false"
                         android:clipToPadding="false"
                         android:nestedScrollingEnabled="false"
-                        android:focusable="true" />
+                        android:focusable="true"
+                        android:nextFocusLeft="@+id/btn_toggle_bookmark" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>

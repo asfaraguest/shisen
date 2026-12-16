@@ -1153,9 +1153,12 @@ public class SubtitleManager {
     }
 
     public void loadRawTrack(String url, String label, String lang, String referer) {
+        final String normalizedLang = (lang != null && "in".equalsIgnoreCase(lang.trim()))
+                ? "id"
+                : (lang != null ? lang : "en");
         final int loadId = ++currentLoadId;
         synchronized (this) {
-            activeLanguage = lang != null ? lang : "en";
+            activeLanguage = normalizedLang;
             activeEngine = "raw";
             clearCues();
         }
@@ -1166,7 +1169,8 @@ public class SubtitleManager {
                 List<SubtitleCue> cues = fetchCuesFromUrl(url, referer);
                 if (loadId != currentLoadId) return;
 
-                if (lang != null && (lang.toLowerCase().contains("id") || lang.toLowerCase().contains("ind"))) {
+                String lowerLang = normalizedLang.toLowerCase(java.util.Locale.US);
+                if (lowerLang.contains("id") || lowerLang.contains("ind")) {
                     List<SubtitleCue> lexCues = new ArrayList<>(cues.size());
                     for (SubtitleCue c : cues) {
                         lexCues.add(new SubtitleCue(c.startMs, c.endMs, SmartLexicon.applyUniversalLexicon(c.text)));
@@ -1178,7 +1182,7 @@ public class SubtitleManager {
                     if (loadId != currentLoadId) return;
                     setActiveCues(cues);
                     activeLabel = label;
-                    activeLanguage = lang != null ? lang : "en";
+                    activeLanguage = normalizedLang;
                     activeEngine = "raw";
                     if (listener != null) listener.onSubtitleLoaded(activeLabel, activeCues.size());
                 }

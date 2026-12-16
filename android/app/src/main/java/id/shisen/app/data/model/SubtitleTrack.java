@@ -73,7 +73,7 @@ public class SubtitleTrack implements Serializable {
     private static String labelToLang(String lab) {
         if (lab.isEmpty()) return "";
         if (lab.contains("english") || lab.startsWith("eng") || lab.equals("en")) return "en";
-        if (lab.contains("indonesia") || lab.contains("bahasa") || lab.startsWith("ind") || lab.equals("id")) return "id";
+        if (lab.contains("indonesia") || lab.contains("bahasa") || lab.startsWith("ind") || lab.equals("id") || lab.equals("in")) return "id";
         if (lab.contains("arabic") || lab.contains("arab") || lab.startsWith("ara") || lab.equals("ar")) return "ar";
         if (lab.contains("japanese") || lab.contains("japan") || lab.contains("日本語")
                 || lab.startsWith("jpn") || lab.equals("ja")
@@ -120,7 +120,7 @@ public class SubtitleTrack implements Serializable {
         if (track == null) return false;
         String l = track.lang != null ? track.lang.trim().toLowerCase(Locale.US) : "";
         String lbl = track.label != null ? track.label.trim().toLowerCase(Locale.US) : "";
-        return "id".equals(l) || "ind".equals(l) || lbl.contains("indonesia") || lbl.contains("bahasa");
+        return "id".equals(l) || "in".equals(l) || "ind".equals(l) || lbl.contains("indonesia") || lbl.contains("bahasa");
     }
 
     public static boolean isExactEnglish(SubtitleTrack track) {
