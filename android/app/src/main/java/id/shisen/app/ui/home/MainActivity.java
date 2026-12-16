@@ -63,6 +63,7 @@ import id.shisen.app.util.AppSettings;
 import id.shisen.app.data.model.Anime;
 import id.shisen.app.data.service.AniListClient;
 import id.shisen.app.data.service.HiAnimeClient;
+import id.shisen.app.data.service.MiruroClient;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import id.shisen.app.util.AnimeThemeManager;
@@ -2398,16 +2399,34 @@ public class MainActivity extends AppCompatActivity {
         if (reqSeq != feedLoadSeq) return;
         if (currentTab == MainTab.MUSIM) {
             layoutContextualBar.setVisibility(View.GONE);
-            AniListClient.getCurrentSeasonAiring(currentPage, 35,
-                    createPagedCallback(getString(R.string.error_load_season, ""), true, 35, cacheKey, hasStaleData, reqSeq));
+            if (currentPage == 1) {
+                loadMergedPageOne(getString(R.string.error_load_season, ""), true, 35, cacheKey, hasStaleData, reqSeq,
+                        cb -> AniListClient.getCurrentSeasonAiring(1, 35, cb),
+                        cb -> MiruroClient.browseAnime(35, new MiruroClient.Callback<List<Anime>>() {
+                            @Override public void onSuccess(List<Anime> r) { cb.onSuccess(r); }
+                            @Override public void onError(Throwable t) { cb.onError(t); }
+                        }));
+            } else {
+                AniListClient.getCurrentSeasonAiring(currentPage, 35,
+                        createPagedCallback(getString(R.string.error_load_season, ""), true, 35, cacheKey, hasStaleData, reqSeq));
+            }
             return;
         }
 
         switch (currentTab) {
             case AIRING:
                 layoutContextualBar.setVisibility(View.GONE);
-                AniListClient.getMasihTayangDualLane(currentPage, 35, selectedAiringLane,
-                        createPagedCallback(getString(R.string.error_load_airing), false, 35, cacheKey, hasStaleData, reqSeq));
+                if (currentPage == 1) {
+                    loadMergedPageOne(getString(R.string.error_load_airing), false, 35, cacheKey, hasStaleData, reqSeq,
+                            cb -> AniListClient.getMasihTayangDualLane(1, 35, selectedAiringLane, cb),
+                            cb -> MiruroClient.browseAnime(35, new MiruroClient.Callback<List<Anime>>() {
+                                @Override public void onSuccess(List<Anime> r) { cb.onSuccess(r); }
+                                @Override public void onError(Throwable t) { cb.onError(t); }
+                            }));
+                } else {
+                    AniListClient.getMasihTayangDualLane(currentPage, 35, selectedAiringLane,
+                            createPagedCallback(getString(R.string.error_load_airing), false, 35, cacheKey, hasStaleData, reqSeq));
+                }
                 break;
             case JADWAL:
                 layoutContextualBar.setVisibility(View.GONE);
@@ -2465,11 +2484,22 @@ public class MainActivity extends AppCompatActivity {
                 tvContextualTitle.setText(getCatalogFilterSummary());
                 btnClearHistoryAll.setText(isCatalogFilterActive() ? getString(R.string.action_reset) : getString(R.string.action_filter));
                 btnClearHistoryAll.setVisibility(View.VISIBLE);
-                AniListClient.getCatalogCrossFiltered(
-                        filterCatalogSort, filterCatalogYear, filterCatalogSeason, filterCatalogMonth,
-                        filterCatalogType, filterCatalogStatus, currentPage, 40,
-                        createPagedCallback(getString(R.string.error_load_catalog), false, 40, cacheKey, hasStaleData, reqSeq)
-                );
+                if (currentPage == 1 && !isCatalogFilterActive()) {
+                    loadMergedPageOne(getString(R.string.error_load_catalog), false, 40, cacheKey, hasStaleData, reqSeq,
+                            cb -> AniListClient.getCatalogCrossFiltered(
+                                    filterCatalogSort, filterCatalogYear, filterCatalogSeason, filterCatalogMonth,
+                                    filterCatalogType, filterCatalogStatus, 1, 40, cb),
+                            cb -> MiruroClient.browseAnime(40, new MiruroClient.Callback<List<Anime>>() {
+                                @Override public void onSuccess(List<Anime> r) { cb.onSuccess(r); }
+                                @Override public void onError(Throwable t) { cb.onError(t); }
+                            }));
+                } else {
+                    AniListClient.getCatalogCrossFiltered(
+                            filterCatalogSort, filterCatalogYear, filterCatalogSeason, filterCatalogMonth,
+                            filterCatalogType, filterCatalogStatus, currentPage, 40,
+                            createPagedCallback(getString(R.string.error_load_catalog), false, 40, cacheKey, hasStaleData, reqSeq)
+                    );
+                }
                 break;
             case GENRE:
                 layoutContextualBar.setVisibility(View.VISIBLE);
@@ -2481,24 +2511,33 @@ public class MainActivity extends AppCompatActivity {
                     displayResults(reqSeq, new ArrayList<>(), getString(R.string.empty_safemode_title), getString(R.string.empty_safemode_desc), 40, false, false);
                     break;
                 }
-                AniListClient.getByGenre(selectedGenre, currentPage, 40, new AniListClient.PagedCallback<List<Anime>>() {
-                    @Override
-                    public void onSuccess(List<Anime> result, boolean hasNextPage, int total) {
-                        if (result != null && !result.isEmpty()) {
-                            if (cacheKey != null) {
-                                FeedCache.getInstance(MainActivity.this).put(cacheKey, result, hasNextPage, total);
+                if (currentPage == 1) {
+                    loadMergedPageOne(getString(R.string.error_load_genre, selectedGenre), false, 40, cacheKey, hasStaleData, reqSeq,
+                            cb -> AniListClient.getByGenre(selectedGenre, 1, 40, cb),
+                            cb -> HiAnimeClient.browseByGenre(getGenreSlug(selectedGenre), 1, new HiAnimeClient.Callback<List<Anime>>() {
+                                @Override public void onSuccess(List<Anime> r) { cb.onSuccess(r); }
+                                @Override public void onError(Throwable t) { cb.onError(t); }
+                            }));
+                } else {
+                    AniListClient.getByGenre(selectedGenre, currentPage, 40, new AniListClient.PagedCallback<List<Anime>>() {
+                        @Override
+                        public void onSuccess(List<Anime> result, boolean hasNextPage, int total) {
+                            if (result != null && !result.isEmpty()) {
+                                if (cacheKey != null) {
+                                    FeedCache.getInstance(MainActivity.this).put(cacheKey, result, hasNextPage, total);
+                                }
+                                displayResults(reqSeq, result, getString(R.string.empty_no_data_title), getString(R.string.empty_no_data_desc), 40, hasNextPage, hasStaleData);
+                            } else {
+                                browseGenreHiAnime(selectedGenre, currentPage, cacheKey, hasStaleData, reqSeq);
                             }
-                            displayResults(reqSeq, result, getString(R.string.empty_no_data_title), getString(R.string.empty_no_data_desc), 40, hasNextPage, hasStaleData);
-                        } else {
+                        }
+
+                        @Override
+                        public void onError(Throwable t) {
                             browseGenreHiAnime(selectedGenre, currentPage, cacheKey, hasStaleData, reqSeq);
                         }
-                    }
-
-                    @Override
-                    public void onError(Throwable t) {
-                        browseGenreHiAnime(selectedGenre, currentPage, cacheKey, hasStaleData, reqSeq);
-                    }
-                });
+                    });
+                }
                 break;
             default:
                 break;
@@ -2598,22 +2637,25 @@ public class MainActivity extends AppCompatActivity {
 
     private void searchDualSource(String query, String cacheKey, boolean hasStaleData, int reqSeq) {
         final Object lock = new Object();
-        final int[] pending = {2};
+        final int[] pending = {3};
         @SuppressWarnings("unchecked")
         final List<Anime>[] anilistRaw = new List[1];
+        @SuppressWarnings("unchecked")
+        final List<Anime>[] miruroRaw = new List[1];
         @SuppressWarnings("unchecked")
         final List<Anime>[] hiRaw = new List[1];
         final boolean[] hasNext = {false};
         final Throwable[] anilistErr = new Throwable[1];
 
         Runnable finish = () -> {
-            List<Anime> merged = mergeAnimeLists(anilistRaw[0], hiRaw[0]);
+            List<Anime> merged = mergeAnimeLists(anilistRaw[0], miruroRaw[0], hiRaw[0]);
             if (merged.isEmpty() && anilistErr[0] != null) {
                 mainHandler.post(() -> {
                     if (reqSeq != feedLoadSeq) return;
                     setLoading(false);
                     if (!hasStaleData) {
                         Toast.makeText(MainActivity.this, getString(R.string.error_search_failed) + ": " + anilistErr[0].getMessage(), Toast.LENGTH_SHORT).show();
+                        applyPendingTvFocus(false);
                     }
                 });
                 return;
@@ -2649,6 +2691,29 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        MiruroClient.searchAnime(query, new MiruroClient.Callback<List<Anime>>() {
+            @Override
+            public void onSuccess(List<Anime> result) {
+                boolean done;
+                synchronized (lock) {
+                    miruroRaw[0] = result;
+                    pending[0]--;
+                    done = (pending[0] == 0);
+                }
+                if (done) finish.run();
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                boolean done;
+                synchronized (lock) {
+                    pending[0]--;
+                    done = (pending[0] == 0);
+                }
+                if (done) finish.run();
+            }
+        });
+
         HiAnimeClient.searchAnime(query, new HiAnimeClient.Callback<List<Anime>>() {
             @Override
             public void onSuccess(List<Anime> result) {
@@ -2673,25 +2738,115 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private List<Anime> mergeAnimeLists(List<Anime> primary, List<Anime> extra) {
+    private interface PrimaryPagedStarter {
+        void start(AniListClient.PagedCallback<List<Anime>> callback);
+    }
+
+    private interface ExtraFeedStarter {
+        void start(AniListClient.Callback<List<Anime>> callback);
+    }
+
+    private void loadMergedPageOne(
+            String errorPrefix, boolean isSeasonFormat, int pageSize,
+            String cacheKey, boolean hasStaleData, int reqSeq,
+            PrimaryPagedStarter primaryStarter, ExtraFeedStarter extraStarter) {
+        final Object lock = new Object();
+        final int[] pending = {2};
+        @SuppressWarnings("unchecked")
+        final List<Anime>[] primaryRaw = new List[1];
+        @SuppressWarnings("unchecked")
+        final List<Anime>[] extraRaw = new List[1];
+        final boolean[] hasNext = {false};
+        final Throwable[] primaryErr = new Throwable[1];
+
+        Runnable finish = () -> {
+            List<Anime> merged = mergeAnimeLists(primaryRaw[0], extraRaw[0]);
+            if (merged.isEmpty() && primaryErr[0] != null) {
+                mainHandler.post(() -> {
+                    if (reqSeq != feedLoadSeq) return;
+                    setLoading(false);
+                    if (!hasStaleData) {
+                        String msg = isSeasonFormat
+                                ? getString(R.string.error_load_season, primaryErr[0].getMessage())
+                                : (errorPrefix + ": " + primaryErr[0].getMessage());
+                        Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show();
+                        applyPendingTvFocus(false);
+                    }
+                });
+                return;
+            }
+            if (cacheKey != null && !merged.isEmpty()) {
+                FeedCache.getInstance(MainActivity.this).put(cacheKey, merged, hasNext[0], merged.size());
+            }
+            displayResults(reqSeq, merged, getString(R.string.empty_no_data_title), getString(R.string.empty_no_data_desc), pageSize, hasNext[0], hasStaleData);
+        };
+
+        primaryStarter.start(new AniListClient.PagedCallback<List<Anime>>() {
+            @Override
+            public void onSuccess(List<Anime> result, boolean next, int total) {
+                boolean done;
+                synchronized (lock) {
+                    primaryRaw[0] = result;
+                    hasNext[0] = next;
+                    pending[0]--;
+                    done = (pending[0] == 0);
+                }
+                if (done) finish.run();
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                boolean done;
+                synchronized (lock) {
+                    primaryErr[0] = t;
+                    pending[0]--;
+                    done = (pending[0] == 0);
+                }
+                if (done) finish.run();
+            }
+        });
+
+        extraStarter.start(new AniListClient.Callback<List<Anime>>() {
+            @Override
+            public void onSuccess(List<Anime> result) {
+                boolean done;
+                synchronized (lock) {
+                    extraRaw[0] = result;
+                    pending[0]--;
+                    done = (pending[0] == 0);
+                }
+                if (done) finish.run();
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                boolean done;
+                synchronized (lock) {
+                    pending[0]--;
+                    done = (pending[0] == 0);
+                }
+                if (done) finish.run();
+            }
+        });
+    }
+
+    @SafeVarargs
+    private final List<Anime> mergeAnimeLists(List<Anime>... sources) {
         List<Anime> merged = new ArrayList<>();
         Set<String> seenKeys = new HashSet<>();
-        if (primary != null) {
-            for (Anime a : primary) {
+        Set<Integer> seenAnilistIds = new HashSet<>();
+        if (sources == null) return merged;
+        for (List<Anime> list : sources) {
+            if (list == null) continue;
+            for (Anime a : list) {
                 if (a == null) continue;
+                int alId = a.anilistId > 0 ? a.anilistId : a.id;
+                if (alId > 0 && seenAnilistIds.contains(alId)) continue;
+                String k = normalizeAnimeKey(a);
+                if (!k.isEmpty() && seenKeys.contains(k)) continue;
                 merged.add(a);
-                String k = normalizeAnimeKey(a);
+                if (alId > 0) seenAnilistIds.add(alId);
                 if (!k.isEmpty()) seenKeys.add(k);
-            }
-        }
-        if (extra != null) {
-            for (Anime a : extra) {
-                if (a == null) continue;
-                String k = normalizeAnimeKey(a);
-                if (k.isEmpty() || !seenKeys.contains(k)) {
-                    merged.add(a);
-                    if (!k.isEmpty()) seenKeys.add(k);
-                }
             }
         }
         return merged;

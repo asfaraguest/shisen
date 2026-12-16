@@ -40,6 +40,7 @@ import id.shisen.app.data.model.Episode;
 import id.shisen.app.data.service.AniChanClient;
 import id.shisen.app.data.service.AniListClient;
 import id.shisen.app.data.service.HiAnimeClient;
+import id.shisen.app.data.service.MiruroClient;
 import id.shisen.app.data.service.OtakudesuScraper;
 import id.shisen.app.data.service.StreamResolver;
 import id.shisen.app.data.subtitle.GtxTranslator;
@@ -357,6 +358,7 @@ public class DetailActivity extends AppCompatActivity {
             if (btnBack != null) btnBack.setOnKeyListener(toEpisodesListener);
             if (btnBookmark != null) btnBookmark.setOnKeyListener(toEpisodesListener);
             if (tvSynopsisToggle != null) tvSynopsisToggle.setOnKeyListener(toEpisodesListener);
+            syncSynopsisToggleFocusDown();
         }
 
         applyDetailTheme();
@@ -1115,6 +1117,7 @@ public class DetailActivity extends AppCompatActivity {
                 if (btnBack != null && btnBookmark != null) btnBack.setNextFocusDownId(btnBookmark.getId());
                 if (tvSynopsisToggle != null && btnBookmark != null) tvSynopsisToggle.setNextFocusUpId(btnBookmark.getId());
                 if (btnBookmark != null) btnBookmark.setNextFocusLeftId(View.NO_ID);
+                syncSynopsisToggleFocusDown();
             }
             if (btnPlayPrimary.hasFocus()) {
                 if (btnBookmark != null && btnBookmark.isFocusable()) {
@@ -1131,6 +1134,7 @@ public class DetailActivity extends AppCompatActivity {
                 if (btnBack != null) btnBack.setNextFocusDownId(btnPlayPrimary.getId());
                 if (tvSynopsisToggle != null) tvSynopsisToggle.setNextFocusUpId(btnPlayPrimary.getId());
                 if (btnBookmark != null) btnBookmark.setNextFocusLeftId(btnPlayPrimary.getId());
+                syncSynopsisToggleFocusDown();
             }
             if (lastWatchedEp > 0 && prog != null) {
                 if (!prog.shouldResume() && prog.durationMs > 0 && prog.progressMs >= prog.durationMs - 30_000) {
@@ -1421,7 +1425,45 @@ public class DetailActivity extends AppCompatActivity {
             if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.VISIBLE);
         }
 
-        // TIER 1: HiAnime Search & Accurate Episode Fetch
+        // TIER 1: Miruro (Primary) -> fallback HiAnime -> AniChan -> Otakudesu
+        final int miruroEpHint = (isReleasing && anime.nextAiringEpisode > 1)
+                ? safeAiredCount
+                : (anime.episodesCount > 0 ? anime.episodesCount : 0);
+        MiruroClient.resolveMiruroId(anime, new MiruroClient.Callback<String>() {
+            @Override
+            public void onSuccess(String miruroId) {
+                if (miruroId == null || miruroId.isEmpty()) {
+                    fetchHiAnimeFallback();
+                    return;
+                }
+                StreamResolver.cacheMiruroId(anime, miruroId);
+                MiruroClient.getEpisodes(miruroId, miruroEpHint, new MiruroClient.Callback<List<Episode>>() {
+                    @Override
+                    public void onSuccess(List<Episode> miruroEpisodes) {
+                        List<Episode> filtered = filterAccurateEpisodes(miruroEpisodes);
+                        if (!filtered.isEmpty()) {
+                            applyLoadedEpisodes(null, filtered);
+                            return;
+                        }
+                        fetchHiAnimeFallback();
+                    }
+
+                    @Override
+                    public void onError(Throwable t) {
+                        fetchHiAnimeFallback();
+                    }
+                });
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                fetchHiAnimeFallback();
+            }
+        });
+    }
+
+    // TIER 2 Fallback: HiAnime
+    private void fetchHiAnimeFallback() {
         String primaryTitle = (anime.title != null && !anime.title.isEmpty() && !"null".equalsIgnoreCase(anime.title))
                 ? anime.title : anime.romajiTitle;
         final String targetQuery = primaryTitle != null ? primaryTitle : "Anime";
@@ -1524,7 +1566,15 @@ public class DetailActivity extends AppCompatActivity {
         return TitleMatcher.pickBestSlug(list, anime, target, alt);
     }
 
-    // TIER 2 Fallback: AniChan
+    private void syncSynopsisToggleFocusDown() {
+        if (!id.shisen.app.ui.player.PlayerKeys.isTv()) return;
+        int downId = (tvSynopsisToggle != null && tvSynopsisToggle.getVisibility() == View.VISIBLE)
+                ? tvSynopsisToggle.getId() : View.NO_ID;
+        if (btnPlayPrimary != null) btnPlayPrimary.setNextFocusDownId(downId);
+        if (btnBookmark != null) btnBookmark.setNextFocusDownId(downId);
+    }
+
+    // TIER 3 Fallback: AniChan
     private void fetchAniChanFallback() {
         if (anime.id <= 0) {
             fetchOtakudesuFallback();
@@ -1549,7 +1599,7 @@ public class DetailActivity extends AppCompatActivity {
         });
     }
 
-    // TIER 3 Fallback: Otakudesu
+    // TIER 4 Fallback: Otakudesu
     private void fetchOtakudesuFallback() {
         String cleanTitle = (anime.romajiTitle != null && !anime.romajiTitle.isEmpty() && !"null".equalsIgnoreCase(anime.romajiTitle))
                 ? anime.romajiTitle : anime.title;
