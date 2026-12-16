@@ -2,6 +2,16 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.1] - 2026-12-16
+
+### Diperbaiki
+- **AI Instant Subtitle & Terjemahan TLC (`AiSubtitleService.java`, `GtxTranslator.java`, `SmartLexicon.java`):**
+  - Memperketat deteksi kebocoran teks English, ambang batas terjemahan GTX, serta retry akhir TLC agar subtitle Indonesia tidak tercampur English.
+- **Guard NPE & Race Condition (`StreamResolver.java`, `DetailActivity.java`):**
+  - Menambahkan guard NPE pada pemetaan Otakudesu dan memperbaiki race condition saat `hydrateAnime()`.
+- **Navigasi D-Pad Android TV (`DetailActivity.java`, `tv/res/layout/activity_detail.xml`):**
+  - Memperbaiki fokus dan navigasi D-Pad TV pada tab range episode di layar detail.
+
 ## [1.3.0] - 2026-12-16
 
 ### Ditambahkan & Ditingkatkan
