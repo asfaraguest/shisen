@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.3] - 2026-12-17
+
+### Diperbaiki
+- **Video TV 1080p Zoomed (`ShisenPlayerView`, `tv/res/values/styles.xml`, `activity_player.xml`):**
+  - Menggunakan `surface_type="texture_view"` khusus pada flavor Android TV melalui style `ShisenPlayerView` untuk mengatasi masalah video 1080p terpotong/zoomed.
+- **Integrasi Server Miruro & Bypass Cache Lama (`StreamResolver.java`, `DetailActivity.java`, `PlayerActivity.java`):**
+  - Mengekspos Miruro sebagai server default serta opsi pada pemilih server di TV dan Mobile (`player_server_miruro_item`), dan melewati cache lama non-Miruro pada Tier 1.
+
 ## [1.3.2] - 2026-12-17
 
 ### Diperbaiki & Disinkronkan
