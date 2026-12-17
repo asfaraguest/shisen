@@ -1591,9 +1591,10 @@ public class PlayerActivity extends AppCompatActivity {
                     return;
                 }
 
+                boolean isBadHttpStatus = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS;
                 boolean isConnectionOrSslError = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
                         || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
-                        || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                        || isBadHttpStatus
                         || (msg != null && (
                         msg.contains("Connection reset")
                         || msg.contains("Failed to connect to")
@@ -1610,8 +1611,8 @@ public class PlayerActivity extends AppCompatActivity {
                     streamRetryAttempts++;
                     long currentPos = player.getCurrentPosition();
 
-                    // Failover otomatis antar tier provider jika stream saat ini terblokir/gagal
-                    if (streamRetryAttempts >= 2 && serverFailoverCount < 3
+                    // Failover otomatis antar tier provider jika stream saat ini terblokir/gagal (HTTP 403 langsung failover)
+                    if ((isBadHttpStatus || streamRetryAttempts >= 2) && serverFailoverCount < 3
                             && currentIndex >= 0 && currentIndex < episodeList.size()) {
                         serverFailoverCount++;
                         streamRetryAttempts = 0;
@@ -2860,7 +2861,9 @@ public class PlayerActivity extends AppCompatActivity {
             referer = NetworkConfig.resolveAppropriateReferer(host, source.provider, source.url);
             headers.put("Referer", referer);
         }
-        if (referer != null && (!headers.containsKey("Origin") || headers.get("Origin") == null || headers.get("Origin").isEmpty())) {
+        boolean isMiruroSource = source != null && source.provider != null
+                && source.provider.toLowerCase(Locale.US).startsWith("miruro");
+        if (!isMiruroSource && referer != null && (!headers.containsKey("Origin") || headers.get("Origin") == null || headers.get("Origin").isEmpty())) {
             String origin = referer.endsWith("/") ? referer.substring(0, referer.length() - 1) : referer;
             headers.put("Origin", origin);
         }
