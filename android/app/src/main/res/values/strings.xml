@@ -449,6 +449,7 @@
     <string name="player_quality_360_item">360p Hemat</string>
 
     <!-- Player Server Dialog Items -->
+    <string name="player_server_miruro_item">Miruro (Utama · Multi-Sumber &amp; Subtitle HD)</string>
     <string name="player_server_hianimes_se_item">HiAnimes.se (Langsung MAL · Multi-Sub)</string>
     <string name="player_server_hianime_item">HiAnime (Utama · Multi-Audio &amp; Subtitle HD)</string>
     <string name="player_server_anichan_item">AniChan (Cepat · Direct HLS Stream)</string>
