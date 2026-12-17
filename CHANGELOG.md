@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.4] - 2026-12-17
+
+### Diperbaiki
+- **Rendering Video TV 1080p (`PlayerActivity.java`, `tv/res/values/styles.xml`, `tv/res/values/dimens.xml`):**
+  - Memulihkan rendering video TV ala v1.2.4 menggunakan `surface_view`, padding wrapper `0dp`, serta `setVideoScalingMode`/`setResizeMode`/`requestLayout` tanpa skip agar video 1080p tidak zoomed/terpotong.
+- **Deteksi Cache Episode Miruro (`DetailActivity.java`):**
+  - Memperbaiki deteksi cache `epId` Miruro berdasarkan provider atau pemisah `::` agar episode yang tersimpan terbaca akurat.
+
 ## [1.3.3] - 2026-12-17
 
 ### Diperbaiki
