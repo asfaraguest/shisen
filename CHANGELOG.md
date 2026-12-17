@@ -2,6 +2,16 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.2] - 2026-12-17
+
+### Diperbaiki & Disinkronkan
+- **Video Overscan / Zoomed di Android TV (`PlayerActivity.java`, `tv/res/values/dimens.xml`):**
+  - Menambahkan padding overscan TV (`12dp` horizontal, `8dp` vertikal) pada `flPlayerWrapper`, menyembunyikan serta menonaktifkan fokus `btnExoFullscreen` di TV, dan memastikan `RESIZE_MODE_FIT` sebagai default.
+- **Auto-Server 403 & Probe HLS (`MiruroClient.java`, `PlayerActivity.java`):**
+  - Menambahkan probe HLS pada `MiruroClient.probeHlsStream()`, normalisasi header HTTP case-insensitive di `MiruroClient` & `PlayerActivity.startExoPlayback()`, serta failover otomatis di TV saat menerima HTTP 403/error.
+- **Sinkronisasi Rilis TV Flavor:**
+  - Menyelaraskan rilis stabil Android TV (`v1.3.2`) dengan dukungan penuh Miruro.cx dan tautan unduhan resmi.
+
 ## [1.3.1] - 2026-12-16
 
 ### Diperbaiki
