@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import id.shisen.app.data.model.Anime;
 import id.shisen.app.data.model.Episode;
@@ -397,12 +398,47 @@ public class MiruroClient {
                 source.headers.put("Referer", BASE_URL + "/");
             }
 
+            if (!probeHlsStream(hlsUrl, source.headers)) {
+                Log.w(TAG, "Melewati server Miruro " + displayServer + " (probe HLS gagal)");
+                continue;
+            }
+
             String subReferer = source.headers.get("Referer");
             source.subtitles = parseSubtitles(provObj.optJSONArray("subtitles"), subReferer);
             source.skipTimes = parseSkipTimes(provObj.optJSONArray("skipTimes"));
             return source;
         }
         return null;
+    }
+
+    private static boolean probeHlsStream(String hlsUrl, Map<String, String> headers) {
+        OkHttpClient probeClient = HttpClientProvider.getClient().newBuilder()
+                .connectTimeout(4, TimeUnit.SECONDS)
+                .readTimeout(4, TimeUnit.SECONDS)
+                .build();
+        Request.Builder rb = new Request.Builder().url(hlsUrl).get();
+        boolean hasUa = false;
+        if (headers != null) {
+            for (Map.Entry<String, String> e : headers.entrySet()) {
+                rb.header(e.getKey(), e.getValue());
+                if ("User-Agent".equalsIgnoreCase(e.getKey())) {
+                    hasUa = true;
+                }
+            }
+        }
+        if (!hasUa) {
+            rb.header("User-Agent", HttpClientProvider.USER_AGENT);
+        }
+        try (Response resp = probeClient.newCall(rb.build()).execute()) {
+            if (!resp.isSuccessful()) {
+                Log.w(TAG, "Probe HLS HTTP " + resp.code() + " untuk " + hlsUrl);
+                return false;
+            }
+            return true;
+        } catch (IOException e) {
+            Log.w(TAG, "Probe HLS error untuk " + hlsUrl + ": " + e.getMessage());
+            return false;
+        }
     }
 
     private static Map<String, String> parseHeaders(JSONObject headersObj) {
@@ -412,11 +448,19 @@ public class MiruroClient {
         while (keys.hasNext()) {
             String key = keys.next();
             String val = cleanStr(headersObj.optString(key, ""));
-            if (!val.isEmpty()) {
-                map.put(key, val);
-            }
+            if (val.isEmpty()) continue;
+            String normKey = normalizeHeaderKey(key);
+            map.entrySet().removeIf(e -> e.getKey().equalsIgnoreCase(normKey));
+            map.put(normKey, val);
         }
         return map;
+    }
+
+    private static String normalizeHeaderKey(String key) {
+        if ("referer".equalsIgnoreCase(key)) return "Referer";
+        if ("origin".equalsIgnoreCase(key)) return "Origin";
+        if ("user-agent".equalsIgnoreCase(key)) return "User-Agent";
+        return key;
     }
 
     private static List<SubtitleTrack> parseSubtitles(JSONArray subsArray, String referer) {
