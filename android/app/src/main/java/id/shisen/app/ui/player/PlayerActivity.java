@@ -977,9 +977,11 @@ public class PlayerActivity extends AppCompatActivity {
                     viewPlayerSeamDivider.setVisibility(View.GONE);
                 }
                 if (flPlayerWrapper != null) {
-                    if (flPlayerWrapper.getPaddingLeft() != 0 || flPlayerWrapper.getPaddingTop() != 0
-                            || flPlayerWrapper.getPaddingRight() != 0 || flPlayerWrapper.getPaddingBottom() != 0) {
-                        flPlayerWrapper.setPadding(0, 0, 0, 0);
+                    int wrapPadH = PlayerKeys.isTv() ? getResources().getDimensionPixelSize(R.dimen.tv_overscan_horizontal) : 0;
+                    int wrapPadV = PlayerKeys.isTv() ? getResources().getDimensionPixelSize(R.dimen.tv_overscan_vertical) : 0;
+                    if (flPlayerWrapper.getPaddingLeft() != wrapPadH || flPlayerWrapper.getPaddingTop() != wrapPadV
+                            || flPlayerWrapper.getPaddingRight() != wrapPadH || flPlayerWrapper.getPaddingBottom() != wrapPadV) {
+                        flPlayerWrapper.setPadding(wrapPadH, wrapPadV, wrapPadH, wrapPadV);
                     }
                     ViewGroup.LayoutParams flp = flPlayerWrapper.getLayoutParams();
                     if (flp != null && (flp.width != ViewGroup.LayoutParams.MATCH_PARENT
@@ -1594,7 +1596,7 @@ public class PlayerActivity extends AppCompatActivity {
 
                 boolean isConnectionOrSslError = error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
                         || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
-                        || (!PlayerKeys.isTv() && error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS)
+                        || error.errorCode == androidx.media3.common.PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
                         || (msg != null && (
                         msg.contains("Connection reset")
                         || msg.contains("Failed to connect to")
@@ -1612,12 +1614,15 @@ public class PlayerActivity extends AppCompatActivity {
                     long currentPos = player.getCurrentPosition();
 
                     // Failover otomatis antar tier provider jika stream saat ini terblokir/gagal
-                    if (streamRetryAttempts >= 2 && serverFailoverCount < 2
+                    if (streamRetryAttempts >= 2 && serverFailoverCount < 3
                             && currentIndex >= 0 && currentIndex < episodeList.size()) {
                         serverFailoverCount++;
                         streamRetryAttempts = 0;
                         String fallbackServer = "anichan";
-                        if ("anichan".equalsIgnoreCase(preferredServer)) {
+                        if (preferredServer == null || "miruro".equalsIgnoreCase(preferredServer)
+                                || "auto".equalsIgnoreCase(preferredServer)) {
+                            fallbackServer = "hianime";
+                        } else if ("anichan".equalsIgnoreCase(preferredServer)) {
                             fallbackServer = "otakudesu";
                         } else if ("otakudesu".equalsIgnoreCase(preferredServer)) {
                             fallbackServer = "hianimes_se";
@@ -1927,29 +1932,34 @@ public class PlayerActivity extends AppCompatActivity {
                 });
             }
 
-            // 8. Fullscreen / Aspect Ratio
+            // 8. Fullscreen / Aspect Ratio (sembunyikan di TV agar D-pad tidak memicu zoom; rasio tetap ada di Quick Settings)
             btnExoFullscreen = playerView.findViewById(androidx.media3.ui.R.id.exo_fullscreen);
             if (btnExoFullscreen != null) {
-                btnExoFullscreen.setVisibility(View.VISIBLE);
-                AnimeThemeManager.applyBackgroundPreservingPadding(
-                        btnExoFullscreen, AnimeThemeManager.createExoButtonDrawable(this, false));
-                btnExoFullscreen.setOnClickListener(v -> {
-                    HapticHelper.performClick(v);
-                    if (isLandscapeLayoutActive()) {
-                        cycleAspectRatio();
-                    } else {
-                        toggleFullscreen();
-                    }
-                });
-                btnExoFullscreen.setOnLongClickListener(v -> {
-                    HapticHelper.performClick(v);
-                    if (isLandscapeLayoutActive()) {
-                        cycleAspectRatio();
-                    } else {
-                        toggleFullscreen();
-                    }
-                    return true;
-                });
+                if (PlayerKeys.isTv()) {
+                    btnExoFullscreen.setVisibility(View.GONE);
+                    btnExoFullscreen.setFocusable(false);
+                } else {
+                    btnExoFullscreen.setVisibility(View.VISIBLE);
+                    AnimeThemeManager.applyBackgroundPreservingPadding(
+                            btnExoFullscreen, AnimeThemeManager.createExoButtonDrawable(this, false));
+                    btnExoFullscreen.setOnClickListener(v -> {
+                        HapticHelper.performClick(v);
+                        if (isLandscapeLayoutActive()) {
+                            cycleAspectRatio();
+                        } else {
+                            toggleFullscreen();
+                        }
+                    });
+                    btnExoFullscreen.setOnLongClickListener(v -> {
+                        HapticHelper.performClick(v);
+                        if (isLandscapeLayoutActive()) {
+                            cycleAspectRatio();
+                        } else {
+                            toggleFullscreen();
+                        }
+                        return true;
+                    });
+                }
             }
 
             View[] focusableControls = {
@@ -1958,7 +1968,7 @@ public class PlayerActivity extends AppCompatActivity {
                     btnPlayerBack, btnSkipOpEd
             };
             for (View ctrl : focusableControls) {
-                if (ctrl != null) {
+                if (ctrl != null && !(PlayerKeys.isTv() && ctrl == btnExoFullscreen)) {
                     ctrl.setFocusable(true);
                     id.shisen.app.util.TvFocusHelper.attachFocusScale(ctrl, 1.12f);
                 }
@@ -2823,8 +2833,21 @@ public class PlayerActivity extends AppCompatActivity {
 
         Map<String, String> headers = new HashMap<>();
         headers.put("User-Agent", HttpClientProvider.USER_AGENT);
-        if (source.headers != null) {
-            headers.putAll(source.headers);
+        if (source != null && source.headers != null) {
+            for (Map.Entry<String, String> entry : source.headers.entrySet()) {
+                String k = entry.getKey();
+                String v = entry.getValue();
+                if (k == null || v == null || v.isEmpty()) continue;
+                if ("user-agent".equalsIgnoreCase(k)) {
+                    headers.put("User-Agent", v);
+                } else if ("referer".equalsIgnoreCase(k)) {
+                    headers.put("Referer", v);
+                } else if ("origin".equalsIgnoreCase(k)) {
+                    headers.put("Origin", v);
+                } else {
+                    headers.put(k, v);
+                }
+            }
         }
 
         String host = "";
@@ -2848,7 +2871,7 @@ public class PlayerActivity extends AppCompatActivity {
         DefaultBandwidthMeter bandwidthMeter = DefaultBandwidthMeter.getSingletonInstance(this);
         OkHttpClient okClient = HttpClientProvider.getClient();
         OkHttpDataSource.Factory okHttpFactory = new OkHttpDataSource.Factory(okClient)
-                .setUserAgent(HttpClientProvider.USER_AGENT)
+                .setUserAgent(headers.get("User-Agent"))
                 .setDefaultRequestProperties(headers)
                 .setTransferListener(bandwidthMeter);
 
@@ -5240,7 +5263,9 @@ public class PlayerActivity extends AppCompatActivity {
             }
             btnPortraitFullscreen.setText(R.string.player_minimize);
 
-            flPlayerWrapper.setPadding(0, 0, 0, 0);
+            int wrapPadH = PlayerKeys.isTv() ? getResources().getDimensionPixelSize(R.dimen.tv_overscan_horizontal) : 0;
+            int wrapPadV = PlayerKeys.isTv() ? getResources().getDimensionPixelSize(R.dimen.tv_overscan_vertical) : 0;
+            flPlayerWrapper.setPadding(wrapPadH, wrapPadV, wrapPadH, wrapPadV);
             flPlayerWrapper.setLayoutParams(new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
