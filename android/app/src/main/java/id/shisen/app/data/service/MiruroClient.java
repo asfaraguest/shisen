@@ -23,6 +23,7 @@ import id.shisen.app.data.model.Episode;
 import id.shisen.app.data.model.StreamSource;
 import id.shisen.app.data.model.SubtitleTrack;
 import id.shisen.app.util.TitleMatcher;
+import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -391,12 +392,9 @@ public class MiruroClient {
             source.provider = "miruro";
             source.audioType = "dub".equals(trackType) ? "dub" : "sub";
 
-            // Salin server.headers (Origin, Referer, dll) ke StreamSource agar ExoPlayer lolos CDN
+            // Salin server.headers (Origin, Referer, dll) ke StreamSource apa adanya
             Map<String, String> srvHeaders = parseHeaders(srv.optJSONObject("headers"));
             source.headers.putAll(srvHeaders);
-            if (!source.headers.containsKey("Referer")) {
-                source.headers.put("Referer", BASE_URL + "/");
-            }
 
             if (!probeHlsStream(hlsUrl, source.headers)) {
                 Log.w(TAG, "Melewati server Miruro " + displayServer + " (probe HLS gagal)");
@@ -416,7 +414,61 @@ public class MiruroClient {
                 .connectTimeout(4, TimeUnit.SECONDS)
                 .readTimeout(4, TimeUnit.SECONDS)
                 .build();
-        Request.Builder rb = new Request.Builder().url(hlsUrl).get();
+        try (Response resp = probeClient.newCall(buildProbeRequest(hlsUrl, headers, false)).execute()) {
+            if (!resp.isSuccessful() || resp.body() == null) {
+                Log.w(TAG, "Probe HLS HTTP " + resp.code() + " untuk " + hlsUrl);
+                return false;
+            }
+            String masterBody = resp.body().string();
+            if (!isValidM3u8(masterBody)) {
+                Log.w(TAG, "Probe HLS bukan #EXTM3U untuk " + hlsUrl);
+                return false;
+            }
+            String firstUri = findFirstPlaylistUri(masterBody, hlsUrl);
+            if (firstUri == null) {
+                Log.w(TAG, "Probe HLS tanpa URI anak untuk " + hlsUrl);
+                return false;
+            }
+            boolean isChildPlaylist = firstUri.toLowerCase(Locale.US).contains(".m3u8")
+                    || masterBody.contains("#EXT-X-STREAM-INF");
+            if (isChildPlaylist) {
+                try (Response childResp = probeClient.newCall(buildProbeRequest(firstUri, headers, false)).execute()) {
+                    if (!childResp.isSuccessful() || childResp.body() == null) {
+                        Log.w(TAG, "Probe child .m3u8 HTTP " + childResp.code() + " untuk " + firstUri);
+                        return false;
+                    }
+                    String childBody = childResp.body().string();
+                    if (!isValidM3u8(childBody)) {
+                        Log.w(TAG, "Probe child bukan #EXTM3U untuk " + firstUri);
+                        return false;
+                    }
+                    String segUri = findFirstPlaylistUri(childBody, firstUri);
+                    if (segUri == null) {
+                        Log.w(TAG, "Probe child .m3u8 tanpa segmen untuk " + firstUri);
+                        return false;
+                    }
+                    return probeSegmentRange(probeClient, segUri, headers);
+                }
+            }
+            return probeSegmentRange(probeClient, firstUri, headers);
+        } catch (IOException e) {
+            Log.w(TAG, "Probe HLS error untuk " + hlsUrl + ": " + e.getMessage());
+            return false;
+        }
+    }
+
+    private static boolean probeSegmentRange(OkHttpClient client, String segUrl, Map<String, String> headers) throws IOException {
+        try (Response segResp = client.newCall(buildProbeRequest(segUrl, headers, true)).execute()) {
+            if (!segResp.isSuccessful()) {
+                Log.w(TAG, "Probe segmen HLS HTTP " + segResp.code() + " untuk " + segUrl);
+                return false;
+            }
+            return true;
+        }
+    }
+
+    private static Request buildProbeRequest(String url, Map<String, String> headers, boolean rangeZero) {
+        Request.Builder rb = new Request.Builder().url(url).get();
         boolean hasUa = false;
         if (headers != null) {
             for (Map.Entry<String, String> e : headers.entrySet()) {
@@ -429,16 +481,29 @@ public class MiruroClient {
         if (!hasUa) {
             rb.header("User-Agent", HttpClientProvider.USER_AGENT);
         }
-        try (Response resp = probeClient.newCall(rb.build()).execute()) {
-            if (!resp.isSuccessful()) {
-                Log.w(TAG, "Probe HLS HTTP " + resp.code() + " untuk " + hlsUrl);
-                return false;
-            }
-            return true;
-        } catch (IOException e) {
-            Log.w(TAG, "Probe HLS error untuk " + hlsUrl + ": " + e.getMessage());
-            return false;
+        if (rangeZero) {
+            rb.header("Range", "bytes=0-0");
         }
+        return rb.build();
+    }
+
+    private static boolean isValidM3u8(String body) {
+        return body != null && body.replace("\uFEFF", "").trim().startsWith("#EXTM3U");
+    }
+
+    private static String findFirstPlaylistUri(String body, String baseUrl) {
+        if (body == null) return null;
+        HttpUrl base = HttpUrl.parse(baseUrl);
+        for (String rawLine : body.split("\\r?\\n")) {
+            String line = rawLine.trim();
+            if (line.isEmpty() || line.startsWith("#")) continue;
+            if (base != null) {
+                HttpUrl resolved = base.resolve(line);
+                if (resolved != null) return resolved.toString();
+            }
+            return line;
+        }
+        return null;
     }
 
     private static Map<String, String> parseHeaders(JSONObject headersObj) {
