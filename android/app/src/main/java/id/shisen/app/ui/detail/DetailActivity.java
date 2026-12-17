@@ -1398,7 +1398,8 @@ public class DetailActivity extends AppCompatActivity {
         boolean hasMiruroEpIds = false;
         if (hasCachedEps) {
             for (Episode ep : cachedEps) {
-                if (ep != null && ep.epId != null && ep.epId.startsWith("miruro:")) {
+                if (ep != null && ep.epId != null && !ep.epId.isEmpty()
+                        && ("miruro".equalsIgnoreCase(ep.provider) || ep.epId.contains("::"))) {
                     hasMiruroEpIds = true;
                     break;
                 }
