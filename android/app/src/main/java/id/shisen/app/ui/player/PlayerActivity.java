@@ -848,9 +848,7 @@ public class PlayerActivity extends AppCompatActivity {
         }
         if (playerView != null) {
             int targetMode = getEffectiveResizeMode();
-            if (playerView.getResizeMode() != targetMode) {
-                playerView.setResizeMode(targetMode);
-            }
+            playerView.setResizeMode(targetMode);
             playerView.post(playerView::requestLayout);
         }
     }
@@ -978,11 +976,9 @@ public class PlayerActivity extends AppCompatActivity {
                     viewPlayerSeamDivider.setVisibility(View.GONE);
                 }
                 if (flPlayerWrapper != null) {
-                    int wrapPadH = PlayerKeys.isTv() ? getResources().getDimensionPixelSize(R.dimen.tv_overscan_horizontal) : 0;
-                    int wrapPadV = PlayerKeys.isTv() ? getResources().getDimensionPixelSize(R.dimen.tv_overscan_vertical) : 0;
-                    if (flPlayerWrapper.getPaddingLeft() != wrapPadH || flPlayerWrapper.getPaddingTop() != wrapPadV
-                            || flPlayerWrapper.getPaddingRight() != wrapPadH || flPlayerWrapper.getPaddingBottom() != wrapPadV) {
-                        flPlayerWrapper.setPadding(wrapPadH, wrapPadV, wrapPadH, wrapPadV);
+                    if (flPlayerWrapper.getPaddingLeft() != 0 || flPlayerWrapper.getPaddingTop() != 0
+                            || flPlayerWrapper.getPaddingRight() != 0 || flPlayerWrapper.getPaddingBottom() != 0) {
+                        flPlayerWrapper.setPadding(0, 0, 0, 0);
                     }
                     ViewGroup.LayoutParams flp = flPlayerWrapper.getLayoutParams();
                     if (flp != null && (flp.width != ViewGroup.LayoutParams.MATCH_PARENT
@@ -5267,9 +5263,7 @@ public class PlayerActivity extends AppCompatActivity {
             }
             btnPortraitFullscreen.setText(R.string.player_minimize);
 
-            int wrapPadH = PlayerKeys.isTv() ? getResources().getDimensionPixelSize(R.dimen.tv_overscan_horizontal) : 0;
-            int wrapPadV = PlayerKeys.isTv() ? getResources().getDimensionPixelSize(R.dimen.tv_overscan_vertical) : 0;
-            flPlayerWrapper.setPadding(wrapPadH, wrapPadV, wrapPadH, wrapPadV);
+            flPlayerWrapper.setPadding(0, 0, 0, 0);
             flPlayerWrapper.setLayoutParams(new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT

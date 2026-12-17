@@ -19,7 +19,6 @@
         <!-- Native Media3 PlayerView with Custom Cinema Controller -->
         <androidx.media3.ui.PlayerView
             android:id="@+id/player_view"
-            style="@style/ShisenPlayerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipChildren="true"
@@ -32,7 +31,8 @@
             app:show_rewind_button="true"
             app:show_fastforward_button="true"
             app:show_subtitle_button="true"
-            app:resize_mode="fit" />
+            app:resize_mode="fit"
+            app:surface_type="surface_view" />
 
         <!-- Press and Hold 2X Speed HUD Pill -->
         <LinearLayout

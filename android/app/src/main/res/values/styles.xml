@@ -53,8 +53,4 @@
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
-
-    <style name="ShisenPlayerView">
-        <item name="surface_type">surface_view</item>
-    </style>
 </resources>
