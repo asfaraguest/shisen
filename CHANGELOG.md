@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.5] - 2026-12-17
+
+### Diperbaiki
+- **HTTP 403 pada Miruro & Auto-Server (`MiruroClient.java`, `PlayerActivity.java`):**
+  - Menambahkan probe child variant `.m3u8` dan segmen pertama pada `probeHlsStream()` untuk mendeteksi blokir CDN lebih awal.
+  - Menghapus paksaan header `Referer`/`Origin` `miruro.cx` pada CDN eksternal saat memutar stream.
+  - Memicu failover instan saat pemutar menerima `ERROR_CODE_IO_BAD_HTTP_STATUS` (HTTP 403).
+
 ## [1.3.4] - 2026-12-17
 
 ### Diperbaiki
