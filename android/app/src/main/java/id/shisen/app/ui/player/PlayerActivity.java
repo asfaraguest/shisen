@@ -302,7 +302,7 @@ public class PlayerActivity extends AppCompatActivity {
     private boolean isScreenLocked = false;
     private boolean isControllerVisible = false;
     private int currentResizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT;
-    private String preferredServer = "hianime";
+    private String preferredServer = "miruro";
     private boolean isActivityRunning = false;
     private boolean startedInLandscape = false;
     private int lastAppliedOrientation = Configuration.ORIENTATION_UNDEFINED;
@@ -857,12 +857,13 @@ public class PlayerActivity extends AppCompatActivity {
 
     private void updatePortraitServerButton() {
         if (btnPortraitServer == null) return;
-        String key = preferredServer != null ? preferredServer : "hianime";
-        String label = "hianimes_se".equalsIgnoreCase(key) ? "HI.SE"
+        String key = preferredServer != null ? preferredServer : "miruro";
+        String label = "miruro".equalsIgnoreCase(key) ? "Miruro"
+                : ("hianimes_se".equalsIgnoreCase(key) ? "HI.SE"
                 : ("hianime".equalsIgnoreCase(key) ? "HiAnime"
                 : ("anichan".equalsIgnoreCase(key) ? "AniChan"
                 : ("otakudesu".equalsIgnoreCase(key) ? "Otakudesu"
-                : key.toUpperCase(Locale.US))));
+                : key.toUpperCase(Locale.US)))));
         btnPortraitServer.setText(label);
     }
 
@@ -2516,7 +2517,7 @@ public class PlayerActivity extends AppCompatActivity {
         if (index < 0 || index >= episodeList.size()) return;
         currentIndex = index;
         updateNextPrevButtons();
-        preferredServer = server != null ? server : "hianime";
+        preferredServer = server != null ? server : "miruro";
         updatePortraitServerButton();
         Episode ep = episodeList.get(index);
 
@@ -3607,14 +3608,17 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     private void showServerSelectorDialog() {
+        int miruroResId = getResources().getIdentifier("player_server_miruro_item", "string", getPackageName());
+        CharSequence miruroLabel = miruroResId != 0 ? getString(miruroResId) : "Miruro (Auto)";
         CharSequence[] servers = {
+                miruroLabel,
                 getString(R.string.player_server_hianime_item),
                 getString(R.string.player_server_hianimes_se_item),
                 getString(R.string.player_server_anichan_item),
                 getString(R.string.player_server_otakudesu_item),
                 getString(R.string.player_server_archive_item)
         };
-        String[] serverKeys = {"hianime", "hianimes_se", "anichan", "otakudesu", "archive"};
+        String[] serverKeys = {"miruro", "hianime", "hianimes_se", "anichan", "otakudesu", "archive"};
 
         int selectedIdx = 0;
         for (int i = 0; i < serverKeys.length; i++) {

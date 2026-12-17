@@ -115,6 +115,29 @@ public class StreamResolver {
                     resolveDefaultAggregatorChain(anime, episode, preferredServer, tArchive, callback);
                 }
             });
+        } else if ("hianime".equalsIgnoreCase(preferredServer)) {
+            Callback archiveNext = withArchiveFallback(anime, episode, callback);
+            tryHiAnime(anime, episode, false, new Callback() {
+                @Override
+                public void onSuccess(StreamSource source) {
+                    callback.onSuccess(source);
+                }
+
+                @Override
+                public void onError(Throwable t1) {
+                    tryAniChan(anime, episode, new Callback() {
+                        @Override
+                        public void onSuccess(StreamSource source) {
+                            callback.onSuccess(source);
+                        }
+
+                        @Override
+                        public void onError(Throwable t2) {
+                            tryOtakudesu(anime, episode, archiveNext);
+                        }
+                    });
+                }
+            });
         } else if ("hianimes_se".equalsIgnoreCase(preferredServer)) {
             Callback archiveNext = withArchiveFallback(anime, episode, callback);
             tryHianimesSe(anime, episode, new Callback() {

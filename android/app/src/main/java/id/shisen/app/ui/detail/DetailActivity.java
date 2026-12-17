@@ -1395,11 +1395,11 @@ public class DetailActivity extends AppCompatActivity {
 
         List<Episode> cachedEps = FeedCache.getInstance(this).getCachedEpisodes(anime.slug);
         boolean hasCachedEps = (cachedEps != null && !cachedEps.isEmpty());
-        boolean hasValidEpIds = false;
+        boolean hasMiruroEpIds = false;
         if (hasCachedEps) {
             for (Episode ep : cachedEps) {
-                if (ep != null && ep.epId != null && !ep.epId.isEmpty()) {
-                    hasValidEpIds = true;
+                if (ep != null && ep.epId != null && ep.epId.startsWith("miruro:")) {
+                    hasMiruroEpIds = true;
                     break;
                 }
             }
@@ -1407,15 +1407,15 @@ public class DetailActivity extends AppCompatActivity {
             setupEpisodeData(cachedEps);
             if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
 
-            // Jika anime tamat (FINISHED) dan memiliki provider epId valid -> skip scraping 100%!
-            if ("FINISHED".equalsIgnoreCase(anime.status) && hasValidEpIds && cachedEps.size() >= safeAiredCount) {
+            // Jika anime tamat (FINISHED) dan memiliki epId Miruro valid -> skip scraping 100%!
+            if ("FINISHED".equalsIgnoreCase(anime.status) && hasMiruroEpIds && cachedEps.size() >= safeAiredCount) {
                 triggerAutoPlayIfPending();
                 return;
             }
 
             // Jika anime on-going, cache sudah lengkap hingga episode terakhir tayang, dan belum jam rilis berikutnya -> skip!
             long nowSec = System.currentTimeMillis() / 1000L;
-            if (cachedEps.size() >= safeAiredCount && anime.airingAt > 0 && nowSec < anime.airingAt && hasValidEpIds) {
+            if (cachedEps.size() >= safeAiredCount && anime.airingAt > 0 && nowSec < anime.airingAt && hasMiruroEpIds) {
                 triggerAutoPlayIfPending();
                 return;
             }
