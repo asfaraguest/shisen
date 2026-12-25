@@ -13,11 +13,14 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -68,6 +71,9 @@ public class TokuplayClient {
     private static volatile List<String> cachedCategories = null;
     private static volatile long categoriesResolvedAtMs = 0L;
     private static volatile OkHttpClient fastClient;
+
+    private static final String FULL_INDEX_CACHE_KEY = "tokuplay_full_index";
+    private static final Object FULL_INDEX_LOCK = new Object();
 
     private static final Map<String, TimedFeed> FEED_CACHE = new ConcurrentHashMap<>();
     private static final Map<String, TimedEpisodes> EPISODE_CACHE = new ConcurrentHashMap<>();
@@ -294,22 +300,214 @@ public class TokuplayClient {
         return items;
     }
 
-    /** Memfilter daftar katalog Tokusatsu berdasarkan format ("ALL", "TV", "MOVIE"). */
+    /** Memfilter daftar katalog Tokusatsu berdasarkan format ("ALL", "TV", "MOVIE", "SPECIAL"). */
     public static List<Anime> filterByFormat(List<Anime> items, String format) {
         if (items == null) return new ArrayList<>();
-        if (format == null || format.isEmpty() || "ALL".equalsIgnoreCase(format)) {
+        if (format == null || format.trim().isEmpty() || "ALL".equalsIgnoreCase(format.trim())
+                || "Semua".equalsIgnoreCase(format.trim())) {
             return items;
         }
-        boolean wantMovie = "MOVIE".equalsIgnoreCase(format);
+        String want = normalizeFormatParam(format);
         List<Anime> out = new ArrayList<>();
         for (Anime a : items) {
-            if (a == null) continue;
-            boolean isMovie = "MOVIE".equalsIgnoreCase(a.format);
-            if (wantMovie == isMovie) {
+            if (a != null && want.equalsIgnoreCase(a.format)) {
                 out.add(a);
             }
         }
         return out;
+    }
+
+    /** Memuat seluruh indeks katalog Tokuplay (4 halaman paralel + cache memori/disk). */
+    public static void getFullCatalog(Context context, Callback<List<Anime>> callback) {
+        if (callback == null) return;
+        TimedFeed mem = FEED_CACHE.get(FULL_INDEX_CACHE_KEY);
+        if (mem != null && mem.isFresh()) {
+            callback.onSuccess(new ArrayList<>(mem.items));
+            return;
+        }
+        HttpClientProvider.execute(() -> {
+            try {
+                callback.onSuccess(getFullCatalogSync(context));
+            } catch (Throwable t) {
+                callback.onError(t);
+            }
+        });
+    }
+
+    public static List<Anime> getFullCatalogSync(Context context) throws IOException {
+        TimedFeed mem = FEED_CACHE.get(FULL_INDEX_CACHE_KEY);
+        if (mem != null && mem.isFresh()) {
+            return new ArrayList<>(mem.items);
+        }
+        synchronized (FULL_INDEX_LOCK) {
+            mem = FEED_CACHE.get(FULL_INDEX_CACHE_KEY);
+            if (mem != null && mem.isFresh()) {
+                return new ArrayList<>(mem.items);
+            }
+            if (context != null) {
+                FeedCache.CachePayload disk = FeedCache.getInstance(context).getImmediate(FULL_INDEX_CACHE_KEY);
+                if (disk != null && !disk.items.isEmpty()) {
+                    FEED_CACHE.put(FULL_INDEX_CACHE_KEY, new TimedFeed(disk.items));
+                    if (!FeedCache.isRevalidationNeeded(disk)) {
+                        return new ArrayList<>(disk.items);
+                    }
+                }
+            }
+
+            String host = ensureActiveHost();
+            List<Future<List<Anime>>> futures = new ArrayList<>(4);
+            for (int p = 1; p <= 4; p++) {
+                final int startIndex = (p - 1) * PAGE_SIZE + 1;
+                final String url = host + "/feeds/posts/default?start-index=" + startIndex
+                        + "&max-results=" + PAGE_SIZE + "&alt=json";
+                futures.add(HttpClientProvider.getExecutor().submit((Callable<List<Anime>>) () ->
+                        parseFeedEntries(context, httpGet(url, null))));
+            }
+
+            Map<String, Anime> merged = new LinkedHashMap<>();
+            int lastBatchSize = 0;
+            Throwable firstError = null;
+            for (Future<List<Anime>> f : futures) {
+                try {
+                    List<Anime> batch = f.get();
+                    lastBatchSize = batch.size();
+                    for (Anime a : batch) {
+                        if (a != null && a.slug != null && !merged.containsKey(a.slug)) {
+                            merged.put(a.slug, a);
+                        }
+                    }
+                } catch (Throwable t) {
+                    if (firstError == null) firstError = t;
+                }
+            }
+
+            if (merged.isEmpty() && firstError != null) {
+                throw new IOException("Gagal memuat indeks penuh Tokusatsu: " + firstError.getMessage(), firstError);
+            }
+
+            // Jika katalog bertambah > 600 entri, lanjutkan halaman berikutnya
+            int nextPage = 5;
+            while (lastBatchSize >= PAGE_SIZE && nextPage <= 10) {
+                int startIndex = (nextPage - 1) * PAGE_SIZE + 1;
+                String url = host + "/feeds/posts/default?start-index=" + startIndex
+                        + "&max-results=" + PAGE_SIZE + "&alt=json";
+                List<Anime> extra = parseFeedEntries(context, httpGet(url, null));
+                lastBatchSize = extra.size();
+                for (Anime a : extra) {
+                    if (a != null && a.slug != null && !merged.containsKey(a.slug)) {
+                        merged.put(a.slug, a);
+                    }
+                }
+                nextPage++;
+            }
+
+            List<Anime> all = new ArrayList<>(merged.values());
+            if (!all.isEmpty()) {
+                FEED_CACHE.put(FULL_INDEX_CACHE_KEY, new TimedFeed(all));
+                if (context != null) {
+                    FeedCache.getInstance(context).put(FULL_INDEX_CACHE_KEY, all, false, all.size());
+                }
+            }
+            return all;
+        }
+    }
+
+    /** Filter katalog Tokusatsu multi-kriteria (Franchise + Tipe + Status) dengan paginasi 150/halaman. */
+    public static void getCatalogFiltered(Context context, String franchise, String format, String status,
+                                          int page, Callback<List<Anime>> callback) {
+        if (callback == null) return;
+        HttpClientProvider.execute(() -> {
+            try {
+                callback.onSuccess(getCatalogFilteredSync(context, franchise, format, status, page));
+            } catch (Throwable t) {
+                callback.onError(t);
+            }
+        });
+    }
+
+    public static List<Anime> getCatalogFilteredSync(Context context, String franchise, String format,
+                                                     String status, int page) throws IOException {
+        List<Anime> full = getFullCatalogSync(context);
+        List<Anime> filtered = filterCatalog(full, franchise, format, status);
+        if (page <= 0) {
+            return filtered;
+        }
+        int from = (page - 1) * PAGE_SIZE;
+        if (from >= filtered.size()) {
+            return new ArrayList<>();
+        }
+        int to = Math.min(filtered.size(), from + PAGE_SIZE);
+        return new ArrayList<>(filtered.subList(from, to));
+    }
+
+    /** Filter lokal kombinasi Franchise, Tipe ("ALL"/"TV"/"MOVIE"/"SPECIAL"), dan Status ("ALL"/"ONGOING"/"FINISHED"). */
+    public static List<Anime> filterCatalog(List<Anime> items, String franchise, String format, String status) {
+        if (items == null || items.isEmpty()) return new ArrayList<>();
+        String fFranchise = franchise != null ? franchise.trim() : "";
+        boolean checkFranchise = !fFranchise.isEmpty()
+                && !"Semua".equalsIgnoreCase(fFranchise)
+                && !"ALL".equalsIgnoreCase(fFranchise)
+                && !"Beranda".equalsIgnoreCase(fFranchise);
+        if ("Ongoing".equalsIgnoreCase(fFranchise)) {
+            checkFranchise = false;
+            if (status == null || status.trim().isEmpty() || "ALL".equalsIgnoreCase(status.trim())
+                    || "Semua".equalsIgnoreCase(status.trim())) {
+                status = "ONGOING";
+            }
+        }
+
+        String fFormat = normalizeFormatParam(format);
+        boolean checkFormat = !fFormat.isEmpty() && !"ALL".equalsIgnoreCase(fFormat);
+
+        String fStatus = normalizeStatusParam(status);
+        boolean checkStatus = !fStatus.isEmpty() && !"ALL".equalsIgnoreCase(fStatus);
+
+        if (!checkFranchise && !checkFormat && !checkStatus) {
+            return new ArrayList<>(items);
+        }
+
+        List<Anime> out = new ArrayList<>();
+        for (Anime a : items) {
+            if (a == null) continue;
+            if (checkFranchise && !matchesFranchise(a, fFranchise)) continue;
+            if (checkFormat && !fFormat.equalsIgnoreCase(a.format)) continue;
+            if (checkStatus) {
+                boolean isOngoing = "RELEASING".equalsIgnoreCase(a.status)
+                        || "AIRING".equalsIgnoreCase(a.status)
+                        || "ONGOING".equalsIgnoreCase(a.status);
+                if ("ONGOING".equals(fStatus) && !isOngoing) continue;
+                if ("FINISHED".equals(fStatus) && isOngoing) continue;
+            }
+            out.add(a);
+        }
+        return out;
+    }
+
+    private static boolean matchesFranchise(Anime a, String franchise) {
+        if (a.genres == null || a.genres.isEmpty()) return false;
+        for (String g : a.genres) {
+            if (g != null && g.trim().equalsIgnoreCase(franchise)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String normalizeFormatParam(String format) {
+        if (format == null) return "ALL";
+        String f = format.trim().toUpperCase(Locale.US);
+        if (f.isEmpty() || "ALL".equals(f) || "SEMUA".equals(f)) return "ALL";
+        if ("SPESIAL".equals(f) || "SPECIAL".equals(f)) return "SPECIAL";
+        return f;
+    }
+
+    private static String normalizeStatusParam(String status) {
+        if (status == null) return "ALL";
+        String s = status.trim().toUpperCase(Locale.US);
+        if (s.isEmpty() || "ALL".equals(s) || "SEMUA".equals(s)) return "ALL";
+        if ("ONGOING".equals(s) || "RELEASING".equals(s) || "AIRING".equals(s)) return "ONGOING";
+        if ("FINISHED".equals(s) || "TAMAT".equals(s) || "COMPLETED".equals(s)) return "FINISHED";
+        return "ALL";
     }
 
     public static void search(Context context, String query, Callback<List<Anime>> callback) {
@@ -319,7 +517,7 @@ public class TokuplayClient {
             callback.onSuccess(new ArrayList<>());
             return;
         }
-        String cacheKey = "tokuplay_search_" + q.toLowerCase(Locale.US);
+        String cacheKey = "tokuplay_search_v2_" + normalizeSearchText(q);
         TimedFeed mem = FEED_CACHE.get(cacheKey);
         if (mem != null && mem.isFresh()) {
             callback.onSuccess(new ArrayList<>(mem.items));
@@ -336,17 +534,133 @@ public class TokuplayClient {
 
     public static List<Anime> searchSync(Context context, String query) throws IOException {
         String q = query != null ? query.trim() : "";
-        if (q.isEmpty()) return new ArrayList<>();
-        String encoded = URLEncoder.encode(q, "UTF-8");
-        String url = ensureActiveHost() + "/feeds/posts/default/?q=" + encoded + "&start-index=1&max-results=" + PAGE_SIZE + "&alt=json";
-        String body = httpGet(url, null);
-        List<Anime> items = parseFeedEntries(context, body);
-        String cacheKey = "tokuplay_search_" + q.toLowerCase(Locale.US);
-        FEED_CACHE.put(cacheKey, new TimedFeed(items));
-        if (context != null && !items.isEmpty()) {
-            FeedCache.getInstance(context).put(cacheKey, items, false, items.size());
+        String normQ = normalizeSearchText(q);
+        if (normQ.isEmpty()) return new ArrayList<>();
+
+        String cacheKey = "tokuplay_search_v2_" + normQ;
+        TimedFeed mem = FEED_CACHE.get(cacheKey);
+        if (mem != null && mem.isFresh()) {
+            return new ArrayList<>(mem.items);
         }
-        return items;
+
+        List<Anime> index = Collections.emptyList();
+        try {
+            index = getFullCatalogSync(context);
+        } catch (Throwable ignored) {}
+
+        String[] tokens = normQ.split("\\s+");
+        List<ScoredAnime> scored = new ArrayList<>();
+        Map<String, Boolean> seen = new LinkedHashMap<>();
+
+        for (int i = 0; i < index.size(); i++) {
+            Anime a = index.get(i);
+            if (a == null || a.slug == null) continue;
+            int score = scoreSearchMatch(a, normQ, tokens);
+            if (score > 0) {
+                scored.add(new ScoredAnime(a, score, i));
+                seen.put(a.slug, Boolean.TRUE);
+            }
+        }
+
+        scored.sort(Comparator
+                .comparingInt((ScoredAnime s) -> -s.score)
+                .thenComparingInt(s -> s.anime.title != null ? s.anime.title.length() : 0)
+                .thenComparingInt(s -> s.index));
+
+        List<Anime> results = new ArrayList<>(scored.size());
+        for (ScoredAnime s : scored) {
+            results.add(s.anime);
+        }
+
+        // Fallback ke Blogger ?q= jika indeks penuh gagal atau pencocokan judul lokal kosong
+        if (index.isEmpty() || results.isEmpty()) {
+            try {
+                String encoded = URLEncoder.encode(q, "UTF-8");
+                String url = ensureActiveHost() + "/feeds/posts/default/?q=" + encoded
+                        + "&start-index=1&max-results=" + PAGE_SIZE + "&alt=json";
+                List<Anime> remote = parseFeedEntries(context, httpGet(url, null));
+                for (Anime a : remote) {
+                    if (a != null && a.slug != null && !seen.containsKey(a.slug)) {
+                        seen.put(a.slug, Boolean.TRUE);
+                        results.add(a);
+                    }
+                }
+            } catch (IOException io) {
+                if (index.isEmpty()) throw io;
+            }
+        }
+
+        FEED_CACHE.put(cacheKey, new TimedFeed(results));
+        if (context != null && !results.isEmpty()) {
+            FeedCache.getInstance(context).put(cacheKey, results, false, results.size());
+        }
+        return results;
+    }
+
+    private static class ScoredAnime {
+        final Anime anime;
+        final int score;
+        final int index;
+
+        ScoredAnime(Anime anime, int score, int index) {
+            this.anime = anime;
+            this.score = score;
+            this.index = index;
+        }
+    }
+
+    private static int scoreSearchMatch(Anime a, String normQuery, String[] tokens) {
+        int best = scoreField(normalizeSearchText(a.title), normQuery, tokens);
+        if (a.romajiTitle != null && !a.romajiTitle.equals(a.title)) {
+            best = Math.max(best, scoreField(normalizeSearchText(a.romajiTitle), normQuery, tokens));
+        }
+        return best;
+    }
+
+    private static int scoreField(String field, String normQuery, String[] tokens) {
+        if (field.isEmpty()) return 0;
+        if (field.equals(normQuery)) return 1000;
+        if (field.startsWith(normQuery)) return 800;
+        if ((" " + field + " ").contains(" " + normQuery + " ")) return 650;
+        if (field.contains(normQuery)) return 500;
+
+        String padded = " " + field + " ";
+        boolean allFound = true;
+        boolean allWordStarts = true;
+        int lastPos = -1;
+        boolean inOrder = true;
+        for (String tok : tokens) {
+            if (tok.isEmpty()) continue;
+            int idx = field.indexOf(tok);
+            if (idx < 0) {
+                allFound = false;
+                break;
+            }
+            if (!padded.contains(" " + tok)) {
+                allWordStarts = false;
+            }
+            if (idx < lastPos) {
+                inOrder = false;
+            }
+            lastPos = idx;
+        }
+        if (allFound) {
+            return (allWordStarts ? 400 : 300) + (inOrder ? 50 : 0);
+        }
+
+        String compactField = field.replace(" ", "");
+        String compactQuery = normQuery.replace(" ", "");
+        if (!compactQuery.isEmpty() && compactField.contains(compactQuery)) {
+            return 250;
+        }
+        return 0;
+    }
+
+    private static String normalizeSearchText(String text) {
+        if (text == null) return "";
+        return text.toLowerCase(Locale.US)
+                .replaceAll("[^a-z0-9]+", " ")
+                .trim();
     }
 
     public static void getEpisodes(Context context, String postIdOrSlug, Callback<List<Episode>> callback) {
@@ -603,23 +917,31 @@ public class TokuplayClient {
 
             JSONArray cats = entry.optJSONArray("category");
             boolean ongoing = false;
-            boolean isMovie = false;
+            boolean hasTagMovie = false;
+            boolean hasTagSpecial = false;
+            boolean hasTagSeries = false;
             if (cats != null) {
                 for (int i = 0; i < cats.length(); i++) {
                     JSONObject c = cats.optJSONObject(i);
                     if (c == null) continue;
                     String term = c.optString("term", "").trim();
-                    if (term.isEmpty() || term.startsWith("@") || term.startsWith("#")) continue;
+                    if (term.isEmpty() || term.startsWith("@")) continue;
                     if ("Ongoing".equalsIgnoreCase(term)) {
                         ongoing = true;
                         continue;
                     }
-                    if ("TAG Movie".equalsIgnoreCase(term) || "Movie".equalsIgnoreCase(term)) {
-                        isMovie = true;
+                    if ("TAG Movie".equalsIgnoreCase(term) || "Movie".equalsIgnoreCase(term)
+                            || (term.startsWith("#") && term.toLowerCase(Locale.US).endsWith(" movie"))) {
+                        hasTagMovie = true;
+                    } else if ("TAG Lainnya".equalsIgnoreCase(term) || "V-Cinema".equalsIgnoreCase(term)) {
+                        hasTagSpecial = true;
+                    } else if ("TAG Series".equalsIgnoreCase(term)) {
+                        hasTagSeries = true;
                     }
-                    if (!term.startsWith("TAG ")) {
-                        a.genres.add(term);
+                    if (term.startsWith("#") || term.startsWith("TAG ")) {
+                        continue;
                     }
+                    a.genres.add(term);
                 }
             }
             a.status = ongoing ? "RELEASING" : "FINISHED";
@@ -627,12 +949,15 @@ public class TokuplayClient {
             JSONArray srvArr = cj.optJSONArray("servers");
             boolean hasEpisodeList = epArr != null && epArr.length() > 0;
             boolean hasDirectServers = srvArr != null && srvArr.length() > 0;
-            if (hasEpisodeList) {
-                isMovie = false;
-            } else if (hasDirectServers) {
-                isMovie = true;
+            if (hasTagMovie) {
+                a.format = "MOVIE";
+            } else if (hasTagSpecial) {
+                a.format = "SPECIAL";
+            } else if (hasTagSeries) {
+                a.format = "TV";
+            } else {
+                a.format = (hasDirectServers && !hasEpisodeList) ? "MOVIE" : "TV";
             }
-            a.format = isMovie ? "MOVIE" : "TV";
 
             List<Episode> eps = parseEpisodesFromContent(cj, postId);
             if (!eps.isEmpty()) {

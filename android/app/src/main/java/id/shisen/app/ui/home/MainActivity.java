@@ -170,6 +170,7 @@ public class MainActivity extends AppCompatActivity {
     private TokuTab currentTokuTab = TokuTab.KATALOG;
     private String selectedTokuCategory = "Semua";
     private String selectedTokuFormat = "ALL";
+    private String selectedTokuStatus = "ALL";
     private final List<String> tokuCategories = new ArrayList<>(TokuplayClient.DEFAULT_CATEGORIES);
     private boolean isSearchExpanded = false;
     private boolean focusGridOnNextLoad = false;
@@ -391,6 +392,10 @@ public class MainActivity extends AppCompatActivity {
             if (savedFmt != null && !savedFmt.isEmpty()) {
                 selectedTokuFormat = savedFmt;
             }
+            String savedStatus = savedInstanceState.getString("saved_toku_status");
+            if (savedStatus != null && !savedStatus.isEmpty()) {
+                selectedTokuStatus = savedStatus;
+            }
             currentPage = savedInstanceState.getInt("saved_page", 1);
         }
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
@@ -426,6 +431,7 @@ public class MainActivity extends AppCompatActivity {
         }
         outState.putString("saved_toku_cat", selectedTokuCategory);
         outState.putString("saved_toku_format", selectedTokuFormat);
+        outState.putString("saved_toku_status", selectedTokuStatus);
         outState.putInt("saved_page", currentPage);
     }
 
@@ -1323,6 +1329,15 @@ public class MainActivity extends AppCompatActivity {
                         .create();
                 id.shisen.app.util.SystemUiHelper.setupDialogBounds(dialog, this);
                 dialog.show();
+            } else if (isTokusatsuMode && currentTokuTab == TokuTab.KATALOG) {
+                if (isTokuFilterActive()) {
+                    resetTokuFilterState();
+                    updateTabsUI();
+                    updateSubFilterUI();
+                    loadCurrentFeed();
+                } else {
+                    showTokuCatalogFilterDialog(null);
+                }
             } else if (currentTab == MainTab.KATALOG) {
                 if (isCatalogFilterActive()) {
                     resetCatalogFilterState();
@@ -1339,7 +1354,10 @@ public class MainActivity extends AppCompatActivity {
 
         if (tvContextualTitle != null) {
             tvContextualTitle.setOnClickListener(v -> {
-                if (currentTab == MainTab.KATALOG) {
+                if (isTokusatsuMode && currentTokuTab == TokuTab.KATALOG) {
+                    HapticHelper.performClick(v);
+                    showTokuCatalogFilterDialog(null);
+                } else if (currentTab == MainTab.KATALOG) {
                     HapticHelper.performClick(v);
                     showCatalogFilterDialog();
                 } else if (currentTab == MainTab.GENRE) {
@@ -1394,6 +1412,7 @@ public class MainActivity extends AppCompatActivity {
             currentTokuTab = TokuTab.KATALOG;
             selectedTokuCategory = "Semua";
             selectedTokuFormat = "ALL";
+            selectedTokuStatus = "ALL";
             refreshTokuCategoriesAsync();
             updateModeUI();
             selectTokuTab(TokuTab.KATALOG);
@@ -1414,7 +1433,7 @@ public class MainActivity extends AppCompatActivity {
                     tokuCategories.clear();
                     tokuCategories.addAll(result);
                     if (isTokusatsuMode && currentTokuTab == TokuTab.KATALOG) {
-                        updateSubFilterUI(selectedTokuCategory);
+                        updateSubFilterUI();
                     }
                 });
             }
@@ -1466,7 +1485,14 @@ public class MainActivity extends AppCompatActivity {
                     selectTokuTab(TokuTab.PENGATURAN);
                     break;
                 case KATALOG:
-                    selectTokuTab(TokuTab.KATALOG);
+                    if (currentTokuTab == TokuTab.KATALOG) {
+                        if (deviceNav != null) {
+                            deviceNav.onTabChanged(tab);
+                        }
+                        showTokuCatalogFilterDialog(null);
+                    } else {
+                        selectTokuTab(TokuTab.KATALOG);
+                    }
                     break;
                 default:
                     break;
@@ -1628,52 +1654,32 @@ public class MainActivity extends AppCompatActivity {
 
         if (isTokusatsuMode) {
             if (currentTokuTab == TokuTab.KATALOG) {
-                layoutContextualBar.setVisibility(View.GONE);
+                layoutContextualBar.setVisibility(View.VISIBLE);
+                tvContextualTitle.setText(getTokuFilterSummary());
+                btnClearHistoryAll.setText(isTokuFilterActive() ? getString(R.string.action_reset) : getString(R.string.action_filter));
+                btnClearHistoryAll.setVisibility(View.VISIBLE);
                 scrollSubFilters.setVisibility(View.VISIBLE);
 
-                String[] fmtCodes = {"ALL", "TV", "MOVIE"};
-                String[] fmtLabels = {
-                        getString(R.string.toku_format_all),
-                        getString(R.string.toku_format_series),
-                        getString(R.string.toku_format_movie)
+                String franchiseVal = "Semua".equalsIgnoreCase(selectedTokuCategory)
+                        ? getString(R.string.toku_format_all) : selectedTokuCategory;
+                String[] chipLabels = {
+                        getString(R.string.toku_filter_franchise) + ": " + franchiseVal,
+                        getString(R.string.toku_filter_type) + ": " + getTokuFormatLabel(selectedTokuFormat),
+                        getString(R.string.toku_filter_status) + ": " + getTokuStatusLabel(selectedTokuStatus)
                 };
-                for (int i = 0; i < fmtCodes.length; i++) {
-                    final String fmt = fmtCodes[i];
-                    boolean isSelected = fmt.equalsIgnoreCase(selectedTokuFormat);
-                    TextView chip = createSubFilterChip(fmtLabels[i], isSelected);
-                    String tag = "fmt:" + fmt;
-                    chip.setTag(tag);
+                boolean[] chipActive = {
+                        !"Semua".equalsIgnoreCase(selectedTokuCategory),
+                        !"ALL".equalsIgnoreCase(selectedTokuFormat),
+                        !"ALL".equalsIgnoreCase(selectedTokuStatus)
+                };
+                String[] sections = {"franchise", "format", "status"};
+                for (int i = 0; i < sections.length; i++) {
+                    final String section = sections[i];
+                    TextView chip = createSubFilterChip(chipLabels[i], chipActive[i]);
+                    chip.setTag("toku:" + section);
                     chip.setOnClickListener(v -> {
                         HapticHelper.performClick(v);
-                        selectedTokuFormat = fmt;
-                        currentPage = 1;
-                        updateSubFilterUI(tag);
-                        loadCurrentFeed();
-                    });
-                    layoutSubChips.addView(chip);
-                }
-
-                View div = new View(this);
-                float d = getResources().getDisplayMetrics().density;
-                LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(
-                        (int) (1.5f * d),
-                        (int) (18 * d)
-                );
-                dLp.setMargins((int) (4 * d), 0, (int) (8 * d), 0);
-                div.setLayoutParams(dLp);
-                div.setBackgroundColor(AnimeThemeManager.getBorderColor(this));
-                layoutSubChips.addView(div);
-
-                for (String cat : tokuCategories) {
-                    boolean isSelected = cat.equalsIgnoreCase(selectedTokuCategory);
-                    TextView chip = createSubFilterChip(cat, isSelected);
-                    chip.setTag(cat);
-                    chip.setOnClickListener(v -> {
-                        HapticHelper.performClick(v);
-                        selectedTokuCategory = cat;
-                        currentPage = 1;
-                        updateSubFilterUI(cat);
-                        loadCurrentFeed();
+                        showTokuCatalogFilterDialog(section);
                     });
                     layoutSubChips.addView(chip);
                 }
@@ -1901,6 +1907,186 @@ public class MainActivity extends AppCompatActivity {
             parts.add("releasing".equals(filterCatalogStatus) ? getString(R.string.status_airing).toUpperCase(Locale.US) : getString(R.string.status_finished).toUpperCase(Locale.US));
         }
         return getString(R.string.badge_catalog).toUpperCase(Locale.US) + ": " + TextUtils.join(" · ", parts);
+    }
+
+    private boolean isTokuFilterActive() {
+        return !"Semua".equalsIgnoreCase(selectedTokuCategory) ||
+                !"ALL".equalsIgnoreCase(selectedTokuFormat) ||
+                !"ALL".equalsIgnoreCase(selectedTokuStatus);
+    }
+
+    private String getTokuFormatLabel(String format) {
+        if ("TV".equalsIgnoreCase(format)) return getString(R.string.toku_format_series);
+        if ("MOVIE".equalsIgnoreCase(format)) return getString(R.string.toku_format_movie);
+        if ("SPECIAL".equalsIgnoreCase(format)) return getString(R.string.toku_format_special);
+        return getString(R.string.toku_format_all);
+    }
+
+    private String getTokuStatusLabel(String status) {
+        if ("ONGOING".equalsIgnoreCase(status)) return getString(R.string.toku_status_ongoing);
+        if ("FINISHED".equalsIgnoreCase(status)) return getString(R.string.status_finished);
+        return getString(R.string.toku_format_all);
+    }
+
+    private String getTokuFilterSummary() {
+        List<String> parts = new ArrayList<>();
+        if (!"Semua".equalsIgnoreCase(selectedTokuCategory)) {
+            parts.add(selectedTokuCategory.toUpperCase(Locale.US));
+        }
+        if (!"ALL".equalsIgnoreCase(selectedTokuFormat)) {
+            parts.add(getTokuFormatLabel(selectedTokuFormat).toUpperCase(Locale.US));
+        }
+        if (!"ALL".equalsIgnoreCase(selectedTokuStatus)) {
+            parts.add(getTokuStatusLabel(selectedTokuStatus).toUpperCase(Locale.US));
+        }
+        if (parts.isEmpty()) {
+            parts.add(getString(R.string.toku_format_all).toUpperCase(Locale.US));
+        }
+        return getString(R.string.toku_badge_catalog).toUpperCase(Locale.US) + ": " + TextUtils.join(" · ", parts);
+    }
+
+    private void resetTokuFilterState() {
+        selectedTokuCategory = "Semua";
+        selectedTokuFormat = "ALL";
+        selectedTokuStatus = "ALL";
+        currentPage = 1;
+    }
+
+    private void showTokuCatalogFilterDialog(String initialSection) {
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_toku_filter);
+        setupDialogWindowBounds(dialog);
+
+        final String[] tempCat = new String[]{selectedTokuCategory};
+        final String[] tempFmt = new String[]{selectedTokuFormat};
+        final String[] tempStatus = new String[]{selectedTokuStatus};
+
+        interface TokuChipAction {
+            void onSelect(String val);
+        }
+
+        float d = getResources().getDisplayMetrics().density;
+        int marginEndPx = (int) (6 * d);
+        int onAccent = AnimeThemeManager.getOnAccentTextColor(this);
+
+        class TokuGroupHelper {
+            View bind(LinearLayout container, String[] values, String[] labels, String current, TokuChipAction action) {
+                if (container == null) return null;
+                container.removeAllViews();
+                View firstView = null;
+                for (int i = 0; i < values.length; i++) {
+                    final int idx = i;
+                    boolean selected = values[i].equalsIgnoreCase(current);
+                    TextView chip = createSubFilterChip(labels[i], selected);
+                    chip.setFocusable(true);
+                    chip.setClickable(true);
+                    id.shisen.app.util.TvFocusHelper.attachFocusScale(chip, 1.05f);
+                    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) chip.getLayoutParams();
+                    lp.setMargins(0, 0, marginEndPx, 0);
+                    chip.setLayoutParams(lp);
+                    chip.setOnClickListener(v -> {
+                        HapticHelper.performClick(v);
+                        for (int j = 0; j < container.getChildCount(); j++) {
+                            View child = container.getChildAt(j);
+                            if (child instanceof TextView) {
+                                TextView tv = (TextView) child;
+                                boolean nowSel = (j == idx);
+                                AnimeThemeManager.applyBackgroundPreservingPadding(tv, AnimeThemeManager.createChipDrawable(MainActivity.this, nowSel));
+                                tv.setTextColor(nowSel ? onAccent : 0xFF94A3B8);
+                            }
+                        }
+                        action.onSelect(values[idx]);
+                    });
+                    container.addView(chip);
+                    if (i == 0) firstView = chip;
+                }
+                return firstView;
+            }
+        }
+        TokuGroupHelper helper = new TokuGroupHelper();
+
+        List<String> catList = tokuCategories.isEmpty() ? TokuplayClient.DEFAULT_CATEGORIES : tokuCategories;
+        String[] catVals = catList.toArray(new String[0]);
+        String[] catLabels = new String[catVals.length];
+        for (int i = 0; i < catVals.length; i++) {
+            catLabels[i] = "Semua".equalsIgnoreCase(catVals[i]) ? getString(R.string.toku_format_all) : catVals[i];
+        }
+        View firstFranchise = helper.bind(dialog.findViewById(R.id.group_toku_franchise), catVals, catLabels, tempCat[0], val -> tempCat[0] = val);
+
+        String[] fmtVals = {"ALL", "TV", "MOVIE", "SPECIAL"};
+        String[] fmtLabels = {
+                getString(R.string.toku_format_all),
+                getString(R.string.toku_format_series),
+                getString(R.string.toku_format_movie),
+                getString(R.string.toku_format_special)
+        };
+        View firstFormat = helper.bind(dialog.findViewById(R.id.group_toku_format), fmtVals, fmtLabels, tempFmt[0], val -> tempFmt[0] = val);
+
+        String[] statusVals = {"ALL", "ONGOING", "FINISHED"};
+        String[] statusLabels = {
+                getString(R.string.toku_format_all),
+                getString(R.string.toku_status_ongoing),
+                getString(R.string.status_finished)
+        };
+        View firstStatus = helper.bind(dialog.findViewById(R.id.group_toku_status), statusVals, statusLabels, tempStatus[0], val -> tempStatus[0] = val);
+
+        View btnClose = dialog.findViewById(R.id.btn_close_toku_dialog);
+        View btnReset = dialog.findViewById(R.id.btn_reset_toku_filter);
+        View btnApply = dialog.findViewById(R.id.btn_apply_toku_filter);
+
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                dialog.dismiss();
+            });
+        }
+
+        if (btnReset != null) {
+            btnReset.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    AnimeThemeManager.getSurfaceColor(this)));
+            btnReset.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                dialog.dismiss();
+                resetTokuFilterState();
+                currentTokuTab = TokuTab.KATALOG;
+                if (id.shisen.app.ui.player.PlayerKeys.isTv()) focusGridOnNextLoad = true;
+                updateTabsUI();
+                updateSubFilterUI();
+                loadCurrentFeed();
+            });
+        }
+
+        if (btnApply != null) {
+            btnApply.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    AnimeThemeManager.getPrimaryAccentColor(this)));
+            btnApply.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                dialog.dismiss();
+                selectedTokuCategory = tempCat[0];
+                selectedTokuFormat = tempFmt[0];
+                selectedTokuStatus = tempStatus[0];
+                currentTokuTab = TokuTab.KATALOG;
+                currentPage = 1;
+                if (id.shisen.app.ui.player.PlayerKeys.isTv()) focusGridOnNextLoad = true;
+                updateTabsUI();
+                updateSubFilterUI();
+                loadCurrentFeed();
+            });
+        }
+
+        if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+            if (btnClose != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnClose, 1.05f);
+            if (btnReset != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnReset, 1.05f);
+            if (btnApply != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnApply, 1.05f);
+            View targetFocus = "format".equals(initialSection) ? firstFormat
+                    : ("status".equals(initialSection) ? firstStatus : firstFranchise);
+            if (targetFocus != null) {
+                targetFocus.post(targetFocus::requestFocus);
+            }
+        }
+
+        dialog.show();
     }
 
     private void resetCatalogFilterState() {
@@ -2632,17 +2818,15 @@ public class MainActivity extends AppCompatActivity {
                 loadFavoritesFeed(reqSeq);
                 return;
             }
-            layoutContextualBar.setVisibility(View.GONE);
-            TokuplayClient.getCatalog(this, selectedTokuCategory, currentPage, new TokuplayClient.Callback<List<Anime>>() {
+            TokuplayClient.getCatalogFiltered(this, selectedTokuCategory, selectedTokuFormat, selectedTokuStatus, currentPage, new TokuplayClient.Callback<List<Anime>>() {
                 @Override
                 public void onSuccess(List<Anime> items) {
                     boolean hasNext = items != null && items.size() >= 150;
-                    List<Anime> filtered = TokuplayClient.filterByFormat(items, selectedTokuFormat);
                     mainHandler.post(() -> {
                         if (reqSeq != feedLoadSeq || !isTokusatsuMode || currentTokuTab != TokuTab.KATALOG) return;
                         setLoading(false);
                         if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
-                        renderFeedList(filtered, hasNext, 150);
+                        renderFeedList(items != null ? items : new ArrayList<>(), hasNext, 150);
                     });
                 }
 

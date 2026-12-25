@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.4.2] - 2026-12-26
+
+### Diperbarui
+- **Katalog Filter & Klasifikasi Tokusatsu (`TokuplayClient.java`, `MainActivity.java`, `dialog_toku_filter.xml`):**
+  - Mengklasifikasikan format tayang Tokusatsu secara akurat (`TV`, `MOVIE`, `SPECIAL` termasuk `TAG Lainnya` & `V-Cinema`) serta status rilis (`RELEASING`/`ONGOING` vs `FINISHED`/`Tamat`) dari feed Tokuplay.
+  - Menambahkan indeks katalog penuh paralel dengan cache (`getFullCatalog` / `getCatalogFiltered`) untuk kombinasi filter multi-kriteria (**Franchise**, **Tipe**, **Status**) dan peningkatan akurasi pencarian lokal berperingkat relevansi (fallback ke Blogger `?q=`).
+  - Mengganti deretan chip panjang di tab Katalog Tokusatsu dengan UI **Katalog Filter** yang ringkas (bar kontekstual + 3 chip selektor & dialog `dialog_toku_filter.xml` yang aman untuk navigasi D-Pad TV, lengkap dengan string trilingual `id`/`en`/`ja`).
+
 ## [1.4.1] - 2026-12-25
 
 ### Diperbarui

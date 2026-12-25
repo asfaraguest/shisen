@@ -628,6 +628,13 @@
     <string name="toku_format_all">すべて</string>
     <string name="toku_format_series">TVシリーズ</string>
     <string name="toku_format_movie">映画</string>
+    <string name="toku_format_special">スペシャル</string>
+    <string name="toku_status_ongoing">放送中</string>
+    <string name="toku_filter_franchise">シリーズ</string>
+    <string name="toku_filter_type">タイプ</string>
+    <string name="toku_filter_status">状態</string>
+    <string name="toku_filter_section_franchise">シリーズ</string>
+    <string name="toku_filter_dialog_subtitle">シリーズ・形式・放送状況を組み合わせ</string>
     <string name="error_load_tokusatsu">特撮カタログの読み込みに失敗</string>
     <string name="player_sub_hardsub_id">インドネシア語字幕 (ハードサブ)</string>
 </resources>

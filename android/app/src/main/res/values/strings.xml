@@ -628,6 +628,13 @@
     <string name="toku_format_all">Semua</string>
     <string name="toku_format_series">TV Series</string>
     <string name="toku_format_movie">Movie</string>
+    <string name="toku_format_special">Spesial</string>
+    <string name="toku_status_ongoing">Ongoing</string>
+    <string name="toku_filter_franchise">Franchise</string>
+    <string name="toku_filter_type">Tipe</string>
+    <string name="toku_filter_status">Status</string>
+    <string name="toku_filter_section_franchise">FRANCHISE</string>
+    <string name="toku_filter_dialog_subtitle">Kombinasikan franchise, tipe tayang, dan status rilis</string>
     <string name="error_load_tokusatsu">Gagal memuat katalog Tokusatsu</string>
     <string name="player_sub_hardsub_id">Sub Indo (Hardsub)</string>
 </resources>
