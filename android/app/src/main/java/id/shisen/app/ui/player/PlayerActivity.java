@@ -285,10 +285,7 @@ public class PlayerActivity extends AppCompatActivity {
             if (remainingMs <= 0L) {
                 sleepTimerEndElapsedMs = 0L;
                 sleepTimerPresetMinutes = 0;
-                if (player != null && player.isPlaying()) {
-                    player.pause();
-                }
-                Toast.makeText(PlayerActivity.this, R.string.player_toast_sleep_expired, Toast.LENGTH_SHORT).show();
+                expireSleepTimer();
                 return;
             }
             if (activeQsDialog != null && activeQsDialog.isShowing() && tvSleepTimerRowValue != null) {
@@ -357,11 +354,61 @@ public class PlayerActivity extends AppCompatActivity {
         }
     };
 
+    private void updateKeepScreenOn(boolean keepOn) {
+        if (keepOn) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+        if (playerView != null) {
+            playerView.setKeepScreenOn(keepOn);
+        }
+    }
+
+    private void expireSleepTimer() {
+        if (isFinishing() || isDestroyed()) return;
+        updateKeepScreenOn(false);
+        stopProgressTracker();
+        if (player != null) {
+            if (player.isPlaying()) {
+                player.pause();
+            }
+            // Jangan timpa clearEpisodeProgress yang sudah dijadwalkan saat STATE_ENDED
+            if (player.getPlaybackState() != Player.STATE_ENDED) {
+                saveCurrentPlayback(true);
+            }
+            try {
+                player.stop();
+            } catch (Throwable ignored) {}
+        }
+        if (mediaSession != null) {
+            PlaybackService.setActiveSession(null);
+            try {
+                mediaSession.release();
+            } catch (Throwable ignored) {}
+            mediaSession = null;
+        }
+        try {
+            stopService(new Intent(this, PlaybackService.class));
+        } catch (Throwable ignored) {}
+        if (playerView != null) {
+            playerView.setPlayer(null);
+        }
+        if (player != null) {
+            try {
+                player.release();
+            } catch (Throwable ignored) {}
+            player = null;
+            forwardingPlayer = null;
+        }
+        Toast.makeText(PlayerActivity.this, R.string.player_toast_sleep_expired, Toast.LENGTH_SHORT).show();
+        finishAndRemoveTask();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         isActivityRunning = true;
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         SystemUiHelper.applySystemBarsTheme(this);
         setContentView(R.layout.activity_player);
 
@@ -1505,15 +1552,7 @@ public class PlayerActivity extends AppCompatActivity {
                     if (sleepTimerEndOfEpisode) {
                         sleepTimerEndOfEpisode = false;
                         sleepTimerPresetMinutes = 0;
-                        if (player != null && player.isPlaying()) {
-                            player.pause();
-                        }
-                        Toast.makeText(PlayerActivity.this, R.string.player_toast_sleep_expired, Toast.LENGTH_SHORT).show();
-                        if (PlayerKeys.isTv()) {
-                            showTvController(true);
-                        } else if (playerView != null) {
-                            playerView.showController();
-                        }
+                        expireSleepTimer();
                     } else if (AppSettings.isAutoNextEpisodeEnabled(PlayerActivity.this) && getNextEpisodeIndex() != -1) {
                         playNextEpisode();
                     } else if (PlayerKeys.isTv()) {
@@ -1526,6 +1565,7 @@ public class PlayerActivity extends AppCompatActivity {
 
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
+                updateKeepScreenOn(isPlaying);
                 if (btnExoPlayPause instanceof ImageView) {
                     ((ImageView) btnExoPlayPause).setImageResource(isPlaying ? R.drawable.ic_pause : R.drawable.ic_play);
                 }
@@ -5420,6 +5460,7 @@ public class PlayerActivity extends AppCompatActivity {
         if (player != null) {
             player.pause();
         }
+        updateKeepScreenOn(false);
         stopProgressTracker();
         saveCurrentPlayback(true);
     }
@@ -5430,6 +5471,7 @@ public class PlayerActivity extends AppCompatActivity {
         if (player != null) {
             player.pause();
         }
+        updateKeepScreenOn(false);
         stopProgressTracker();
         saveCurrentPlayback(true);
 

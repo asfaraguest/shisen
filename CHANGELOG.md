@@ -2,6 +2,13 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.6] - 2026-12-25
+
+### Diperbarui
+- **Sleep Timer Auto-Pause, Layar Mati Otomatis & Tutup Aplikasi (`PlayerActivity.java`):**
+  - Menghapus `FLAG_KEEP_SCREEN_ON` permanen dari `onCreate()` dan mengikatnya pada status pemutaran aktif (`onIsPlayingChanged`, `onPause`, `onStop`) via `updateKeepScreenOn(boolean)` agar layar otomatis mati sesuai timeout sistem saat video terpause.
+  - Menambahkan `expireSleepTimer()` untuk mem-pause video, melepas flag layar, menyimpan progres tontonan, menghentikan/melepas `player`, `mediaSession`, serta `PlaybackService`, lalu menutup task aplikasi Shisen secara bersih dengan `finishAndRemoveTask()`.
+
 ## [1.3.5] - 2026-12-17
 
 ### Diperbaiki
