@@ -1,0 +1,424 @@
+package id.shisen.app.data.service;
+
+import android.util.Base64;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.jsoup.parser.Parser;
+
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import id.shisen.app.data.model.Anime;
+import id.shisen.app.data.model.Episode;
+import id.shisen.app.data.model.StreamSource;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
+
+public class TokusatsuIndoClient {
+
+    private static final String BASE_URL = "https://www.tokusatsuindo.com";
+    private static final String WP_API = BASE_URL + "/wp-json/wp/v2";
+
+    public static final int FRANCHISE_KAMEN_RIDER = 1;
+    public static final int FRANCHISE_SUPER_SENTAI = 61;
+    public static final int FRANCHISE_ULTRAMAN = 96;
+    public static final int FRANCHISE_GARO = 21;
+    public static final int FRANCHISE_MOVIE = 17;
+    public static final int FRANCHISE_OTHER = 76;
+
+    // Kategori non-series (top-level franchise & tag bahasa) yang diabaikan saat memetakan series
+    private static final Set<Integer> IGNORED_CATEGORY_IDS = new HashSet<>(Arrays.asList(
+            1, 61, 96, 21, 17, 76, 39, 8823, 5025
+    ));
+
+    private static final Pattern EMBED_ATTR_PATTERN = Pattern.compile("data-embed=\"([^\"]+)\"");
+    private static final Pattern PLAYER_X_URL_PATTERN = Pattern.compile("src=\"(https://player\\.tokusatsuindo\\.com/x/\\?t=[^\"]+)\"");
+    private static final Pattern DATA_SRC_PATTERN = Pattern.compile("data-src=\"([^\"]+)\"");
+    private static final Pattern PROXY_SOURCES_PATTERN = Pattern.compile("const\\s+proxySources\\s*=\\s*(\\[.*?\\]);", Pattern.DOTALL);
+    private static final Pattern STREAM_PHP_PATTERN = Pattern.compile("(https://player\\.tokusatsuindo\\.com/stream\\.php\\?t=[^\"'\\s]+)");
+    private static final Pattern EPISODE_NUM_PATTERN = Pattern.compile("(?i)(?:episode|eps?|ep)\\s*0*(\\d+)");
+
+    public interface ListCallback {
+        void onSuccess(List<Anime> list);
+        void onError(Throwable t);
+    }
+
+    public interface EpisodeCallback {
+        void onSuccess(List<Episode> list);
+        void onError(Throwable t);
+    }
+
+    public static void getSeriesByFranchise(int franchiseId, int page, ListCallback callback) {
+        HttpClientProvider.getExecutor().execute(() -> {
+            try {
+                int safePage = Math.max(1, page);
+                String catUrl = WP_API + "/categories?parent=" + franchiseId + "&per_page=100&page=" + safePage;
+                JSONArray cats = new JSONArray(httpGet(catUrl, BASE_URL + "/"));
+
+                // Ambil 100 post terbaru per franchise dalam 1 request untuk mengisi poster tanpa N+1 query
+                Map<Integer, String> posterByCat = new HashMap<>();
+                if (safePage == 1 && cats.length() > 0) {
+                    try {
+                        String postsUrl = WP_API + "/posts?categories=" + franchiseId + "&per_page=100&_embed";
+                        JSONArray posts = new JSONArray(httpGet(postsUrl, BASE_URL + "/"));
+                        for (int i = 0; i < posts.length(); i++) {
+                            JSONObject post = posts.optJSONObject(i);
+                            if (post == null) continue;
+                            String poster = extractFeaturedImage(post);
+                            if (poster.isEmpty()) continue;
+                            JSONArray postCats = post.optJSONArray("categories");
+                            if (postCats == null) continue;
+                            for (int j = 0; j < postCats.length(); j++) {
+                                int cid = postCats.optInt(j, 0);
+                                if (cid > 0 && !IGNORED_CATEGORY_IDS.contains(cid) && !posterByCat.containsKey(cid)) {
+                                    posterByCat.put(cid, poster);
+                                }
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                }
+
+                List<Anime> result = new ArrayList<>();
+                for (int i = 0; i < cats.length(); i++) {
+                    JSONObject c = cats.optJSONObject(i);
+                    if (c == null) continue;
+                    int count = c.optInt("count", 0);
+                    if (count <= 0) continue;
+                    int catId = c.optInt("id", 0);
+                    if (catId <= 0) continue;
+                    result.add(categoryToAnime(c, posterByCat.get(catId)));
+                }
+                callback.onSuccess(result);
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
+    }
+
+    public static void search(String query, ListCallback callback) {
+        HttpClientProvider.getExecutor().execute(() -> {
+            try {
+                String q = query != null ? query.trim() : "";
+                if (q.isEmpty()) {
+                    callback.onSuccess(new ArrayList<>());
+                    return;
+                }
+                String encoded = URLEncoder.encode(q, "UTF-8");
+                List<Anime> result = new ArrayList<>();
+
+                // Prioritaskan pencarian kategori series agar langsung membuka daftar episode
+                String catUrl = WP_API + "/categories?search=" + encoded + "&per_page=30";
+                JSONArray cats = new JSONArray(httpGet(catUrl, BASE_URL + "/"));
+                for (int i = 0; i < cats.length(); i++) {
+                    JSONObject c = cats.optJSONObject(i);
+                    if (c == null) continue;
+                    int catId = c.optInt("id", 0);
+                    int count = c.optInt("count", 0);
+                    if (catId <= 0 || count <= 0 || IGNORED_CATEGORY_IDS.contains(catId)) continue;
+                    result.add(categoryToAnime(c, null));
+                }
+
+                // Fallback ke pencarian post bila query spesifik (judul movie/episode)
+                if (result.isEmpty()) {
+                    String postUrl = WP_API + "/posts?search=" + encoded + "&per_page=30&_embed";
+                    JSONArray posts = new JSONArray(httpGet(postUrl, BASE_URL + "/"));
+                    for (int i = 0; i < posts.length(); i++) {
+                        JSONObject p = posts.optJSONObject(i);
+                        if (p == null) continue;
+                        int postId = p.optInt("id", 0);
+                        if (postId <= 0) continue;
+                        String title = cleanPostTitle(p);
+                        Anime a = new Anime();
+                        a.id = postId;
+                        a.slug = "tokusatsu:post:" + postId;
+                        a.title = title;
+                        a.romajiTitle = title;
+                        a.format = "TOKUSATSU";
+                        a.episodesCount = 1;
+                        a.airedEpisodesCount = 1;
+                        a.poster = extractFeaturedImage(p);
+                        a.banner = p.optString("link", "");
+                        result.add(a);
+                    }
+                }
+                callback.onSuccess(result);
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
+    }
+
+    public static void getEpisodes(Anime anime, EpisodeCallback callback) {
+        HttpClientProvider.getExecutor().execute(() -> {
+            try {
+                if (anime == null || anime.slug == null) {
+                    callback.onSuccess(new ArrayList<>());
+                    return;
+                }
+                List<Episode> episodes = new ArrayList<>();
+                if (anime.slug.startsWith("tokusatsu:post:")) {
+                    String postId = anime.slug.substring("tokusatsu:post:".length()).trim();
+                    JSONObject p = new JSONObject(httpGet(WP_API + "/posts/" + postId + "?_embed", BASE_URL + "/"));
+                    Episode ep = postToEpisode(p, 1);
+                    if (ep != null) episodes.add(ep);
+                } else {
+                    String catId = anime.slug.startsWith("tokusatsu:")
+                            ? anime.slug.substring("tokusatsu:".length()).trim()
+                            : String.valueOf(anime.id);
+                    List<JSONObject> rawPosts = new ArrayList<>();
+                    for (int page = 1; page <= 2; page++) {
+                        String url = WP_API + "/posts?categories=" + catId + "&per_page=100&page=" + page + "&_embed";
+                        JSONArray arr = new JSONArray(httpGet(url, BASE_URL + "/"));
+                        for (int i = 0; i < arr.length(); i++) {
+                            JSONObject obj = arr.optJSONObject(i);
+                            if (obj != null) rawPosts.add(obj);
+                        }
+                        if (arr.length() < 100) break;
+                    }
+                    int total = rawPosts.size();
+                    for (int i = 0; i < total; i++) {
+                        JSONObject p = rawPosts.get(i);
+                        if (i == 0 && (anime.poster == null || anime.poster.isEmpty())) {
+                            String poster = extractFeaturedImage(p);
+                            if (!poster.isEmpty()) anime.poster = poster;
+                        }
+                        Episode ep = postToEpisode(p, total - i);
+                        if (ep != null) episodes.add(ep);
+                    }
+                    Collections.sort(episodes, Comparator.comparingInt(e -> e.number));
+                }
+                callback.onSuccess(episodes);
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
+    }
+
+    public static void resolveStream(Episode episode, StreamResolver.Callback callback) {
+        HttpClientProvider.getExecutor().execute(() -> {
+            try {
+                StreamSource source = resolveStreamSync(episode);
+                callback.onSuccess(source);
+            } catch (Exception e) {
+                callback.onError(e);
+            }
+        });
+    }
+
+    public static StreamSource resolveStreamSync(Episode episode) throws IOException {
+        if (episode == null || episode.url == null || episode.url.trim().isEmpty()) {
+            throw new IOException("URL episode TokusatsuIndo kosong");
+        }
+        String postUrl = episode.url.trim();
+        OkHttpClient client = HttpClientProvider.getClient();
+
+        // Hop 1: Ambil HTML post dan decode atribut data-embed (Base64) -> player.tokusatsuindo.com/x/?t=...
+        String postHtml = httpGet(postUrl, BASE_URL + "/");
+        Matcher embedMatcher = EMBED_ATTR_PATTERN.matcher(postHtml);
+        String xUrl = null;
+        while (embedMatcher.find()) {
+            String decoded = decodeBase64(embedMatcher.group(1));
+            Matcher xMatcher = PLAYER_X_URL_PATTERN.matcher(decoded);
+            if (xMatcher.find()) {
+                xUrl = xMatcher.group(1);
+                break;
+            }
+        }
+        if (xUrl == null || xUrl.isEmpty()) {
+            throw new IOException("Embed player TokusatsuIndo tidak ditemukan");
+        }
+
+        // Hop 2: Ambil halaman /x/ untuk mendapatkan cookie GDPLAYERSESSID dan URL /p/
+        Request reqX = new Request.Builder()
+                .url(xUrl)
+                .header("Referer", postUrl)
+                .build();
+        String pUrl;
+        String sessionCookie = "";
+        try (Response respX = client.newCall(reqX).execute()) {
+            if (!respX.isSuccessful() || respX.body() == null) {
+                throw new IOException("HTTP " + respX.code() + " pada player /x/");
+            }
+            sessionCookie = extractCookieHeader(respX.headers("Set-Cookie"));
+            String htmlX = respX.body().string();
+            Matcher srcMatcher = DATA_SRC_PATTERN.matcher(htmlX);
+            if (!srcMatcher.find()) {
+                throw new IOException("data-src player /p/ tidak ditemukan");
+            }
+            pUrl = unescapeHtml(srcMatcher.group(1));
+        }
+
+        // Hop 3: Ambil halaman /p/ dengan cookie sesi untuk mengekstrak URL stream.php
+        Request.Builder reqPBuilder = new Request.Builder()
+                .url(pUrl)
+                .header("Referer", xUrl);
+        if (!sessionCookie.isEmpty()) {
+            reqPBuilder.header("Cookie", sessionCookie);
+        }
+        String htmlP;
+        try (Response respP = client.newCall(reqPBuilder.build()).execute()) {
+            if (!respP.isSuccessful() || respP.body() == null) {
+                throw new IOException("HTTP " + respP.code() + " pada player /p/");
+            }
+            String moreCookie = extractCookieHeader(respP.headers("Set-Cookie"));
+            if (!moreCookie.isEmpty() && sessionCookie.isEmpty()) {
+                sessionCookie = moreCookie;
+            }
+            htmlP = respP.body().string();
+        }
+
+        String streamUrl = extractStreamPhpUrl(htmlP);
+        if (streamUrl == null || streamUrl.isEmpty()) {
+            throw new IOException("URL stream.php TokusatsuIndo tidak ditemukan");
+        }
+
+        StreamSource source = new StreamSource(streamUrl, "HD", "TokusatsuIndo", false);
+        source.provider = "tokusatsuindo";
+        source.audioType = "sub";
+        source.headers.put("Referer", pUrl);
+        source.headers.put("User-Agent", HttpClientProvider.USER_AGENT);
+        if (!sessionCookie.isEmpty()) {
+            source.headers.put("Cookie", sessionCookie);
+        }
+        return source;
+    }
+
+    private static Anime categoryToAnime(JSONObject c, String poster) {
+        int catId = c.optInt("id", 0);
+        String name = capitalizeWords(unescapeHtml(c.optString("name", "")));
+        int count = c.optInt("count", 0);
+        Anime a = new Anime();
+        a.id = catId;
+        a.slug = "tokusatsu:" + catId;
+        a.title = name;
+        a.romajiTitle = name;
+        a.format = "TOKUSATSU";
+        a.episodesCount = count;
+        a.airedEpisodesCount = count;
+        a.synopsis = unescapeHtml(c.optString("description", ""));
+        a.poster = poster != null ? poster : "";
+        return a;
+    }
+
+    private static Episode postToEpisode(JSONObject p, int fallbackNumber) {
+        if (p == null) return null;
+        int postId = p.optInt("id", 0);
+        String title = cleanPostTitle(p);
+        int epNum = fallbackNumber;
+        Matcher m = EPISODE_NUM_PATTERN.matcher(title);
+        if (m.find()) {
+            try {
+                epNum = Integer.parseInt(m.group(1));
+            } catch (NumberFormatException ignored) {}
+        }
+        Episode ep = new Episode(epNum, title, p.optString("slug", String.valueOf(postId)));
+        ep.epId = String.valueOf(postId);
+        ep.provider = "tokusatsuindo";
+        ep.url = p.optString("link", "");
+        return ep;
+    }
+
+    private static String extractStreamPhpUrl(String htmlP) {
+        Matcher m = PROXY_SOURCES_PATTERN.matcher(htmlP);
+        if (m.find()) {
+            try {
+                JSONArray arr = new JSONArray(m.group(1));
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject item = arr.optJSONObject(i);
+                    if (item == null) continue;
+                    String u = item.optString("url", "").trim();
+                    if (!u.isEmpty()) return u;
+                }
+            } catch (Exception ignored) {}
+        }
+        Matcher fallback = STREAM_PHP_PATTERN.matcher(htmlP);
+        return fallback.find() ? unescapeHtml(fallback.group(1)) : null;
+    }
+
+    private static String extractFeaturedImage(JSONObject post) {
+        JSONObject embedded = post.optJSONObject("_embedded");
+        if (embedded == null) return "";
+        JSONArray media = embedded.optJSONArray("wp:featuredmedia");
+        if (media == null || media.length() == 0) return "";
+        JSONObject first = media.optJSONObject(0);
+        return first != null ? first.optString("source_url", "") : "";
+    }
+
+    private static String cleanPostTitle(JSONObject post) {
+        JSONObject titleObj = post.optJSONObject("title");
+        String raw = titleObj != null ? titleObj.optString("rendered", "") : "";
+        return unescapeHtml(raw).trim();
+    }
+
+    private static String extractCookieHeader(List<String> setCookies) {
+        if (setCookies == null || setCookies.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        for (String sc : setCookies) {
+            if (sc == null || sc.isEmpty()) continue;
+            int semi = sc.indexOf(';');
+            String pair = (semi > 0 ? sc.substring(0, semi) : sc).trim();
+            if (!pair.isEmpty()) {
+                if (sb.length() > 0) sb.append("; ");
+                sb.append(pair);
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String httpGet(String url, String referer) throws IOException {
+        Request.Builder rb = new Request.Builder().url(url);
+        if (referer != null && !referer.isEmpty()) {
+            rb.header("Referer", referer);
+        }
+        try (Response resp = HttpClientProvider.getClient().newCall(rb.build()).execute()) {
+            if (!resp.isSuccessful()) {
+                throw new IOException("HTTP " + resp.code() + " untuk " + url);
+            }
+            ResponseBody body = resp.body();
+            return body != null ? body.string() : "";
+        }
+    }
+
+    private static String decodeBase64(String b64) {
+        if (b64 == null || b64.isEmpty()) return "";
+        try {
+            return new String(java.util.Base64.getDecoder().decode(b64.trim()), StandardCharsets.UTF_8);
+        } catch (Throwable ignored) {
+            return new String(Base64.decode(b64.trim(), Base64.DEFAULT), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static String unescapeHtml(String s) {
+        if (s == null || s.isEmpty()) return "";
+        return Parser.unescapeEntities(s, false).trim();
+    }
+
+    private static String capitalizeWords(String s) {
+        if (s == null || s.isEmpty()) return "";
+        String[] parts = s.split("\\s+");
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) {
+            if (p.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(Character.toUpperCase(p.charAt(0)));
+            if (p.length() > 1) sb.append(p.substring(1));
+        }
+        return sb.toString();
+    }
+}

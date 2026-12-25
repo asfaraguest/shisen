@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.7-beta.1] - 2026-12-25
+
+### Ditambahkan
+- **Mode Tokusatsu (Beta) (`TokusatsuIndoClient.java`, `MainActivity.java`, `DetailActivity.java`, `PlayerActivity.java`, `StreamResolver.java`, `AppSettings.java`):**
+  - Menambahkan toggle mode **ANIME / TOKU** (`btn_mode_toggle`) pada header Mobile Portrait/Landscape dan Android TV (disimpan via `AppSettings.setTokusatsuMode`).
+  - Integrasi sumber konten `tokusatsuindo.com` (Kamen Rider, Super Sentai, Ultraman, Garo, Movie, Lainnya) beserta pencarian dan resolver stream 3-hop (`StreamResolver` → `TokusatsuIndoClient`).
+  - Melewati fetch AniList Relations, AniSkip, dan SmartSub/auto-subtitle saat memutar konten Tokusatsu (hardsub ID bawaan).
+
 ## [1.3.6] - 2026-12-25
 
 ### Diperbarui

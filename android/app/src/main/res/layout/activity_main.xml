@@ -89,6 +89,26 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="3dp" />
 
+                <!-- Anime / Tokusatsu Mode Toggle -->
+                <TextView
+                    android:id="@+id/btn_mode_toggle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="22dp"
+                    android:gravity="center"
+                    android:layout_marginEnd="6dp"
+                    android:singleLine="true"
+                    android:text="@string/mode_anime"
+                    android:textColor="@color/accent_glacial"
+                    android:background="@drawable/bg_search_capsule"
+                    android:textSize="9.5sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:letterSpacing="0.06"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="3dp"
+                    android:clickable="true"
+                    android:focusable="true" />
+
                 <View
                     android:layout_width="0dp"
                     android:layout_height="1dp"

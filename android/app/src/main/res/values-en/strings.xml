@@ -30,6 +30,18 @@
     <string name="menu_genre">Genres</string>
     <string name="menu_settings">Settings</string>
 
+    <!-- Mode Tokusatsu -->
+    <string name="mode_anime">ANIME</string>
+    <string name="mode_tokusatsu">TOKU</string>
+    <string name="toku_kamen_rider">Kamen Rider</string>
+    <string name="toku_super_sentai">Super Sentai</string>
+    <string name="toku_ultraman">Ultraman</string>
+    <string name="toku_garo">Garo</string>
+    <string name="toku_movie">Movie</string>
+    <string name="toku_other">Other</string>
+    <string name="toku_search_capsule">Search tokusatsu...</string>
+    <string name="toku_search_hint">Type tokusatsu title...</string>
+
     <!-- Search -->
     <string name="search_capsule">Search anime...</string>
     <string name="search_hint">Type anime title...</string>

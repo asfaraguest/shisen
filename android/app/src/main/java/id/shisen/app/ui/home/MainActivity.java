@@ -64,6 +64,7 @@ import id.shisen.app.data.model.Anime;
 import id.shisen.app.data.service.AniListClient;
 import id.shisen.app.data.service.HiAnimeClient;
 import id.shisen.app.data.service.MiruroClient;
+import id.shisen.app.data.service.TokusatsuIndoClient;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import id.shisen.app.util.AnimeThemeManager;
@@ -94,6 +95,9 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvAppLogo;
     private TextView tvAppLogoKanji;
     public TextView tvCurrentMenuBadge;
+    private TextView btnModeToggle;
+    private boolean isTokusatsuMode = false;
+    private int selectedTokuOtherSub = TokusatsuIndoClient.FRANCHISE_MOVIE;
     private ProgressBar pbLoading;
     private LinearLayout btnSearchTrigger;
     private int currentHeaderTopInset = 0;
@@ -507,6 +511,13 @@ public class MainActivity extends AppCompatActivity {
                 tvCurrentMenuBadge.setTextColor((isTensura || isLiquidGlass || isAero) ? 0xFFE8F4FF : accent);
             }
         }
+        if (btnModeToggle != null) {
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnModeToggle,
+                    !isTv ? AnimeThemeManager.createSearchCapsuleDrawable(this)
+                          : AnimeThemeManager.createSearchCapsuleDrawable(this));
+            btnModeToggle.setTextColor(isTokusatsuMode ? 0xFFF59E0B : accent);
+        }
         if (pbLoading != null) {
             pbLoading.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(accent));
         }
@@ -761,6 +772,8 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         tvCurrentMenuBadge = findViewById(R.id.tv_current_menu_badge);
+        btnModeToggle = findViewById(R.id.btn_mode_toggle);
+        isTokusatsuMode = AppSettings.isTokusatsuMode(this);
         pbLoading = findViewById(R.id.pb_header_loading);
         btnSearchTrigger = findViewById(R.id.btn_search_trigger);
         View btnSurpriseTrigger = findViewById(R.id.btn_surprise_trigger);
@@ -830,6 +843,7 @@ public class MainActivity extends AppCompatActivity {
         btnSplitNextPage = findViewById(R.id.btn_split_next_page);
 
         applyCurrentTheme();
+        updateModeToggleUI();
     }
 
     private void setupWindowInsets() {
@@ -1127,6 +1141,12 @@ public class MainActivity extends AppCompatActivity {
         if (menuItemSettings != null) {
             menuItemSettings.setOnClickListener(v -> selectMenuItem(MainTab.PENGATURAN));
         }
+        if (btnModeToggle != null) {
+            btnModeToggle.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                toggleContentMode();
+            });
+        }
 
         View.OnClickListener checkUpdateClick = v -> {
             HapticHelper.performClick(v);
@@ -1330,14 +1350,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void selectMenuItem(MainTab tab) {
-        if (tab == MainTab.GENRE) {
+        if (!isTokusatsuMode && tab == MainTab.GENRE) {
             if (deviceNav != null) {
                 deviceNav.handleBackPressed();
             }
             showGenreSelectorDialog();
             return;
         }
-        if (tab == MainTab.KATALOG && currentTab == MainTab.KATALOG) {
+        if (!isTokusatsuMode && tab == MainTab.KATALOG && currentTab == MainTab.KATALOG) {
             if (deviceNav != null) {
                 deviceNav.onTabChanged(tab);
             }
@@ -1345,6 +1365,37 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         selectTab(tab);
+    }
+
+    private void toggleContentMode() {
+        isTokusatsuMode = !isTokusatsuMode;
+        AppSettings.setTokusatsuMode(this, isTokusatsuMode);
+        currentPage = 1;
+        if (currentTab == MainTab.PENGATURAN) {
+            currentTab = MainTab.MUSIM;
+        }
+        if (isSearchExpanded || (etSearch != null && etSearch.getText().length() > 0)) {
+            collapseSearchInternal(false);
+        }
+        updateModeToggleUI();
+        applyCurrentTheme();
+        updateTabsUI();
+        updateSubFilterUI();
+        loadCurrentFeed();
+    }
+
+    private void updateModeToggleUI() {
+        if (btnModeToggle != null) {
+            btnModeToggle.setText(isTokusatsuMode ? R.string.mode_tokusatsu : R.string.mode_anime);
+        }
+        if (etSearch != null) {
+            etSearch.setHint(isTokusatsuMode ? R.string.toku_search_hint : R.string.search_hint);
+        }
+        if (tvMenuMusim != null) tvMenuMusim.setText(isTokusatsuMode ? R.string.toku_kamen_rider : R.string.menu_this_season);
+        if (tvMenuAiring != null) tvMenuAiring.setText(isTokusatsuMode ? R.string.toku_super_sentai : R.string.menu_airing);
+        if (tvMenuJadwal != null) tvMenuJadwal.setText(isTokusatsuMode ? R.string.toku_ultraman : R.string.menu_schedule);
+        if (tvMenuKatalog != null) tvMenuKatalog.setText(isTokusatsuMode ? R.string.toku_garo : R.string.menu_catalog);
+        if (tvMenuGenre != null) tvMenuGenre.setText(isTokusatsuMode ? R.string.toku_movie : R.string.menu_genre);
     }
 
     private void ensureSettingsViewInflated() {
@@ -1377,15 +1428,31 @@ public class MainActivity extends AppCompatActivity {
         }
         if (tvCurrentMenuBadge != null) {
             String badge = "";
-            switch (currentTab) {
-                case MUSIM: badge = getString(R.string.badge_this_season); break;
-                case AIRING: badge = getString(R.string.badge_airing); break;
-                case JADWAL: badge = getString(R.string.badge_schedule); break;
-                case RIWAYAT: badge = getString(R.string.badge_history); break;
-                case FAVORIT: badge = getString(R.string.badge_favorites); break;
-                case KATALOG: badge = getString(R.string.badge_catalog); break;
-                case GENRE: badge = getString(R.string.badge_genre); break;
-                case PENGATURAN: badge = getString(R.string.menu_settings); break;
+            if (isTokusatsuMode) {
+                switch (currentTab) {
+                    case MUSIM: badge = getString(R.string.toku_kamen_rider); break;
+                    case AIRING: badge = getString(R.string.toku_super_sentai); break;
+                    case JADWAL: badge = getString(R.string.toku_ultraman); break;
+                    case RIWAYAT: badge = getString(R.string.badge_history); break;
+                    case FAVORIT: badge = getString(R.string.badge_favorites); break;
+                    case KATALOG: badge = getString(R.string.toku_garo); break;
+                    case GENRE:
+                        badge = getString(selectedTokuOtherSub == TokusatsuIndoClient.FRANCHISE_OTHER
+                                ? R.string.toku_other : R.string.toku_movie);
+                        break;
+                    case PENGATURAN: badge = getString(R.string.menu_settings); break;
+                }
+            } else {
+                switch (currentTab) {
+                    case MUSIM: badge = getString(R.string.badge_this_season); break;
+                    case AIRING: badge = getString(R.string.badge_airing); break;
+                    case JADWAL: badge = getString(R.string.badge_schedule); break;
+                    case RIWAYAT: badge = getString(R.string.badge_history); break;
+                    case FAVORIT: badge = getString(R.string.badge_favorites); break;
+                    case KATALOG: badge = getString(R.string.badge_catalog); break;
+                    case GENRE: badge = getString(R.string.badge_genre); break;
+                    case PENGATURAN: badge = getString(R.string.menu_settings); break;
+                }
             }
             tvCurrentMenuBadge.setText(badge);
         }
@@ -1470,6 +1537,41 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateSubFilterUI(Object focusChipTag) {
         layoutSubChips.removeAllViews();
+
+        if (isTokusatsuMode) {
+            layoutContextualBar.setVisibility(View.GONE);
+            if (currentTab == MainTab.GENRE) {
+                scrollSubFilters.setVisibility(View.VISIBLE);
+                int[] ids = {TokusatsuIndoClient.FRANCHISE_MOVIE, TokusatsuIndoClient.FRANCHISE_OTHER};
+                String[] labels = {getString(R.string.toku_movie), getString(R.string.toku_other)};
+                for (int i = 0; i < ids.length; i++) {
+                    final int fId = ids[i];
+                    TextView chip = createSubFilterChip(labels[i], fId == selectedTokuOtherSub);
+                    chip.setTag(fId);
+                    chip.setOnClickListener(v -> {
+                        HapticHelper.performClick(v);
+                        selectedTokuOtherSub = fId;
+                        currentPage = 1;
+                        updateTabsUI();
+                        updateSubFilterUI(fId);
+                        loadCurrentFeed();
+                    });
+                    layoutSubChips.addView(chip);
+                }
+            } else {
+                scrollSubFilters.setVisibility(View.GONE);
+            }
+            if (focusChipTag != null && id.shisen.app.ui.player.PlayerKeys.isTv()) {
+                for (int i = 0; i < layoutSubChips.getChildCount(); i++) {
+                    View child = layoutSubChips.getChildAt(i);
+                    if (child != null && focusChipTag.equals(child.getTag())) {
+                        child.requestFocus();
+                        break;
+                    }
+                }
+            }
+            return;
+        }
 
         if (currentTab == MainTab.AIRING) {
             layoutContextualBar.setVisibility(View.GONE);
@@ -2286,7 +2388,14 @@ public class MainActivity extends AppCompatActivity {
         String safeSuffix = "_safe" + (AppSettings.isSafeMode(this) ? 1 : 0);
         String searchQuery = etSearch.getText().toString().trim();
         if (!searchQuery.isEmpty()) {
-            return "feed_search_" + searchQuery.toLowerCase(Locale.US).trim() + "_p" + page + safeSuffix;
+            return (isTokusatsuMode ? "feed_toku_search_" : "feed_search_")
+                    + searchQuery.toLowerCase(Locale.US).trim() + "_p" + page + safeSuffix;
+        }
+        if (isTokusatsuMode) {
+            if (currentTab == MainTab.RIWAYAT || currentTab == MainTab.FAVORIT || currentTab == MainTab.PENGATURAN) {
+                return null;
+            }
+            return "feed_toku_" + getTokusatsuFranchiseForTab() + "_p" + page;
         }
         if (currentTab == MainTab.MUSIM) {
             return "feed_musim_p" + page + safeSuffix;
@@ -2395,8 +2504,50 @@ public class MainActivity extends AppCompatActivity {
         dispatchCurrentTabFeed(reqSeq, null, false);
     }
 
+    private int getTokusatsuFranchiseForTab() {
+        switch (currentTab) {
+            case AIRING: return TokusatsuIndoClient.FRANCHISE_SUPER_SENTAI;
+            case JADWAL: return TokusatsuIndoClient.FRANCHISE_ULTRAMAN;
+            case KATALOG: return TokusatsuIndoClient.FRANCHISE_GARO;
+            case GENRE: return selectedTokuOtherSub;
+            default: return TokusatsuIndoClient.FRANCHISE_KAMEN_RIDER;
+        }
+    }
+
+    private void dispatchTokusatsuFeed(int reqSeq, String cacheKey, boolean hasStaleData) {
+        layoutContextualBar.setVisibility(View.GONE);
+        hideAllPaginationChrome();
+        int franchiseId = getTokusatsuFranchiseForTab();
+        TokusatsuIndoClient.getSeriesByFranchise(franchiseId, currentPage, new TokusatsuIndoClient.ListCallback() {
+            @Override
+            public void onSuccess(List<Anime> result) {
+                if (result != null && !result.isEmpty() && cacheKey != null) {
+                    FeedCache.getInstance(MainActivity.this).put(cacheKey, result, false, result.size());
+                }
+                displayResults(reqSeq, result != null ? result : new ArrayList<>(),
+                        getString(R.string.empty_no_data_title), getString(R.string.empty_no_data_desc),
+                        100, false, hasStaleData);
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                if (hasStaleData) {
+                    mainHandler.post(() -> { if (reqSeq == feedLoadSeq) setLoading(false); });
+                } else {
+                    displayResults(reqSeq, new ArrayList<>(),
+                            getString(R.string.empty_no_data_title), getString(R.string.empty_no_data_desc),
+                            100, false, false);
+                }
+            }
+        });
+    }
+
     private void dispatchCurrentTabFeed(int reqSeq, String cacheKey, boolean hasStaleData) {
         if (reqSeq != feedLoadSeq) return;
+        if (isTokusatsuMode && currentTab != MainTab.RIWAYAT && currentTab != MainTab.FAVORIT && currentTab != MainTab.PENGATURAN) {
+            dispatchTokusatsuFeed(reqSeq, cacheKey, hasStaleData);
+            return;
+        }
         if (currentTab == MainTab.MUSIM) {
             layoutContextualBar.setVisibility(View.GONE);
             if (currentPage == 1) {
@@ -2595,7 +2746,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        final String cacheKey = "feed_search_" + query.toLowerCase(Locale.US).trim() + "_p" + page
+        final String cacheKey = (isTokusatsuMode ? "feed_toku_search_" : "feed_search_")
+                + query.toLowerCase(Locale.US).trim() + "_p" + page
                 + "_safe" + (AppSettings.isSafeMode(this) ? 1 : 0);
         FeedCache.CachePayload cached = FeedCache.getInstance(this).getMemoryImmediate(cacheKey);
         if (cached != null && !cached.items.isEmpty()) {
@@ -2627,6 +2779,31 @@ public class MainActivity extends AppCompatActivity {
 
     private void dispatchSearchNetwork(String query, int page, String cacheKey, boolean hasStaleData, int reqSeq) {
         if (reqSeq != feedLoadSeq) return;
+        if (isTokusatsuMode) {
+            TokusatsuIndoClient.search(query, new TokusatsuIndoClient.ListCallback() {
+                @Override
+                public void onSuccess(List<Anime> result) {
+                    if (result != null && !result.isEmpty() && cacheKey != null) {
+                        FeedCache.getInstance(MainActivity.this).put(cacheKey, result, false, result.size());
+                    }
+                    displayResults(reqSeq, result != null ? result : new ArrayList<>(),
+                            getString(R.string.empty_no_data_title), getString(R.string.empty_no_data_desc),
+                            40, false, hasStaleData);
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    if (hasStaleData) {
+                        mainHandler.post(() -> { if (reqSeq == feedLoadSeq) setLoading(false); });
+                    } else {
+                        displayResults(reqSeq, new ArrayList<>(),
+                                getString(R.string.error_search_failed), getString(R.string.empty_no_data_desc),
+                                40, false, false);
+                    }
+                }
+            });
+            return;
+        }
         if (page == 1) {
             searchDualSource(query, cacheKey, hasStaleData, reqSeq);
         } else {

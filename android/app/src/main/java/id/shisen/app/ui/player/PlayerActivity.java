@@ -235,6 +235,7 @@ public class PlayerActivity extends AppCompatActivity {
     private boolean pipReceiverRegistered = false;
     private BroadcastReceiver timeTickReceiver;
     private boolean timeTickReceiverRegistered = false;
+    private boolean isTokusatsuMode = false;
     private androidx.activity.result.ActivityResultLauncher<String> postNotificationLauncher;
 
     // ExoPlayer Built-in Controller Buttons (Tatap OG Parity)
@@ -431,6 +432,7 @@ public class PlayerActivity extends AppCompatActivity {
             if (getIntent().hasExtra("selectedIndex")) {
                 currentIndex = getIntent().getIntExtra("selectedIndex", currentIndex);
             }
+            isTokusatsuMode = getIntent().getBooleanExtra("isTokusatsu", false);
         }
 
         if (savedInstanceState != null) {
@@ -2824,8 +2826,28 @@ public class PlayerActivity extends AppCompatActivity {
         }).start();
     }
 
+    private boolean isTokusatsuPlayback() {
+        return isTokusatsuMode
+                || (anime != null && ("TOKUSATSU".equalsIgnoreCase(anime.format)
+                || (anime.slug != null && anime.slug.startsWith("tokusatsu:"))))
+                || (currentStreamSource != null && "tokusatsuindo".equalsIgnoreCase(currentStreamSource.provider));
+    }
+
     private void loadDefaultSubtitle(List<SubtitleTrack> subtitles, String title, int episodeNumber) {
         if (!isActivityRunning || subtitleManager == null) return;
+        if (isTokusatsuPlayback()) {
+            // TokusatsuIndo sudah menyertakan Sub Indo hardsub; lewati fetch SmartSub/auto-subtitle
+            subtitleManager.setSubEnabled(false);
+            if (btnPortraitSub != null) {
+                btnPortraitSub.setText(R.string.player_sub_off_short);
+                btnPortraitSub.setAlpha(0.6f);
+            }
+            if (tvSubStatus != null) {
+                tvSubStatus.setText(R.string.player_sub_off);
+            }
+            enforceExoSubButtonReady();
+            return;
+        }
         boolean isMovie = isCurrentAnimeMovie();
         boolean isRaw = isCurrentRawProvider();
         subtitleManager.setMovieContext(isMovie);
@@ -3014,8 +3036,8 @@ public class PlayerActivity extends AppCompatActivity {
             audioSyncEngine.setMaskedIntervals(currentSkipTimes);
         }
 
-        // Fetch AniSkip only when streaming online
-        if (!isOfflinePlayback && anime != null && anime.idMal > 0 && ep != null) {
+        // Fetch AniSkip only when streaming online (skip for Tokusatsu mode)
+        if (!isOfflinePlayback && !isTokusatsuPlayback() && anime != null && anime.idMal > 0 && ep != null) {
             AniSkipClient.getSkipTimes(anime.idMal, ep.number, 1420, new AniSkipClient.Callback() {
                 @Override
                 public void onSuccess(AniSkipClient.SkipResult result) {

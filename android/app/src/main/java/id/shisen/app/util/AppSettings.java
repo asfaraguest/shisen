@@ -20,6 +20,7 @@ public class AppSettings {
     public static final String KEY_DEFAULT_SUB_LANG = "pref_default_sub_lang";
     public static final String KEY_DOWNLOAD_STORAGE_TYPE = "pref_download_storage_type";
     public static final String KEY_UI_LAYOUT_MODE = "pref_ui_layout_mode";
+    public static final String KEY_TOKUSATSU_MODE = "tokusatsu_mode_enabled";
 
     public static final String LAYOUT_ORIGINAL = "original";
     public static final String LAYOUT_EDITORIAL = "editorial";
@@ -74,6 +75,18 @@ public class AppSettings {
         SharedPreferences sp = getPrefs(context);
         if (sp != null) {
             sp.edit().putBoolean(KEY_SAFE_MODE, enabled).apply();
+        }
+    }
+
+    public static boolean isTokusatsuMode(Context context) {
+        SharedPreferences sp = getPrefs(context);
+        return sp != null && sp.getBoolean(KEY_TOKUSATSU_MODE, false);
+    }
+
+    public static void setTokusatsuMode(Context context, boolean enabled) {
+        SharedPreferences sp = getPrefs(context);
+        if (sp != null) {
+            sp.edit().putBoolean(KEY_TOKUSATSU_MODE, enabled).apply();
         }
     }
 
