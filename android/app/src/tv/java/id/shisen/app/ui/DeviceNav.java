@@ -273,6 +273,7 @@ public final class DeviceNav {
             }
         }
         updateTvRailHighlight(host.getCurrentTab());
+        updateNavigationChrome();
     }
 
     private void tintRailIcon(View item, int color) {
@@ -406,6 +407,9 @@ public final class DeviceNav {
         if (host.menuItemGenre != null) host.menuItemGenre.setVisibility(animeOnlyVis);
         if (tvMenuModeSwitch != null) {
             tvMenuModeSwitch.setText(isToku ? R.string.mode_tokusatsu : R.string.mode_anime);
+            tvMenuModeSwitch.setTextColor(isToku
+                    ? id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host)
+                    : ContextCompat.getColor(host, R.color.text_frost_bright));
         }
     }
 

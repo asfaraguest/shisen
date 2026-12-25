@@ -625,6 +625,9 @@
     <string name="toku_menu_catalog">Katalog Toku</string>
     <string name="toku_search_hint">Cari tokusatsu...</string>
     <string name="toku_badge_catalog">TOKUSATSU</string>
+    <string name="toku_format_all">Semua</string>
+    <string name="toku_format_series">TV Series</string>
+    <string name="toku_format_movie">Movie</string>
     <string name="error_load_tokusatsu">Gagal memuat katalog Tokusatsu</string>
     <string name="player_sub_hardsub_id">Sub Indo (Hardsub)</string>
 </resources>

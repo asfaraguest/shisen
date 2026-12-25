@@ -309,7 +309,12 @@ public final class DeviceNav {
         }
         if (tvModeBadge != null) {
             tvModeBadge.setText(isToku ? "TK" : "AN");
-            tvModeBadge.setTextColor(accent);
+            tvModeBadge.setTextColor(id.shisen.app.util.AnimeThemeManager.isAeroTheme(host) ? 0xFFF0FAFF : accent);
+        }
+        if (btnModeSwitcher != null) {
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnModeSwitcher,
+                    id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, isToku));
         }
     }
 
@@ -585,6 +590,11 @@ public final class DeviceNav {
         }
         if (ivFabIcon != null) {
             ivFabIcon.setImageTintList(android.content.res.ColorStateList.valueOf((isLiquidGlass || isAero) ? 0xFFF0FAFF : accent));
+        }
+        if (layoutModeSwitcher != null) {
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                    layoutModeSwitcher,
+                    id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, false));
         }
         if (host.menuItemSettings != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(

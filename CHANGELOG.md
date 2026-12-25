@@ -2,6 +2,15 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.4.1] - 2026-12-25
+
+### Diperbarui
+- **Penyelarasan Tema Mode Switcher (`mobile/DeviceNav.java`, `tv/DeviceNav.java`):**
+  - Menyelaraskan warna container `layout_mode_switcher` (Mobile Portrait), `btn_mode_switcher` (Mobile Landscape), dan teks `tv_menu_mode_switch` (Android TV) dengan aksen/surface tema aktif serta memperbarui tampilan saat tema berubah.
+- **Pemisahan Tokusatsu Movie vs TV Series (`TokuplayClient.java`, `MainActivity.java`):**
+  - Mengklasifikasikan `Anime.format` secara akurat (`MOVIE` vs `TV`) berdasarkan struktur `episodeList` dan `servers` langsung (beserta fallback kategori).
+  - Menambahkan chip filter format trilingual (`Semua` / `TV Series` / `Movie`) pada tab Katalog Mode Tokusatsu yang aman untuk navigasi D-Pad TV.
+
 ## [1.4.0] - 2026-12-25
 
 ### Ditambahkan & Diperbarui

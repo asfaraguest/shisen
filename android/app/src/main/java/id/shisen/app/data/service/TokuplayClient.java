@@ -294,6 +294,24 @@ public class TokuplayClient {
         return items;
     }
 
+    /** Memfilter daftar katalog Tokusatsu berdasarkan format ("ALL", "TV", "MOVIE"). */
+    public static List<Anime> filterByFormat(List<Anime> items, String format) {
+        if (items == null) return new ArrayList<>();
+        if (format == null || format.isEmpty() || "ALL".equalsIgnoreCase(format)) {
+            return items;
+        }
+        boolean wantMovie = "MOVIE".equalsIgnoreCase(format);
+        List<Anime> out = new ArrayList<>();
+        for (Anime a : items) {
+            if (a == null) continue;
+            boolean isMovie = "MOVIE".equalsIgnoreCase(a.format);
+            if (wantMovie == isMovie) {
+                out.add(a);
+            }
+        }
+        return out;
+    }
+
     public static void search(Context context, String query, Callback<List<Anime>> callback) {
         if (callback == null) return;
         String q = query != null ? query.trim() : "";
@@ -605,6 +623,15 @@ public class TokuplayClient {
                 }
             }
             a.status = ongoing ? "RELEASING" : "FINISHED";
+            JSONArray epArr = cj.optJSONArray("episodeList");
+            JSONArray srvArr = cj.optJSONArray("servers");
+            boolean hasEpisodeList = epArr != null && epArr.length() > 0;
+            boolean hasDirectServers = srvArr != null && srvArr.length() > 0;
+            if (hasEpisodeList) {
+                isMovie = false;
+            } else if (hasDirectServers) {
+                isMovie = true;
+            }
             a.format = isMovie ? "MOVIE" : "TV";
 
             List<Episode> eps = parseEpisodesFromContent(cj, postId);

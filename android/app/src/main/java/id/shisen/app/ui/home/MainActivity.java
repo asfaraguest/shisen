@@ -169,6 +169,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isTokusatsuMode = false;
     private TokuTab currentTokuTab = TokuTab.KATALOG;
     private String selectedTokuCategory = "Semua";
+    private String selectedTokuFormat = "ALL";
     private final List<String> tokuCategories = new ArrayList<>(TokuplayClient.DEFAULT_CATEGORIES);
     private boolean isSearchExpanded = false;
     private boolean focusGridOnNextLoad = false;
@@ -386,6 +387,10 @@ public class MainActivity extends AppCompatActivity {
             if (savedCat != null && !savedCat.isEmpty()) {
                 selectedTokuCategory = savedCat;
             }
+            String savedFmt = savedInstanceState.getString("saved_toku_format");
+            if (savedFmt != null && !savedFmt.isEmpty()) {
+                selectedTokuFormat = savedFmt;
+            }
             currentPage = savedInstanceState.getInt("saved_page", 1);
         }
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
@@ -420,6 +425,7 @@ public class MainActivity extends AppCompatActivity {
             outState.putString("saved_toku_tab", currentTokuTab.name());
         }
         outState.putString("saved_toku_cat", selectedTokuCategory);
+        outState.putString("saved_toku_format", selectedTokuFormat);
         outState.putInt("saved_page", currentPage);
     }
 
@@ -1387,6 +1393,7 @@ public class MainActivity extends AppCompatActivity {
         if (enabled) {
             currentTokuTab = TokuTab.KATALOG;
             selectedTokuCategory = "Semua";
+            selectedTokuFormat = "ALL";
             refreshTokuCategoriesAsync();
             updateModeUI();
             selectTokuTab(TokuTab.KATALOG);
@@ -1623,6 +1630,40 @@ public class MainActivity extends AppCompatActivity {
             if (currentTokuTab == TokuTab.KATALOG) {
                 layoutContextualBar.setVisibility(View.GONE);
                 scrollSubFilters.setVisibility(View.VISIBLE);
+
+                String[] fmtCodes = {"ALL", "TV", "MOVIE"};
+                String[] fmtLabels = {
+                        getString(R.string.toku_format_all),
+                        getString(R.string.toku_format_series),
+                        getString(R.string.toku_format_movie)
+                };
+                for (int i = 0; i < fmtCodes.length; i++) {
+                    final String fmt = fmtCodes[i];
+                    boolean isSelected = fmt.equalsIgnoreCase(selectedTokuFormat);
+                    TextView chip = createSubFilterChip(fmtLabels[i], isSelected);
+                    String tag = "fmt:" + fmt;
+                    chip.setTag(tag);
+                    chip.setOnClickListener(v -> {
+                        HapticHelper.performClick(v);
+                        selectedTokuFormat = fmt;
+                        currentPage = 1;
+                        updateSubFilterUI(tag);
+                        loadCurrentFeed();
+                    });
+                    layoutSubChips.addView(chip);
+                }
+
+                View div = new View(this);
+                float d = getResources().getDisplayMetrics().density;
+                LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(
+                        (int) (1.5f * d),
+                        (int) (18 * d)
+                );
+                dLp.setMargins((int) (4 * d), 0, (int) (8 * d), 0);
+                div.setLayoutParams(dLp);
+                div.setBackgroundColor(AnimeThemeManager.getBorderColor(this));
+                layoutSubChips.addView(div);
+
                 for (String cat : tokuCategories) {
                     boolean isSelected = cat.equalsIgnoreCase(selectedTokuCategory);
                     TextView chip = createSubFilterChip(cat, isSelected);
@@ -2596,11 +2637,12 @@ public class MainActivity extends AppCompatActivity {
                 @Override
                 public void onSuccess(List<Anime> items) {
                     boolean hasNext = items != null && items.size() >= 150;
+                    List<Anime> filtered = TokuplayClient.filterByFormat(items, selectedTokuFormat);
                     mainHandler.post(() -> {
                         if (reqSeq != feedLoadSeq || !isTokusatsuMode || currentTokuTab != TokuTab.KATALOG) return;
                         setLoading(false);
                         if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
-                        renderFeedList(items != null ? items : new ArrayList<>(), hasNext, 150);
+                        renderFeedList(filtered, hasNext, 150);
                     });
                 }
 
