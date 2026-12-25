@@ -35,10 +35,14 @@ public final class DeviceNav {
 
     private LinearLayout layoutBottomNav;
     private LinearLayout layoutBottomNavRow;
+    private LinearLayout layoutTokuBottomNavRow;
     private View viewBottomNavDivider;
     private View navBottomMusim, navBottomJadwal, navBottomKatalog, navBottomFavorit, navBottomMore;
     private ImageView ivBottomMusim, ivBottomJadwal, ivBottomKatalog, ivBottomFavorit, ivBottomMore;
     private TextView tvBottomMusim, tvBottomJadwal, tvBottomKatalog, tvBottomFavorit, tvBottomMore;
+    private View tokuBottomRider, tokuBottomSentai, tokuBottomUltra, tokuBottomFavorit, tokuBottomMore;
+    private ImageView ivTokuBottomRider, ivTokuBottomSentai, ivTokuBottomUltra, ivTokuBottomFavorit, ivTokuBottomMore;
+    private TextView tvTokuBottomRider, tvTokuBottomSentai, tvTokuBottomUltra, tvTokuBottomFavorit, tvTokuBottomMore;
 
     private int lastTopInset = 0, lastBottomInset = 0, lastLeftInset = 0, lastRightInset = 0;
     private float lastDensity = 0f;
@@ -46,8 +50,11 @@ public final class DeviceNav {
     private View layoutSideRail;
     private View railDividerSettings;
     private VerticalPagerScrollView scrollSidebarMenu;
+    private VerticalPagerScrollView scrollTokuSidebarMenu;
     private int lastSidebarViewportHeight = -1;
+    private int lastTokuSidebarViewportHeight = -1;
     private int lastFeedPageIndex = 0;
+    private int lastTokuFeedPageIndex = 0;
     private LinearLayout layoutPagination;
 
     public DeviceNav(MainActivity host) {
@@ -66,7 +73,11 @@ public final class DeviceNav {
         View rawScrollSidebar = root.findViewById(R.id.scroll_sidebar_menu);
         scrollSidebarMenu = (rawScrollSidebar instanceof VerticalPagerScrollView)
                 ? (VerticalPagerScrollView) rawScrollSidebar : null;
+        View rawTokuScrollSidebar = root.findViewById(R.id.scroll_toku_sidebar_menu);
+        scrollTokuSidebarMenu = (rawTokuScrollSidebar instanceof VerticalPagerScrollView)
+                ? (VerticalPagerScrollView) rawTokuScrollSidebar : null;
         lastSidebarViewportHeight = -1;
+        lastTokuSidebarViewportHeight = -1;
         if (layoutSideRail != null) {
             View tvLogo = root.findViewById(R.id.tv_app_logo);
             View tvKanji = root.findViewById(R.id.tv_app_logo_kanji);
@@ -97,6 +108,31 @@ public final class DeviceNav {
                 }
             });
         }
+        if (scrollTokuSidebarMenu != null) {
+            scrollTokuSidebarMenu.setPageCount(8);
+            scrollTokuSidebarMenu.setOnPageSnapListener(pageIndex -> {
+                MainActivity.TokusatsuTab[] tabs = {
+                        MainActivity.TokusatsuTab.KAMEN_RIDER, MainActivity.TokusatsuTab.SUPER_SENTAI,
+                        MainActivity.TokusatsuTab.ULTRAMAN, MainActivity.TokusatsuTab.GARO,
+                        MainActivity.TokusatsuTab.MOVIE, MainActivity.TokusatsuTab.OTHER,
+                        MainActivity.TokusatsuTab.RIWAYAT, MainActivity.TokusatsuTab.FAVORIT
+                };
+                if (host != null && pageIndex >= 0 && pageIndex < tabs.length) {
+                    MainActivity.TokusatsuTab targetTab = tabs[pageIndex];
+                    if (targetTab != host.getCurrentTokuTab()) {
+                        HapticHelper.performTick();
+                        host.selectTokusatsuMenuItem(targetTab);
+                    }
+                }
+            });
+            scrollTokuSidebarMenu.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                int h = bottom - top;
+                if (h > 0 && h != lastTokuSidebarViewportHeight && host != null) {
+                    lastTokuSidebarViewportHeight = h;
+                    updateFoldedMenuHighlight(host.getCurrentTab(), true);
+                }
+            });
+        }
         scrimFoldedMenu = root.findViewById(R.id.scrim_folded_menu);
         scrollFoldedMenu = root.findViewById(R.id.scroll_folded_menu);
         layoutFoldedMenu = root.findViewById(R.id.layout_folded_menu);
@@ -104,6 +140,7 @@ public final class DeviceNav {
         ivFabIcon = root.findViewById(R.id.iv_fab_icon);
         layoutBottomNav = root.findViewById(R.id.layout_bottom_nav);
         layoutBottomNavRow = root.findViewById(R.id.layout_bottom_nav_row);
+        layoutTokuBottomNavRow = root.findViewById(R.id.layout_toku_bottom_nav_row);
         viewBottomNavDivider = root.findViewById(R.id.view_bottom_nav_divider);
         navBottomMusim = root.findViewById(R.id.nav_bottom_musim);
         navBottomJadwal = root.findViewById(R.id.nav_bottom_jadwal);
@@ -120,6 +157,21 @@ public final class DeviceNav {
         tvBottomKatalog = root.findViewById(R.id.tv_bottom_katalog);
         tvBottomFavorit = root.findViewById(R.id.tv_bottom_favorit);
         tvBottomMore = root.findViewById(R.id.tv_bottom_more);
+        tokuBottomRider = root.findViewById(R.id.toku_bottom_kamen_rider);
+        tokuBottomSentai = root.findViewById(R.id.toku_bottom_super_sentai);
+        tokuBottomUltra = root.findViewById(R.id.toku_bottom_ultraman);
+        tokuBottomFavorit = root.findViewById(R.id.toku_bottom_favorit);
+        tokuBottomMore = root.findViewById(R.id.toku_bottom_more);
+        ivTokuBottomRider = root.findViewById(R.id.iv_toku_bottom_rider);
+        ivTokuBottomSentai = root.findViewById(R.id.iv_toku_bottom_sentai);
+        ivTokuBottomUltra = root.findViewById(R.id.iv_toku_bottom_ultra);
+        ivTokuBottomFavorit = root.findViewById(R.id.iv_toku_bottom_favorit);
+        ivTokuBottomMore = root.findViewById(R.id.iv_toku_bottom_more);
+        tvTokuBottomRider = root.findViewById(R.id.tv_toku_bottom_rider);
+        tvTokuBottomSentai = root.findViewById(R.id.tv_toku_bottom_sentai);
+        tvTokuBottomUltra = root.findViewById(R.id.tv_toku_bottom_ultra);
+        tvTokuBottomFavorit = root.findViewById(R.id.tv_toku_bottom_favorit);
+        tvTokuBottomMore = root.findViewById(R.id.tv_toku_bottom_more);
         layoutPagination = root.findViewById(R.id.layout_pagination);
         isFoldedMenuOpen = false;
 
@@ -159,6 +211,36 @@ public final class DeviceNav {
                 toggleFoldedMenu();
             });
         }
+        if (tokuBottomRider != null) {
+            tokuBottomRider.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                if (host != null) host.selectTokusatsuMenuItem(MainActivity.TokusatsuTab.KAMEN_RIDER);
+            });
+        }
+        if (tokuBottomSentai != null) {
+            tokuBottomSentai.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                if (host != null) host.selectTokusatsuMenuItem(MainActivity.TokusatsuTab.SUPER_SENTAI);
+            });
+        }
+        if (tokuBottomUltra != null) {
+            tokuBottomUltra.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                if (host != null) host.selectTokusatsuMenuItem(MainActivity.TokusatsuTab.ULTRAMAN);
+            });
+        }
+        if (tokuBottomFavorit != null) {
+            tokuBottomFavorit.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                if (host != null) host.selectTokusatsuMenuItem(MainActivity.TokusatsuTab.FAVORIT);
+            });
+        }
+        if (tokuBottomMore != null) {
+            tokuBottomMore.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                toggleFoldedMenu();
+            });
+        }
 
         if (scrimFoldedMenu != null) {
             scrimFoldedMenu.setOnClickListener(v -> {
@@ -186,20 +268,51 @@ public final class DeviceNav {
     private void syncFoldedMenuItemsVisibility() {
         if (host == null || layoutSideRail != null) return;
         boolean useBottomDock = isUsingBottomDock();
-        View[] menuViews = {
-                host.menuItemMusim, host.menuItemAiring, host.menuItemJadwal, host.menuItemRiwayat,
-                host.menuItemFavorit, host.menuItemKatalog, host.menuItemGenre, host.menuItemSettings
-        };
-        MainActivity.MainTab[] tabs = {
-                MainActivity.MainTab.MUSIM, MainActivity.MainTab.AIRING,
-                MainActivity.MainTab.JADWAL, MainActivity.MainTab.RIWAYAT,
-                MainActivity.MainTab.FAVORIT, MainActivity.MainTab.KATALOG,
-                MainActivity.MainTab.GENRE, MainActivity.MainTab.PENGATURAN
-        };
-        for (int i = 0; i < menuViews.length; i++) {
-            if (menuViews[i] != null) {
-                boolean visible = isTabShownInFoldedMenu(useBottomDock, tabs[i]);
-                menuViews[i].setVisibility(visible ? View.VISIBLE : View.GONE);
+        boolean isToku = host.isTokusatsuMode();
+        if (scrollSidebarMenu != null) {
+            scrollSidebarMenu.setVisibility(isToku ? View.GONE : View.VISIBLE);
+        }
+        if (scrollTokuSidebarMenu != null) {
+            scrollTokuSidebarMenu.setVisibility(isToku ? View.VISIBLE : View.GONE);
+        }
+        if (host.layoutAnimeMenuGroup != null) {
+            host.layoutAnimeMenuGroup.setVisibility(isToku ? View.GONE : View.VISIBLE);
+        }
+        if (host.layoutTokuMenuGroup != null) {
+            host.layoutTokuMenuGroup.setVisibility(isToku ? View.VISIBLE : View.GONE);
+        }
+        if (!isToku) {
+            View[] menuViews = {
+                    host.menuItemMusim, host.menuItemAiring, host.menuItemJadwal, host.menuItemRiwayat,
+                    host.menuItemFavorit, host.menuItemKatalog, host.menuItemGenre, host.menuItemSettings
+            };
+            MainActivity.MainTab[] tabs = {
+                    MainActivity.MainTab.MUSIM, MainActivity.MainTab.AIRING,
+                    MainActivity.MainTab.JADWAL, MainActivity.MainTab.RIWAYAT,
+                    MainActivity.MainTab.FAVORIT, MainActivity.MainTab.KATALOG,
+                    MainActivity.MainTab.GENRE, MainActivity.MainTab.PENGATURAN
+            };
+            for (int i = 0; i < menuViews.length; i++) {
+                if (menuViews[i] != null) {
+                    boolean visible = isTabShownInFoldedMenu(useBottomDock, tabs[i]);
+                    menuViews[i].setVisibility(visible ? View.VISIBLE : View.GONE);
+                }
+            }
+        } else {
+            View[] tokuViews = {
+                    host.tokuMenuKamenRider, host.tokuMenuSuperSentai, host.tokuMenuUltraman,
+                    host.tokuMenuGaro, host.tokuMenuMovie, host.tokuMenuOther,
+                    host.tokuMenuRiwayat, host.tokuMenuFavorit
+            };
+            boolean[] hiddenInDock = {true, true, true, false, false, false, false, true};
+            for (int i = 0; i < tokuViews.length; i++) {
+                if (tokuViews[i] != null) {
+                    boolean visible = !useBottomDock || !hiddenInDock[i];
+                    tokuViews[i].setVisibility(visible ? View.VISIBLE : View.GONE);
+                }
+            }
+            if (host.menuItemSettings != null) {
+                host.menuItemSettings.setVisibility(View.VISIBLE);
             }
         }
     }
@@ -207,8 +320,21 @@ public final class DeviceNav {
     public void updateNavigationChrome() {
         if (host == null) return;
         boolean useBottomDock = isUsingBottomDock();
+        boolean isToku = host.isTokusatsuMode();
+        if (scrollSidebarMenu != null) {
+            scrollSidebarMenu.setVisibility(isToku ? View.GONE : View.VISIBLE);
+        }
+        if (scrollTokuSidebarMenu != null) {
+            scrollTokuSidebarMenu.setVisibility(isToku ? View.VISIBLE : View.GONE);
+        }
         if (layoutBottomNav != null) {
             layoutBottomNav.setVisibility(useBottomDock ? View.VISIBLE : View.GONE);
+        }
+        if (layoutBottomNavRow != null) {
+            layoutBottomNavRow.setVisibility(!isToku ? View.VISIBLE : View.GONE);
+        }
+        if (layoutTokuBottomNavRow != null) {
+            layoutTokuBottomNavRow.setVisibility(isToku ? View.VISIBLE : View.GONE);
         }
         if (fabMenuTrigger != null) {
             fabMenuTrigger.setVisibility((!useBottomDock && layoutSideRail == null) ? View.VISIBLE : View.GONE);
@@ -332,31 +458,40 @@ public final class DeviceNav {
         layoutBottomNav.setClipToPadding(false);
         android.graphics.drawable.Drawable dockBg =
                 id.shisen.app.util.AnimeThemeManager.createBottomDockDrawable(host, layoutMode);
-        if (isCompact && layoutBottomNavRow != null) {
+        LinearLayout activeRow = (host != null && host.isTokusatsuMode() && layoutTokuBottomNavRow != null)
+                ? layoutTokuBottomNavRow : layoutBottomNavRow;
+        LinearLayout inactiveRow = (activeRow == layoutTokuBottomNavRow) ? layoutBottomNavRow : layoutTokuBottomNavRow;
+        if (inactiveRow != null) {
+            inactiveRow.setVisibility(View.GONE);
+        }
+        if (activeRow != null) {
+            activeRow.setVisibility(View.VISIBLE);
+        }
+        if (isCompact && activeRow != null) {
             layoutBottomNav.setClickable(false);
             layoutBottomNav.setFocusable(false);
             layoutBottomNav.setElevation(0f);
             layoutBottomNav.setBackground(null);
-            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(layoutBottomNavRow, dockBg);
-            layoutBottomNavRow.setPadding(Math.round(8f * d), Math.round(4f * d), Math.round(8f * d), Math.round(4f * d));
-            layoutBottomNavRow.setElevation(10f * d);
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(activeRow, dockBg);
+            activeRow.setPadding(Math.round(8f * d), Math.round(4f * d), Math.round(8f * d), Math.round(4f * d));
+            activeRow.setElevation(10f * d);
         } else {
             layoutBottomNav.setClickable(true);
             layoutBottomNav.setFocusable(true);
             layoutBottomNav.setElevation(8f * d);
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(layoutBottomNav, dockBg);
-            if (layoutBottomNavRow != null) {
-                layoutBottomNavRow.setBackground(null);
-                layoutBottomNavRow.setPadding(Math.round(6f * d), Math.round(4f * d), Math.round(6f * d), Math.round(4f * d));
-                layoutBottomNavRow.setElevation(0f);
+            if (activeRow != null) {
+                activeRow.setBackground(null);
+                activeRow.setPadding(Math.round(6f * d), Math.round(4f * d), Math.round(6f * d), Math.round(4f * d));
+                activeRow.setElevation(0f);
             }
         }
-        if (layoutBottomNavRow != null) {
-            ViewGroup.LayoutParams rowLp = layoutBottomNavRow.getLayoutParams();
+        if (activeRow != null) {
+            ViewGroup.LayoutParams rowLp = activeRow.getLayoutParams();
             int targetH = Math.round((isCompact ? 56f : (isShelf ? 60f : 58f)) * d);
             if (rowLp != null && rowLp.height != targetH) {
                 rowLp.height = targetH;
-                layoutBottomNavRow.setLayoutParams(rowLp);
+                activeRow.setLayoutParams(rowLp);
             }
         }
         if (viewBottomNavDivider != null) {
@@ -382,22 +517,47 @@ public final class DeviceNav {
         int inactiveColor = (isAero || isLiquidGlass)
                 ? 0xFFCFE6F7
                 : ContextCompat.getColor(host, R.color.text_frost_subtle);
-        boolean moreTabActive = isFoldedMenuOpen
-                || currentTab == MainActivity.MainTab.AIRING
-                || currentTab == MainActivity.MainTab.RIWAYAT
-                || currentTab == MainActivity.MainTab.GENRE
-                || currentTab == MainActivity.MainTab.PENGATURAN;
-
-        View[] containers = {navBottomMusim, navBottomJadwal, navBottomKatalog, navBottomFavorit, navBottomMore};
-        ImageView[] icons = {ivBottomMusim, ivBottomJadwal, ivBottomKatalog, ivBottomFavorit, ivBottomMore};
-        TextView[] labels = {tvBottomMusim, tvBottomJadwal, tvBottomKatalog, tvBottomFavorit, tvBottomMore};
-        boolean[] active = {
-                currentTab == MainActivity.MainTab.MUSIM && !isFoldedMenuOpen,
-                currentTab == MainActivity.MainTab.JADWAL && !isFoldedMenuOpen,
-                currentTab == MainActivity.MainTab.KATALOG && !isFoldedMenuOpen,
-                currentTab == MainActivity.MainTab.FAVORIT && !isFoldedMenuOpen,
-                moreTabActive
-        };
+        boolean isToku = host.isTokusatsuMode();
+        MainActivity.TokusatsuTab tokuTab = host.getCurrentTokuTab();
+        boolean moreTabActive;
+        View[] containers;
+        ImageView[] icons;
+        TextView[] labels;
+        boolean[] active;
+        if (isToku) {
+            moreTabActive = isFoldedMenuOpen
+                    || tokuTab == MainActivity.TokusatsuTab.GARO
+                    || tokuTab == MainActivity.TokusatsuTab.MOVIE
+                    || tokuTab == MainActivity.TokusatsuTab.OTHER
+                    || tokuTab == MainActivity.TokusatsuTab.RIWAYAT
+                    || tokuTab == MainActivity.TokusatsuTab.PENGATURAN;
+            containers = new View[]{tokuBottomRider, tokuBottomSentai, tokuBottomUltra, tokuBottomFavorit, tokuBottomMore};
+            icons = new ImageView[]{ivTokuBottomRider, ivTokuBottomSentai, ivTokuBottomUltra, ivTokuBottomFavorit, ivTokuBottomMore};
+            labels = new TextView[]{tvTokuBottomRider, tvTokuBottomSentai, tvTokuBottomUltra, tvTokuBottomFavorit, tvTokuBottomMore};
+            active = new boolean[]{
+                    tokuTab == MainActivity.TokusatsuTab.KAMEN_RIDER && !isFoldedMenuOpen,
+                    tokuTab == MainActivity.TokusatsuTab.SUPER_SENTAI && !isFoldedMenuOpen,
+                    tokuTab == MainActivity.TokusatsuTab.ULTRAMAN && !isFoldedMenuOpen,
+                    tokuTab == MainActivity.TokusatsuTab.FAVORIT && !isFoldedMenuOpen,
+                    moreTabActive
+            };
+        } else {
+            moreTabActive = isFoldedMenuOpen
+                    || currentTab == MainActivity.MainTab.AIRING
+                    || currentTab == MainActivity.MainTab.RIWAYAT
+                    || currentTab == MainActivity.MainTab.GENRE
+                    || currentTab == MainActivity.MainTab.PENGATURAN;
+            containers = new View[]{navBottomMusim, navBottomJadwal, navBottomKatalog, navBottomFavorit, navBottomMore};
+            icons = new ImageView[]{ivBottomMusim, ivBottomJadwal, ivBottomKatalog, ivBottomFavorit, ivBottomMore};
+            labels = new TextView[]{tvBottomMusim, tvBottomJadwal, tvBottomKatalog, tvBottomFavorit, tvBottomMore};
+            active = new boolean[]{
+                    currentTab == MainActivity.MainTab.MUSIM && !isFoldedMenuOpen,
+                    currentTab == MainActivity.MainTab.JADWAL && !isFoldedMenuOpen,
+                    currentTab == MainActivity.MainTab.KATALOG && !isFoldedMenuOpen,
+                    currentTab == MainActivity.MainTab.FAVORIT && !isFoldedMenuOpen,
+                    moreTabActive
+            };
+        }
 
         for (int i = 0; i < containers.length; i++) {
             boolean isActive = active[i];
@@ -577,6 +737,11 @@ public final class DeviceNav {
 
     private void updateFoldedMenuHighlight(MainActivity.MainTab currentTab, boolean forceAlign) {
         if (host == null) return;
+        boolean isToku = host.isTokusatsuMode();
+        if (isToku) {
+            updateTokuMenuHighlight(host.getCurrentTokuTab(), forceAlign);
+            return;
+        }
         View[] items = {
                 host.menuItemMusim, host.menuItemAiring, host.menuItemJadwal,
                 host.menuItemRiwayat, host.menuItemFavorit, host.menuItemKatalog, host.menuItemGenre,
@@ -648,6 +813,84 @@ public final class DeviceNav {
             final int targetPage = activePageIndex >= 0 ? activePageIndex : lastFeedPageIndex;
             if (forceAlign || scrollSidebarMenu.getCurrentPage() != targetPage) {
                 scrollSidebarMenu.post(() -> scrollSidebarMenu.snapToPage(targetPage, !forceAlign, false));
+            }
+        }
+    }
+
+    private void updateTokuMenuHighlight(MainActivity.TokusatsuTab currentTokuTab, boolean forceAlign) {
+        if (host == null) return;
+        View[] items = {
+                host.tokuMenuKamenRider, host.tokuMenuSuperSentai, host.tokuMenuUltraman,
+                host.tokuMenuGaro, host.tokuMenuMovie, host.tokuMenuOther,
+                host.tokuMenuRiwayat, host.tokuMenuFavorit, host.menuItemSettings
+        };
+        TextView[] titles = {
+                host.tvTokuMenuKamenRider, host.tvTokuMenuSuperSentai, host.tvTokuMenuUltraman,
+                host.tvTokuMenuGaro, host.tvTokuMenuMovie, host.tvTokuMenuOther,
+                host.tvTokuMenuRiwayat, host.tvTokuMenuFavorit, host.tvMenuSettings
+        };
+        MainActivity.TokusatsuTab[] tabEnums = {
+                MainActivity.TokusatsuTab.KAMEN_RIDER, MainActivity.TokusatsuTab.SUPER_SENTAI,
+                MainActivity.TokusatsuTab.ULTRAMAN, MainActivity.TokusatsuTab.GARO,
+                MainActivity.TokusatsuTab.MOVIE, MainActivity.TokusatsuTab.OTHER,
+                MainActivity.TokusatsuTab.RIWAYAT, MainActivity.TokusatsuTab.FAVORIT,
+                MainActivity.TokusatsuTab.PENGATURAN
+        };
+
+        int activeColor = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
+        int activeTextColor = id.shisen.app.util.AnimeThemeManager.isAeroTheme(host) ? 0xFFF0FAFF : activeColor;
+        int inactiveColor = ContextCompat.getColor(host, R.color.text_frost_bright);
+
+        boolean collapsedSidebar = (layoutSideRail != null && scrollTokuSidebarMenu != null);
+        float d = host.getResources().getDisplayMetrics().density;
+        int scrollH = scrollTokuSidebarMenu != null ? scrollTokuSidebarMenu.getHeight() : 0;
+        int pageH = scrollH > 0 ? scrollH : Math.round(180f * d);
+        int padH = Math.round(4f * d);
+        int padV = Math.round(8f * d);
+        int activePageIndex = -1;
+
+        for (int i = 0; i < items.length; i++) {
+            if (items[i] == null || titles[i] == null) continue;
+            boolean isActive = (tabEnums[i] == currentTokuTab);
+
+            if (collapsedSidebar) {
+                boolean isScrollItem = (items[i] != host.menuItemSettings);
+                if (isScrollItem) {
+                    ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) items[i].getLayoutParams();
+                    if (lp != null && (lp.height != pageH || lp.bottomMargin != 0)) {
+                        lp.height = pageH;
+                        lp.bottomMargin = 0;
+                        items[i].setLayoutParams(lp);
+                    }
+                    items[i].setPadding(padH, padV, padH, padV);
+                    titles[i].setVisibility(View.VISIBLE);
+                    if (titles[i] instanceof VerticalTextView) {
+                        ((VerticalTextView) titles[i]).setVerticalText(true);
+                    }
+                    titles[i].setMaxHeight(Math.max(Math.round(60f * d), pageH - Math.round(24f * d)));
+                    if (isActive) {
+                        activePageIndex = i;
+                        lastTokuFeedPageIndex = i;
+                    }
+                } else {
+                    titles[i].setVisibility(View.GONE);
+                }
+            }
+
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                    items[i],
+                    id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, isActive));
+            if (!collapsedSidebar || items[i] == host.menuItemSettings) {
+                tintMenuIcon(items[i], activeColor, isActive);
+            }
+            titles[i].setTextColor(isActive ? activeTextColor : inactiveColor);
+            titles[i].setTypeface(null, isActive ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        }
+
+        if (collapsedSidebar && scrollTokuSidebarMenu != null && scrollH > 0) {
+            final int targetPage = activePageIndex >= 0 ? activePageIndex : lastTokuFeedPageIndex;
+            if (forceAlign || scrollTokuSidebarMenu.getCurrentPage() != targetPage) {
+                scrollTokuSidebarMenu.post(() -> scrollTokuSidebarMenu.snapToPage(targetPage, !forceAlign, false));
             }
         }
     }

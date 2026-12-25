@@ -2,6 +2,16 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.7-beta.2] - 2026-12-25
+
+### Diperbaiki
+- **Streaming TokusatsuIndo (`TokusatsuIndoClient.java`):**
+  - Menambahkan probing `Range: bytes=0-1023` pada `stream.php` hingga 3x dengan header `Origin`, `Referer`, `Cookie`, dan `User-Agent` yang lengkap untuk menghindari kegagalan pemutaran akibat rotasi token Google Drive yang terkena `HTTP 403` kuota habis.
+  - Menambahkan fallback otomatis ke unduhan langsung Google Drive (`drive.usercontent.google.com/download`) dari `iframeSources` (termasuk parsing form konfirmasi) saat `stream.php` tidak tersedia.
+- **Header Bersih & Menu Khusus Tokusatsu (`MainActivity.java`, `DeviceNav.java`, `DetailActivity.java`, `activity_main.xml`):**
+  - Menghapus tombol toggle mode dari header atas agar tata letak header tetap bersih dan tidak tumpang tindih; memindahkan pengalih mode **Anime / Tokusatsu** ke dalam menu navigasi / sidebar (`menu_item_mode_toggle`).
+  - Memisahkan menu Tokusatsu (`TokusatsuTab`) secara penuh dari tab menu Anime (`MainTab`) agar perpindahan mode dan navigasi kategori Tokusatsu bebas crash di Mobile Portrait/Landscape maupun Android TV.
+
 ## [1.3.7-beta.1] - 2026-12-25
 
 ### Ditambahkan

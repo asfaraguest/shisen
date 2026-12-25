@@ -51,7 +51,11 @@ public class TokusatsuIndoClient {
     private static final Pattern PLAYER_X_URL_PATTERN = Pattern.compile("src=\"(https://player\\.tokusatsuindo\\.com/x/\\?t=[^\"]+)\"");
     private static final Pattern DATA_SRC_PATTERN = Pattern.compile("data-src=\"([^\"]+)\"");
     private static final Pattern PROXY_SOURCES_PATTERN = Pattern.compile("const\\s+proxySources\\s*=\\s*(\\[.*?\\]);", Pattern.DOTALL);
+    private static final Pattern IFRAME_SOURCES_PATTERN = Pattern.compile("const\\s+iframeSources\\s*=\\s*(\\[.*?\\]);", Pattern.DOTALL);
+    private static final Pattern GDRIVE_FILE_ID_PATTERN = Pattern.compile("/file/d/([a-zA-Z0-9_-]+)");
     private static final Pattern STREAM_PHP_PATTERN = Pattern.compile("(https://player\\.tokusatsuindo\\.com/stream\\.php\\?t=[^\"'\\s]+)");
+    private static final Pattern DOWNLOAD_FORM_ACTION_PATTERN = Pattern.compile("<form[^>]*id=\"download-form\"[^>]*action=\"([^\"]+)\"");
+    private static final Pattern HIDDEN_INPUT_PATTERN = Pattern.compile("<input[^>]*type=\"hidden\"[^>]*name=\"([^\"]+)\"[^>]*value=\"([^\"]*)\"");
     private static final Pattern EPISODE_NUM_PATTERN = Pattern.compile("(?i)(?:episode|eps?|ep)\\s*0*(\\d+)");
 
     public interface ListCallback {
@@ -284,19 +288,39 @@ public class TokusatsuIndoClient {
         }
 
         String streamUrl = extractStreamPhpUrl(htmlP);
-        if (streamUrl == null || streamUrl.isEmpty()) {
-            throw new IOException("URL stream.php TokusatsuIndo tidak ditemukan");
+        if (streamUrl != null && !streamUrl.isEmpty()) {
+            // Probe stream.php hingga 3x karena server merotasi token API GDrive yang sebagian bisa kena limit 403
+            Map<String, String> proxyHeaders = new HashMap<>();
+            proxyHeaders.put("Referer", pUrl);
+            proxyHeaders.put("Origin", "https://player.tokusatsuindo.com");
+            proxyHeaders.put("User-Agent", HttpClientProvider.USER_AGENT);
+            if (!sessionCookie.isEmpty()) {
+                proxyHeaders.put("Cookie", sessionCookie);
+            }
+            for (int attempt = 0; attempt < 3; attempt++) {
+                if (probePlayableStream(client, streamUrl, proxyHeaders)) {
+                    StreamSource source = new StreamSource(streamUrl, "HD", "TokusatsuIndo", false);
+                    source.provider = "tokusatsuindo";
+                    source.audioType = "sub";
+                    source.headers.putAll(proxyHeaders);
+                    return source;
+                }
+            }
         }
 
-        StreamSource source = new StreamSource(streamUrl, "HD", "TokusatsuIndo", false);
-        source.provider = "tokusatsuindo";
-        source.audioType = "sub";
-        source.headers.put("Referer", pUrl);
-        source.headers.put("User-Agent", HttpClientProvider.USER_AGENT);
-        if (!sessionCookie.isEmpty()) {
-            source.headers.put("Cookie", sessionCookie);
+        // Fallback: ekstrak URL unduhan langsung Google Drive dari iframeSources bila stream.php terkena kuota 403
+        String gdriveDirectUrl = resolveGdriveIframeFallback(client, htmlP);
+        if (gdriveDirectUrl != null && !gdriveDirectUrl.isEmpty()) {
+            StreamSource source = new StreamSource(gdriveDirectUrl, "HD", "TokusatsuIndo (GDrive)", false);
+            source.provider = "tokusatsuindo";
+            source.audioType = "sub";
+            source.headers.put("Referer", "https://drive.google.com/");
+            source.headers.put("Origin", "https://drive.google.com");
+            source.headers.put("User-Agent", HttpClientProvider.USER_AGENT);
+            return source;
         }
-        return source;
+
+        throw new IOException("Stream TokusatsuIndo gagal: kuota server habis (403) dan fallback Google Drive tidak tersedia");
     }
 
     private static Anime categoryToAnime(JSONObject c, String poster) {
@@ -349,6 +373,88 @@ public class TokusatsuIndoClient {
         }
         Matcher fallback = STREAM_PHP_PATTERN.matcher(htmlP);
         return fallback.find() ? unescapeHtml(fallback.group(1)) : null;
+    }
+
+    private static boolean probePlayableStream(OkHttpClient client, String url, Map<String, String> headers) {
+        Request.Builder rb = new Request.Builder()
+                .url(url)
+                .header("Range", "bytes=0-1023");
+        if (headers != null) {
+            for (Map.Entry<String, String> e : headers.entrySet()) {
+                if (e.getKey() != null && e.getValue() != null && !e.getValue().isEmpty()) {
+                    rb.header(e.getKey(), e.getValue());
+                }
+            }
+        }
+        try (Response resp = client.newCall(rb.build()).execute()) {
+            int code = resp.code();
+            if (code != 200 && code != 206) return false;
+            String ct = resp.header("Content-Type", "");
+            if (ct == null) ct = "";
+            String ctLower = ct.toLowerCase(Locale.US);
+            return ctLower.startsWith("video/") || ctLower.contains("octet-stream") || ctLower.contains("matroska");
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static String resolveGdriveIframeFallback(OkHttpClient client, String htmlP) {
+        Matcher m = IFRAME_SOURCES_PATTERN.matcher(htmlP);
+        if (!m.find()) return null;
+        try {
+            JSONArray arr = new JSONArray(m.group(1));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject item = arr.optJSONObject(i);
+                if (item == null) continue;
+                String iframeUrl = item.optString("url", "").trim();
+                Matcher idMatcher = GDRIVE_FILE_ID_PATTERN.matcher(iframeUrl);
+                if (!idMatcher.find()) continue;
+                String fileId = idMatcher.group(1);
+                String directUrl = tryGdriveUsercontentUrl(client,
+                        "https://drive.usercontent.google.com/download?id=" + fileId + "&export=download&confirm=t");
+                if (directUrl != null) return directUrl;
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private static String tryGdriveUsercontentUrl(OkHttpClient client, String url) {
+        Request req = new Request.Builder()
+                .url(url)
+                .header("User-Agent", HttpClientProvider.USER_AGENT)
+                .header("Range", "bytes=0-1023")
+                .build();
+        try (Response resp = client.newCall(req).execute()) {
+            int code = resp.code();
+            String ct = resp.header("Content-Type", "");
+            String ctLower = ct != null ? ct.toLowerCase(Locale.US) : "";
+            if ((code == 200 || code == 206) && (ctLower.startsWith("video/") || ctLower.contains("octet-stream") || ctLower.contains("matroska"))) {
+                return resp.request().url().toString();
+            }
+            if (code == 200 && ctLower.contains("text/html") && resp.body() != null) {
+                String htmlBody = resp.body().string();
+                Matcher formMatcher = DOWNLOAD_FORM_ACTION_PATTERN.matcher(htmlBody);
+                if (formMatcher.find()) {
+                    String action = unescapeHtml(formMatcher.group(1));
+                    StringBuilder sb = new StringBuilder(action);
+                    sb.append(action.contains("?") ? "&" : "?");
+                    Matcher inputMatcher = HIDDEN_INPUT_PATTERN.matcher(htmlBody);
+                    boolean first = true;
+                    while (inputMatcher.find()) {
+                        if (!first) sb.append('&');
+                        first = false;
+                        sb.append(URLEncoder.encode(inputMatcher.group(1), "UTF-8"))
+                                .append('=')
+                                .append(URLEncoder.encode(unescapeHtml(inputMatcher.group(2)), "UTF-8"));
+                    }
+                    String confirmedUrl = sb.toString();
+                    if (probePlayableStream(client, confirmedUrl, null)) {
+                        return confirmedUrl;
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
     }
 
     private static String extractFeaturedImage(JSONObject post) {

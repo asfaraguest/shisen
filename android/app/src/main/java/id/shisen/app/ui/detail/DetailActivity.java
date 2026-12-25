@@ -1367,7 +1367,8 @@ public class DetailActivity extends AppCompatActivity {
 
     private void loadAccurateEpisodes() {
         if (isTokusatsuAnime()) {
-            List<Episode> cachedToku = FeedCache.getInstance(this).getCachedEpisodes(anime.slug);
+            List<Episode> cachedToku = (anime.slug != null && !anime.slug.isEmpty())
+                    ? FeedCache.getInstance(this).getCachedEpisodes(anime.slug) : null;
             if (cachedToku != null && !cachedToku.isEmpty()) {
                 anime.airedEpisodesCount = Math.max(anime.airedEpisodesCount, cachedToku.size());
                 setupEpisodeData(cachedToku);
@@ -1383,7 +1384,7 @@ public class DetailActivity extends AppCompatActivity {
                         if (isFinishing() || isDestroyed()) return;
                         if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
                         List<Episode> list = episodes != null ? episodes : new ArrayList<>();
-                        if (!list.isEmpty()) {
+                        if (!list.isEmpty() && anime.slug != null && !anime.slug.isEmpty()) {
                             FeedCache.getInstance(DetailActivity.this).saveEpisodeList(anime.slug, list);
                             anime.airedEpisodesCount = Math.max(anime.airedEpisodesCount, list.size());
                         }

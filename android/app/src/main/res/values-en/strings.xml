@@ -33,6 +33,8 @@
     <!-- Mode Tokusatsu -->
     <string name="mode_anime">ANIME</string>
     <string name="mode_tokusatsu">TOKU</string>
+    <string name="mode_switch_to_tokusatsu">Mode: Tokusatsu</string>
+    <string name="mode_switch_to_anime">Mode: Anime</string>
     <string name="toku_kamen_rider">Kamen Rider</string>
     <string name="toku_super_sentai">Super Sentai</string>
     <string name="toku_ultraman">Ultraman</string>
