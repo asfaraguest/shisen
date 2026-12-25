@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.3.7-beta.3] - 2026-12-25
+
+### Diperbarui
+- **Resolusi Thumbnail 100% & Kecepatan Muat Tokusatsu (`TokusatsuIndoClient.java`, `MainActivity.java`, `ImageLoader.java`):**
+  - Menambahkan parallel poster fetch (`ExecutorService` 8-thread) untuk kategori seri yang tidak tercakup batch 100-post terbaru (seperti `Kamen Rider Amazon`, `Amazons`, `Black RX`, dan fallback `featured_media` kosong pada `Ultraman Zero`), disertai `POSTER_CACHE` persisten (`toku_poster_map_v1`) dan normalisasi URL `https://`.
+  - Menambahkan in-memory TTL cache 10 menit (`SERIES_CACHE`, `EPISODE_CACHE`), payload minimal WP REST API (`_fields`), `OkHttpClient` cepat, serta ekstraksi seluruh kandidat `proxySources` di `TokusatsuIndoClient`.
+  - Menginvalidasi cache lama `feed_toku_*` via prefix `feed_toku_v2_*`, menambahkan preload paralel sub-tab Tokusatsu di latar belakang (`preloadTokusatsuTabsIfNeeded()`), mereset tag `ImageView` pada URL kosong di `ImageLoader`, dan memperbarui teks kapsul pencarian (`tv_search_capsule`) menjadi `"Cari tokusatsu..."` saat mode Tokusatsu aktif.
+
 ## [1.3.7-beta.2] - 2026-12-25
 
 ### Diperbaiki

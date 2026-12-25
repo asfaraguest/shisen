@@ -10,4 +10,6 @@
     <item name="btn_split_prev_page" type="id" />
     <item name="tv_split_page_indicator" type="id" />
     <item name="btn_split_next_page" type="id" />
+    <!-- ID opsional teks kapsul pencarian mobile portrait; tidak dipakai pada TV/Lanskap -->
+    <item name="tv_search_capsule" type="id" />
 </resources>

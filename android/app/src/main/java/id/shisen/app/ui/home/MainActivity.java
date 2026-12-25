@@ -103,6 +103,7 @@ public class MainActivity extends AppCompatActivity {
     private TokusatsuTab currentTokuTab = TokusatsuTab.KAMEN_RIDER;
     private ProgressBar pbLoading;
     private LinearLayout btnSearchTrigger;
+    private TextView tvSearchCapsule;
     private int currentHeaderTopInset = 0;
 
     private LinearLayout layoutTopSearchFluid;
@@ -821,6 +822,7 @@ public class MainActivity extends AppCompatActivity {
         isTokusatsuMode = AppSettings.isTokusatsuMode(this);
         pbLoading = findViewById(R.id.pb_header_loading);
         btnSearchTrigger = findViewById(R.id.btn_search_trigger);
+        tvSearchCapsule = findViewById(R.id.tv_search_capsule);
         View btnSurpriseTrigger = findViewById(R.id.btn_surprise_trigger);
         if (btnSurpriseTrigger != null) {
             btnSurpriseTrigger.setOnClickListener(v -> {
@@ -1495,6 +1497,9 @@ public class MainActivity extends AppCompatActivity {
         }
         if (etSearch != null) {
             etSearch.setHint(isTokusatsuMode ? R.string.toku_search_hint : R.string.search_hint);
+        }
+        if (tvSearchCapsule != null) {
+            tvSearchCapsule.setText(isTokusatsuMode ? R.string.toku_search_capsule : R.string.search_capsule);
         }
         if (layoutAnimeMenuGroup != null) {
             layoutAnimeMenuGroup.setVisibility(isTokusatsuMode ? View.GONE : View.VISIBLE);
@@ -2479,14 +2484,14 @@ public class MainActivity extends AppCompatActivity {
         String safeSuffix = "_safe" + (AppSettings.isSafeMode(this) ? 1 : 0);
         String searchQuery = etSearch.getText().toString().trim();
         if (!searchQuery.isEmpty()) {
-            return (isTokusatsuMode ? "feed_toku_search_" : "feed_search_")
+            return (isTokusatsuMode ? "feed_toku_v2_search_" : "feed_search_")
                     + searchQuery.toLowerCase(Locale.US).trim() + "_p" + page + safeSuffix;
         }
         if (isTokusatsuMode) {
             if (currentTokuTab == TokusatsuTab.RIWAYAT || currentTokuTab == TokusatsuTab.FAVORIT || currentTokuTab == TokusatsuTab.PENGATURAN) {
                 return null;
             }
-            return "feed_toku_" + getTokusatsuFranchiseForTab() + "_p" + page;
+            return "feed_toku_v2_" + getTokusatsuFranchiseForTab() + "_p" + page;
         }
         if (currentTab == MainTab.MUSIM) {
             return "feed_musim_p" + page + safeSuffix;
@@ -2567,6 +2572,7 @@ public class MainActivity extends AppCompatActivity {
                 boolean needsRevalidate = swipeRefresh.isRefreshing() || FeedCache.isRevalidationNeeded(cached);
                 if (!needsRevalidate) {
                     swipeRefresh.setRefreshing(false);
+                    if (isTokusatsuMode) preloadTokusatsuTabsIfNeeded();
                     return;
                 }
                 dispatchCurrentTabFeed(reqSeq, cacheKey, true);
@@ -2581,6 +2587,7 @@ public class MainActivity extends AppCompatActivity {
                     boolean needsRevalidate = isRefresh || FeedCache.isRevalidationNeeded(diskPayload);
                     if (!needsRevalidate) {
                         setLoading(false);
+                        if (isTokusatsuMode) preloadTokusatsuTabsIfNeeded();
                         return;
                     }
                     dispatchCurrentTabFeed(reqSeq, cacheKey, true);
@@ -2608,6 +2615,45 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private boolean tokuTabsPreloaded = false;
+
+    private void preloadTokusatsuTabsIfNeeded() {
+        if (tokuTabsPreloaded || isFinishing() || isDestroyed()) return;
+        tokuTabsPreloaded = true;
+        final int activeFranchise = getTokusatsuFranchiseForTab();
+        final int[] franchises = {
+                TokusatsuIndoClient.FRANCHISE_KAMEN_RIDER,
+                TokusatsuIndoClient.FRANCHISE_SUPER_SENTAI,
+                TokusatsuIndoClient.FRANCHISE_ULTRAMAN,
+                TokusatsuIndoClient.FRANCHISE_GARO,
+                TokusatsuIndoClient.FRANCHISE_MOVIE,
+                TokusatsuIndoClient.FRANCHISE_OTHER
+        };
+        final FeedCache cache = FeedCache.getInstance(this);
+        for (final int fId : franchises) {
+            if (fId == activeFranchise) continue;
+            final String key = "feed_toku_v2_" + fId + "_p1";
+            cache.getDiskAsync(key, payload -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (payload != null && !payload.items.isEmpty() && !FeedCache.isRevalidationNeeded(payload)) {
+                    return;
+                }
+                TokusatsuIndoClient.getSeriesByFranchise(fId, 1, new TokusatsuIndoClient.ListCallback() {
+                    @Override
+                    public void onSuccess(List<Anime> result) {
+                        if (result != null && !result.isEmpty()) {
+                            cache.put(key, result, false, result.size());
+                        }
+                    }
+
+                    @Override
+                    public void onError(Throwable t) {
+                    }
+                });
+            });
+        }
+    }
+
     private void dispatchTokusatsuFeed(int reqSeq, String cacheKey, boolean hasStaleData) {
         layoutContextualBar.setVisibility(View.GONE);
         hideAllPaginationChrome();
@@ -2621,6 +2667,7 @@ public class MainActivity extends AppCompatActivity {
                 displayResults(reqSeq, result != null ? result : new ArrayList<>(),
                         getString(R.string.empty_no_data_title), getString(R.string.empty_no_data_desc),
                         100, false, hasStaleData);
+                mainHandler.post(() -> preloadTokusatsuTabsIfNeeded());
             }
 
             @Override
@@ -2810,7 +2857,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        final String cacheKey = (isTokusatsuMode ? "feed_toku_search_" : "feed_search_")
+        final String cacheKey = (isTokusatsuMode ? "feed_toku_v2_search_" : "feed_search_")
                 + query.toLowerCase(Locale.US).trim() + "_p" + page
                 + "_safe" + (AppSettings.isSafeMode(this) ? 1 : 0);
         FeedCache.CachePayload cached = FeedCache.getInstance(this).getMemoryImmediate(cacheKey);
