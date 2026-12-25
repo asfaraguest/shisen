@@ -123,7 +123,7 @@ public class TokuplayClient {
     /** Dekripsi string Opener Tokuplay (OpenSSL Salted__ AES-256-CBC, MD5 EVP_BytesToKey). */
     public static String decryptOpener(String cipherText) throws Exception {
         if (cipherText == null || cipherText.length() < 12) {
-            throw new IllegalArgumentException("Cipher Tokuplay tidak valid");
+            throw new IllegalArgumentException("Cipher Tokusatsu tidak valid");
         }
         String normalized = cipherText.startsWith("U2FsdGVkX1")
                 ? cipherText
@@ -335,7 +335,7 @@ public class TokuplayClient {
         if (callback == null) return;
         String postId = extractPostId(postIdOrSlug);
         if (postId.isEmpty()) {
-            callback.onError(new IllegalArgumentException("Post ID Tokuplay tidak valid"));
+            callback.onError(new IllegalArgumentException("Post ID Tokusatsu tidak valid"));
             return;
         }
         TimedEpisodes mem = EPISODE_CACHE.get(postId);
@@ -363,7 +363,7 @@ public class TokuplayClient {
     public static List<Episode> getEpisodesSync(Context context, String postIdOrSlug) throws IOException {
         String postId = extractPostId(postIdOrSlug);
         if (postId.isEmpty()) {
-            throw new IOException("Post ID Tokuplay kosong");
+            throw new IOException("Post ID Tokusatsu kosong");
         }
         TimedEpisodes mem = EPISODE_CACHE.get(postId);
         if (mem != null && mem.isFresh()) {
@@ -376,18 +376,18 @@ public class TokuplayClient {
             JSONObject root = new JSONObject(body);
             JSONObject entry = root.optJSONObject("entry");
             if (entry == null) {
-                throw new IOException("Entry Tokuplay tidak ditemukan");
+                throw new IOException("Entry Tokusatsu tidak ditemukan");
             }
             List<Episode> eps = parseEpisodesFromEntry(entry, postId);
             if (eps.isEmpty()) {
-                throw new IOException("Daftar episode Tokuplay kosong");
+                throw new IOException("Daftar episode Tokusatsu kosong");
             }
             cacheEpisodes(context, postId, eps);
             return eps;
         } catch (IOException io) {
             throw io;
         } catch (Throwable t) {
-            throw new IOException("Gagal parse episode Tokuplay: " + t.getMessage(), t);
+            throw new IOException("Gagal parse episode Tokusatsu: " + t.getMessage(), t);
         }
     }
 
@@ -408,13 +408,13 @@ public class TokuplayClient {
 
     public static StreamSource resolveStreamSync(Episode episode) throws IOException {
         if (episode == null || episode.epId == null || episode.epId.trim().isEmpty()) {
-            throw new IOException("Data server episode Tokuplay kosong");
+            throw new IOException("Data server episode Tokusatsu kosong");
         }
         JSONArray servers;
         try {
             servers = new JSONArray(episode.epId);
         } catch (Throwable t) {
-            throw new IOException("Format server Tokuplay tidak valid", t);
+            throw new IOException("Format server Tokusatsu tidak valid", t);
         }
 
         // Prioritaskan server "11" (@mpd) lalu "77" (@storage), kemudian server lain
@@ -456,11 +456,11 @@ public class TokuplayClient {
         }
 
         if (primaryUrl == null) {
-            throw new IOException("Stream Tokuplay gagal diresolve: " + lastErr);
+            throw new IOException("Stream Tokusatsu gagal diresolve: " + lastErr);
         }
 
         boolean isHls = primaryUrl.contains(".m3u8");
-        StreamSource ss = new StreamSource(primaryUrl, primaryQuality, "Tokuplay", isHls);
+        StreamSource ss = new StreamSource(primaryUrl, primaryQuality, "Tokusatsu", isHls);
         ss.provider = "tokuplay";
         ss.audioType = "sub";
         ss.qualityUrls.putAll(qualityUrls);
@@ -538,7 +538,7 @@ public class TokuplayClient {
             }
             return list;
         } catch (Throwable t) {
-            throw new IOException("Gagal parse feed Tokuplay: " + t.getMessage(), t);
+            throw new IOException("Gagal parse feed Tokusatsu: " + t.getMessage(), t);
         }
     }
 

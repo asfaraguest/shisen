@@ -5,7 +5,7 @@ Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Se
 ## [1.4.0] - 2026-12-25
 
 ### Ditambahkan & Diperbarui
-- **Mode Tokusatsu via Tokuplay (`TokuplayClient.java`, `StreamResolver.java`, `AppSettings.java`):**
+- **Mode Tokusatsu (`TokuplayClient.java`, `StreamResolver.java`, `AppSettings.java`):**
   - Menambahkan Mode Tokusatsu penuh berbasis `TokuplayClient` (pure Java, dekripsi OpenSSL AES-256-CBC `decryptOpener`, bootstrap dinamis `apktokuplay.blogspot.com`, katalog berpaginasi, filter kategori franchise, pencarian, episode/movie, serta resolusi stream `dash.tokuplay.xyz` & `@storage:` dengan cache in-memory + `FeedCache`).
   - Switcher mode `Anime` / `Tokusatsu` terisolasi pada menu navigasi Mobile Portrait, Mobile Landscape, dan Android TV (aman navigasi D-Pad TV tanpa trap fokus) beserta string trilingual (`id`/`en`/`ja`).
   - Dukungan detail & pemutar Tokusatsu (`DetailActivity.java`, `PlayerActivity.java`) dengan `Referer: https://tokuplay.xyz/`, bypass `AniSkipClient`, dan dukungan softsub / hardsub Sub Indo.
