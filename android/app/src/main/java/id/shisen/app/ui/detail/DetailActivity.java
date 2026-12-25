@@ -43,7 +43,6 @@ import id.shisen.app.data.service.HiAnimeClient;
 import id.shisen.app.data.service.MiruroClient;
 import id.shisen.app.data.service.OtakudesuScraper;
 import id.shisen.app.data.service.StreamResolver;
-import id.shisen.app.data.service.TokusatsuIndoClient;
 import id.shisen.app.data.subtitle.GtxTranslator;
 import id.shisen.app.ui.adapter.AnimeAdapter;
 import id.shisen.app.ui.adapter.EpisodeAdapter;
@@ -1360,50 +1359,7 @@ public class DetailActivity extends AppCompatActivity {
         return startEp + " - " + endEp;
     }
 
-    private boolean isTokusatsuAnime() {
-        return anime != null && ("TOKUSATSU".equalsIgnoreCase(anime.format)
-                || (anime.slug != null && anime.slug.startsWith("tokusatsu:")));
-    }
-
     private void loadAccurateEpisodes() {
-        if (isTokusatsuAnime()) {
-            List<Episode> cachedToku = (anime.slug != null && !anime.slug.isEmpty())
-                    ? FeedCache.getInstance(this).getCachedEpisodes(anime.slug) : null;
-            if (cachedToku != null && !cachedToku.isEmpty()) {
-                anime.airedEpisodesCount = Math.max(anime.airedEpisodesCount, cachedToku.size());
-                setupEpisodeData(cachedToku);
-                if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
-                triggerAutoPlayIfPending();
-                return;
-            }
-            if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.VISIBLE);
-            TokusatsuIndoClient.getEpisodes(anime, new TokusatsuIndoClient.EpisodeCallback() {
-                @Override
-                public void onSuccess(List<Episode> episodes) {
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
-                        List<Episode> list = episodes != null ? episodes : new ArrayList<>();
-                        if (!list.isEmpty() && anime.slug != null && !anime.slug.isEmpty()) {
-                            FeedCache.getInstance(DetailActivity.this).saveEpisodeList(anime.slug, list);
-                            anime.airedEpisodesCount = Math.max(anime.airedEpisodesCount, list.size());
-                        }
-                        setupEpisodeData(list);
-                        triggerAutoPlayIfPending();
-                    });
-                }
-
-                @Override
-                public void onError(Throwable t) {
-                    runOnUiThread(() -> {
-                        if (isFinishing() || isDestroyed()) return;
-                        if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
-                        setupEpisodeData(new ArrayList<>());
-                    });
-                }
-            });
-            return;
-        }
         FeedCache.syncAiringProgress(anime);
         boolean isReleasing = "RELEASING".equalsIgnoreCase(anime.status) || "AIRING".equalsIgnoreCase(anime.status);
         boolean isNotYetReleased = "NOT_YET_RELEASED".equalsIgnoreCase(anime.status) ||
@@ -1782,7 +1738,6 @@ public class DetailActivity extends AppCompatActivity {
     }
 
     private void loadRelations() {
-        if (isTokusatsuAnime()) return;
         AniListClient.RelationsResult cachedRel = FeedCache.getInstance(this).getCachedRelations(anime.id);
         if (cachedRel != null) {
             applyRelationsResult(cachedRel);
@@ -1862,7 +1817,6 @@ public class DetailActivity extends AppCompatActivity {
         Intent intent = new Intent(this, PlayerActivity.class);
         if (anime != null) {
             intent.putExtra("slug", anime.slug);
-            intent.putExtra("isTokusatsu", isTokusatsuAnime());
         }
         intent.putExtra("selectedIndex", targetIndex);
         intent.putExtra("startedInLandscape",

@@ -101,12 +101,6 @@ public class StreamResolver {
             return;
         }
 
-        if ("tokusatsuindo".equalsIgnoreCase(episode.provider)
-                || (anime.slug != null && anime.slug.startsWith("tokusatsu:"))) {
-            TokusatsuIndoClient.resolveStream(episode, callback);
-            return;
-        }
-
         if ("archive".equalsIgnoreCase(preferredServer)
                 || (("miruro".equalsIgnoreCase(preferredServer) || "hianime".equalsIgnoreCase(preferredServer) || preferredServer == null)
                     && InternetArchiveClient.shouldPreferRawArchiveOverAggregator(anime))) {

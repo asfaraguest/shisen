@@ -30,20 +30,6 @@
     <string name="menu_genre">ジャンル</string>
     <string name="menu_settings">設定</string>
 
-    <!-- Mode Tokusatsu -->
-    <string name="mode_anime">ANIME</string>
-    <string name="mode_tokusatsu">特撮</string>
-    <string name="mode_switch_to_tokusatsu">モード: 特撮</string>
-    <string name="mode_switch_to_anime">モード: アニメ</string>
-    <string name="toku_kamen_rider">仮面ライダー</string>
-    <string name="toku_super_sentai">スーパー戦隊</string>
-    <string name="toku_ultraman">ウルトラマン</string>
-    <string name="toku_garo">牙狼</string>
-    <string name="toku_movie">劇場版</string>
-    <string name="toku_other">その他</string>
-    <string name="toku_search_capsule">特撮を検索...</string>
-    <string name="toku_search_hint">特撮のタイトルを検索...</string>
-
     <!-- Search -->
     <string name="search_capsule">アニメを検索...</string>
     <string name="search_hint">アニメのタイトルを検索...</string>

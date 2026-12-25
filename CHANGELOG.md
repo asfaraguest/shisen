@@ -2,32 +2,6 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
-## [1.3.7-beta.3] - 2026-12-25
-
-### Diperbarui
-- **Resolusi Thumbnail 100% & Kecepatan Muat Tokusatsu (`TokusatsuIndoClient.java`, `MainActivity.java`, `ImageLoader.java`):**
-  - Menambahkan parallel poster fetch (`ExecutorService` 8-thread) untuk kategori seri yang tidak tercakup batch 100-post terbaru (seperti `Kamen Rider Amazon`, `Amazons`, `Black RX`, dan fallback `featured_media` kosong pada `Ultraman Zero`), disertai `POSTER_CACHE` persisten (`toku_poster_map_v1`) dan normalisasi URL `https://`.
-  - Menambahkan in-memory TTL cache 10 menit (`SERIES_CACHE`, `EPISODE_CACHE`), payload minimal WP REST API (`_fields`), `OkHttpClient` cepat, serta ekstraksi seluruh kandidat `proxySources` di `TokusatsuIndoClient`.
-  - Menginvalidasi cache lama `feed_toku_*` via prefix `feed_toku_v2_*`, menambahkan preload paralel sub-tab Tokusatsu di latar belakang (`preloadTokusatsuTabsIfNeeded()`), mereset tag `ImageView` pada URL kosong di `ImageLoader`, dan memperbarui teks kapsul pencarian (`tv_search_capsule`) menjadi `"Cari tokusatsu..."` saat mode Tokusatsu aktif.
-
-## [1.3.7-beta.2] - 2026-12-25
-
-### Diperbaiki
-- **Streaming TokusatsuIndo (`TokusatsuIndoClient.java`):**
-  - Menambahkan probing `Range: bytes=0-1023` pada `stream.php` hingga 3x dengan header `Origin`, `Referer`, `Cookie`, dan `User-Agent` yang lengkap untuk menghindari kegagalan pemutaran akibat rotasi token Google Drive yang terkena `HTTP 403` kuota habis.
-  - Menambahkan fallback otomatis ke unduhan langsung Google Drive (`drive.usercontent.google.com/download`) dari `iframeSources` (termasuk parsing form konfirmasi) saat `stream.php` tidak tersedia.
-- **Header Bersih & Menu Khusus Tokusatsu (`MainActivity.java`, `DeviceNav.java`, `DetailActivity.java`, `activity_main.xml`):**
-  - Menghapus tombol toggle mode dari header atas agar tata letak header tetap bersih dan tidak tumpang tindih; memindahkan pengalih mode **Anime / Tokusatsu** ke dalam menu navigasi / sidebar (`menu_item_mode_toggle`).
-  - Memisahkan menu Tokusatsu (`TokusatsuTab`) secara penuh dari tab menu Anime (`MainTab`) agar perpindahan mode dan navigasi kategori Tokusatsu bebas crash di Mobile Portrait/Landscape maupun Android TV.
-
-## [1.3.7-beta.1] - 2026-12-25
-
-### Ditambahkan
-- **Mode Tokusatsu (Beta) (`TokusatsuIndoClient.java`, `MainActivity.java`, `DetailActivity.java`, `PlayerActivity.java`, `StreamResolver.java`, `AppSettings.java`):**
-  - Menambahkan toggle mode **ANIME / TOKU** (`btn_mode_toggle`) pada header Mobile Portrait/Landscape dan Android TV (disimpan via `AppSettings.setTokusatsuMode`).
-  - Integrasi sumber konten `tokusatsuindo.com` (Kamen Rider, Super Sentai, Ultraman, Garo, Movie, Lainnya) beserta pencarian dan resolver stream 3-hop (`StreamResolver` → `TokusatsuIndoClient`).
-  - Melewati fetch AniList Relations, AniSkip, dan SmartSub/auto-subtitle saat memutar konten Tokusatsu (hardsub ID bawaan).
-
 ## [1.3.6] - 2026-12-25
 
 ### Diperbarui

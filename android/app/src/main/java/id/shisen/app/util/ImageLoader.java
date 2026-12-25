@@ -74,7 +74,6 @@ public class ImageLoader {
     public static void load(String url, ImageView imageView, int reqWidth, int reqHeight) {
         if (imageView == null) return;
         if (url == null || url.trim().isEmpty()) {
-            imageView.setTag(null);
             imageView.setImageDrawable(null);
             return;
         }

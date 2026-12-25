@@ -45,7 +45,6 @@ public final class DeviceNav {
                 root.findViewById(R.id.tv_menu_surprise),
                 root.findViewById(R.id.tv_menu_downloads),
                 root.findViewById(R.id.tv_menu_search),
-                host.tvMenuModeToggle,
                 host.tvMenuMusim,
                 host.tvMenuAiring,
                 host.tvMenuJadwal,
@@ -53,14 +52,6 @@ public final class DeviceNav {
                 host.tvMenuFavorit,
                 host.tvMenuKatalog,
                 host.tvMenuGenre,
-                host.tvTokuMenuKamenRider,
-                host.tvTokuMenuSuperSentai,
-                host.tvTokuMenuUltraman,
-                host.tvTokuMenuGaro,
-                host.tvTokuMenuMovie,
-                host.tvTokuMenuOther,
-                host.tvTokuMenuRiwayat,
-                host.tvTokuMenuFavorit,
                 root.findViewById(R.id.tv_menu_settings)
         };
 
@@ -68,7 +59,6 @@ public final class DeviceNav {
                 host.findViewById(R.id.btn_surprise_trigger),
                 host.findViewById(R.id.btn_downloads_trigger),
                 host.findViewById(R.id.btn_search_trigger),
-                host.menuItemModeToggle,
                 host.menuItemMusim,
                 host.menuItemAiring,
                 host.menuItemJadwal,
@@ -76,14 +66,6 @@ public final class DeviceNav {
                 host.menuItemFavorit,
                 host.menuItemKatalog,
                 host.menuItemGenre,
-                host.tokuMenuKamenRider,
-                host.tokuMenuSuperSentai,
-                host.tokuMenuUltraman,
-                host.tokuMenuGaro,
-                host.tokuMenuMovie,
-                host.tokuMenuOther,
-                host.tokuMenuRiwayat,
-                host.tokuMenuFavorit,
                 host.menuItemSettings
         };
 
@@ -256,7 +238,7 @@ public final class DeviceNav {
     public void applyTheme() {
         if (host == null) return;
         int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
-        int[] actionIds = {R.id.btn_surprise_trigger, R.id.btn_downloads_trigger, R.id.btn_search_trigger, R.id.menu_item_mode_toggle};
+        int[] actionIds = {R.id.btn_surprise_trigger, R.id.btn_downloads_trigger, R.id.btn_search_trigger};
         for (int btnId : actionIds) {
             View actionBtn = host.findViewById(btnId);
             if (actionBtn != null) {
@@ -298,43 +280,6 @@ public final class DeviceNav {
 
     private void updateTvRailHighlight(MainActivity.MainTab currentTab) {
         if (host == null) return;
-        int activeColor = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
-        int inactiveTextColor = ContextCompat.getColor(host, R.color.text_frost_bright);
-        int inactiveIconColor = ContextCompat.getColor(host, R.color.text_frost_subtle);
-
-        if (host.isTokusatsuMode()) {
-            MainActivity.TokusatsuTab currentTokuTab = host.getCurrentTokuTab();
-            View[] items = {
-                    host.tokuMenuKamenRider, host.tokuMenuSuperSentai, host.tokuMenuUltraman,
-                    host.tokuMenuGaro, host.tokuMenuMovie, host.tokuMenuOther,
-                    host.tokuMenuRiwayat, host.tokuMenuFavorit, host.menuItemSettings
-            };
-            TextView[] titles = {
-                    host.tvTokuMenuKamenRider, host.tvTokuMenuSuperSentai, host.tvTokuMenuUltraman,
-                    host.tvTokuMenuGaro, host.tvTokuMenuMovie, host.tvTokuMenuOther,
-                    host.tvTokuMenuRiwayat, host.tvTokuMenuFavorit, host.tvMenuSettings
-            };
-            MainActivity.TokusatsuTab[] tabEnums = {
-                    MainActivity.TokusatsuTab.KAMEN_RIDER, MainActivity.TokusatsuTab.SUPER_SENTAI,
-                    MainActivity.TokusatsuTab.ULTRAMAN, MainActivity.TokusatsuTab.GARO,
-                    MainActivity.TokusatsuTab.MOVIE, MainActivity.TokusatsuTab.OTHER,
-                    MainActivity.TokusatsuTab.RIWAYAT, MainActivity.TokusatsuTab.FAVORIT,
-                    MainActivity.TokusatsuTab.PENGATURAN
-            };
-            for (int i = 0; i < items.length; i++) {
-                if (items[i] == null || titles[i] == null) continue;
-                boolean isActive = (tabEnums[i] == currentTokuTab);
-                id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
-                        items[i],
-                        id.shisen.app.util.AnimeThemeManager.createTvFocusDrawable(host, true));
-                items[i].setSelected(isActive);
-                tintRailIcon(items[i], isActive ? activeColor : inactiveIconColor);
-                titles[i].setTextColor(isActive ? activeColor : inactiveTextColor);
-                titles[i].setTypeface(null, isActive ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            }
-            return;
-        }
-
         View[] items = {
                 host.menuItemMusim, host.menuItemAiring, host.menuItemJadwal,
                 host.menuItemRiwayat, host.menuItemFavorit, host.menuItemKatalog, host.menuItemGenre,
@@ -350,6 +295,10 @@ public final class DeviceNav {
                 MainActivity.MainTab.RIWAYAT, MainActivity.MainTab.FAVORIT, MainActivity.MainTab.KATALOG, MainActivity.MainTab.GENRE,
                 MainActivity.MainTab.PENGATURAN
         };
+
+        int activeColor = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
+        int inactiveTextColor = ContextCompat.getColor(host, R.color.text_frost_bright);
+        int inactiveIconColor = ContextCompat.getColor(host, R.color.text_frost_subtle);
 
         for (int i = 0; i < items.length; i++) {
             if (items[i] == null || titles[i] == null) continue;
@@ -392,22 +341,6 @@ public final class DeviceNav {
 
     public View getActiveRailItem() {
         if (host == null) return null;
-        if (host.isTokusatsuMode()) {
-            MainActivity.TokusatsuTab tTab = host.getCurrentTokuTab();
-            if (tTab == null) return host.tokuMenuKamenRider;
-            switch (tTab) {
-                case SUPER_SENTAI: return host.tokuMenuSuperSentai;
-                case ULTRAMAN: return host.tokuMenuUltraman;
-                case GARO: return host.tokuMenuGaro;
-                case MOVIE: return host.tokuMenuMovie;
-                case OTHER: return host.tokuMenuOther;
-                case RIWAYAT: return host.tokuMenuRiwayat;
-                case FAVORIT: return host.tokuMenuFavorit;
-                case PENGATURAN: return host.menuItemSettings;
-                case KAMEN_RIDER:
-                default: return host.tokuMenuKamenRider;
-            }
-        }
         MainActivity.MainTab tab = host.getCurrentTab();
         if (tab == null) return host.menuItemMusim;
 
