@@ -620,4 +620,11 @@
     <string name="player_sync_toast_applied">自動同期: %1$s</string>
     <string name="player_sync_toast_rescan_waiting">音声ダイアログを収集中 (%1$ds)…</string>
     <string name="player_sync_toast_rescan_no_match">一致する会話がまだ不足しています (r=%1$.2f)</string>
+    <string name="mode_anime">アニメ</string>
+    <string name="mode_tokusatsu">特撮</string>
+    <string name="toku_menu_catalog">特撮カタログ</string>
+    <string name="toku_search_hint">特撮を検索...</string>
+    <string name="toku_badge_catalog">特撮</string>
+    <string name="error_load_tokusatsu">特撮カタログの読み込みに失敗</string>
+    <string name="player_sub_hardsub_id">インドネシア語字幕 (ハードサブ)</string>
 </resources>

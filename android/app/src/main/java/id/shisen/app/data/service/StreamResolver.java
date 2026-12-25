@@ -101,6 +101,21 @@ public class StreamResolver {
             return;
         }
 
+        if ("tokuplay".equalsIgnoreCase(episode.provider) || "tokuplay".equalsIgnoreCase(preferredServer)) {
+            TokuplayClient.resolveStream(episode, new TokuplayClient.Callback<StreamSource>() {
+                @Override
+                public void onSuccess(StreamSource result) {
+                    callback.onSuccess(result);
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    callback.onError(t);
+                }
+            });
+            return;
+        }
+
         if ("archive".equalsIgnoreCase(preferredServer)
                 || (("miruro".equalsIgnoreCase(preferredServer) || "hianime".equalsIgnoreCase(preferredServer) || preferredServer == null)
                     && InternetArchiveClient.shouldPreferRawArchiveOverAggregator(anime))) {

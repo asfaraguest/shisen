@@ -2712,6 +2712,11 @@ public class PlayerActivity extends AppCompatActivity {
                 || "raw".equalsIgnoreCase(currentStreamSource.audioType));
     }
 
+    private boolean isTokuplaySource(StreamSource source) {
+        return (source != null && "tokuplay".equalsIgnoreCase(source.provider))
+                || (anime != null && anime.slug != null && anime.slug.startsWith("tokuplay:"));
+    }
+
     /** Mengembalikan file subtitle lokal {aiFile, idFile, enFile} untuk episode offline. */
     private java.io.File[] resolveOfflineSubtitleFiles(String slug, int epNumber, String dbSubtitlePath) {
         java.io.File aiFile = null;
@@ -2826,6 +2831,33 @@ public class PlayerActivity extends AppCompatActivity {
 
     private void loadDefaultSubtitle(List<SubtitleTrack> subtitles, String title, int episodeNumber) {
         if (!isActivityRunning || subtitleManager == null) return;
+        // Tokuplay sudah Sub Indo hardsub; bypass SmartSub paksa dan hanya muat softsub jika tersedia
+        if (isTokuplaySource(currentStreamSource)) {
+            if (subtitles != null && !subtitles.isEmpty()) {
+                SubtitleTrack chosen = subtitles.get(0);
+                for (SubtitleTrack st : subtitles) {
+                    if (st != null && st.lang != null && ("id".equalsIgnoreCase(st.lang)
+                            || st.lang.toLowerCase(Locale.US).contains("indo"))) {
+                        chosen = st;
+                        break;
+                    }
+                }
+                subtitleManager.setSubEnabled(true);
+                subtitleManager.setMode(chosen.lang != null ? chosen.lang : "id", "raw");
+                subtitleManager.loadRawTrack(chosen.url, chosen.label, chosen.lang, chosen.referer);
+                return;
+            }
+            subtitleManager.setSubEnabled(false);
+            if (btnPortraitSub != null) {
+                btnPortraitSub.setText(R.string.player_sub_off_short);
+                btnPortraitSub.setAlpha(0.6f);
+            }
+            if (tvSubStatus != null) {
+                tvSubStatus.setText(R.string.player_sub_hardsub_id);
+            }
+            enforceExoSubButtonReady();
+            return;
+        }
         boolean isMovie = isCurrentAnimeMovie();
         boolean isRaw = isCurrentRawProvider();
         subtitleManager.setMovieContext(isMovie);
@@ -2896,9 +2928,12 @@ public class PlayerActivity extends AppCompatActivity {
             }
         } catch (Exception ignored) {}
 
+        boolean isTokuplay = isTokuplaySource(source);
         String referer = headers.get("Referer");
         if ((referer == null || referer.isEmpty()) && source != null && source.url != null) {
-            referer = NetworkConfig.resolveAppropriateReferer(host, source.provider, source.url);
+            referer = isTokuplay
+                    ? "https://tokuplay.xyz/"
+                    : NetworkConfig.resolveAppropriateReferer(host, source.provider, source.url);
             headers.put("Referer", referer);
         }
         boolean isMiruroSource = source != null && source.provider != null
@@ -3014,8 +3049,8 @@ public class PlayerActivity extends AppCompatActivity {
             audioSyncEngine.setMaskedIntervals(currentSkipTimes);
         }
 
-        // Fetch AniSkip only when streaming online
-        if (!isOfflinePlayback && anime != null && anime.idMal > 0 && ep != null) {
+        // Fetch AniSkip only when streaming anime online (bypass untuk Tokuplay)
+        if (!isOfflinePlayback && !isTokuplaySource(source) && anime != null && anime.idMal > 0 && ep != null) {
             AniSkipClient.getSkipTimes(anime.idMal, ep.number, 1420, new AniSkipClient.Callback() {
                 @Override
                 public void onSuccess(AniSkipClient.SkipResult result) {

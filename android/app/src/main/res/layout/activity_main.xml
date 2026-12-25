@@ -630,6 +630,47 @@
             android:orientation="vertical"
             android:gravity="end">
 
+        <!-- Switcher Mode Anime / Tokusatsu di dalam menu navigasi -->
+        <LinearLayout
+            android:id="@+id/layout_mode_switcher"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:orientation="horizontal"
+            android:padding="3dp"
+            android:background="@drawable/bg_folded_menu_pill">
+
+            <TextView
+                android:id="@+id/btn_mode_anime"
+                android:layout_width="0dp"
+                android:layout_height="32dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/mode_anime"
+                android:textColor="@color/text_frost_bright"
+                android:textSize="11.5sp"
+                android:fontFamily="sans-serif-bold"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/btn_mode_tokusatsu"
+                android:layout_width="0dp"
+                android:layout_height="32dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/mode_tokusatsu"
+                android:textColor="@color/text_frost_subtle"
+                android:textSize="11.5sp"
+                android:fontFamily="sans-serif-bold"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
+
         <!-- 1. Musim Ini / Beranda -->
         <LinearLayout
             android:id="@+id/menu_item_musim"

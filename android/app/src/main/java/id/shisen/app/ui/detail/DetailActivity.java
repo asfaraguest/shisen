@@ -43,6 +43,7 @@ import id.shisen.app.data.service.HiAnimeClient;
 import id.shisen.app.data.service.MiruroClient;
 import id.shisen.app.data.service.OtakudesuScraper;
 import id.shisen.app.data.service.StreamResolver;
+import id.shisen.app.data.service.TokuplayClient;
 import id.shisen.app.data.subtitle.GtxTranslator;
 import id.shisen.app.ui.adapter.AnimeAdapter;
 import id.shisen.app.ui.adapter.EpisodeAdapter;
@@ -1408,6 +1409,11 @@ public class DetailActivity extends AppCompatActivity {
             setupEpisodeData(cachedEps);
             if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
 
+            if (isTokuplay()) {
+                triggerAutoPlayIfPending();
+                return;
+            }
+
             // Jika anime tamat (FINISHED) dan memiliki epId Miruro valid -> skip scraping 100%!
             if ("FINISHED".equalsIgnoreCase(anime.status) && hasMiruroEpIds && cachedEps.size() >= safeAiredCount) {
                 triggerAutoPlayIfPending();
@@ -1420,6 +1426,31 @@ public class DetailActivity extends AppCompatActivity {
                 triggerAutoPlayIfPending();
                 return;
             }
+        }
+
+        if (isTokuplay()) {
+            if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.VISIBLE);
+            TokuplayClient.getEpisodes(this, anime.slug, new TokuplayClient.Callback<List<Episode>>() {
+                @Override
+                public void onSuccess(List<Episode> episodes) {
+                    if (episodes != null && !episodes.isEmpty()) {
+                        applyLoadedEpisodes(null, episodes);
+                    } else {
+                        mainHandler.post(() -> {
+                            if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
+                        });
+                    }
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    mainHandler.post(() -> {
+                        if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
+                        Toast.makeText(DetailActivity.this, R.string.error_load_tokusatsu, Toast.LENGTH_SHORT).show();
+                    });
+                }
+            });
+            return;
         }
 
         if (!hasCachedEps) {
@@ -1687,6 +1718,10 @@ public class DetailActivity extends AppCompatActivity {
         if (!episodeList.isEmpty()) {
             startPlaybackAtLastOrFirst();
         }
+    }
+
+    private boolean isTokuplay() {
+        return anime != null && anime.slug != null && anime.slug.startsWith("tokuplay:");
     }
 
     private void applyLoadedEpisodes(String matchedSlug, List<Episode> filtered) {

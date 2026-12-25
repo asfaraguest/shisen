@@ -92,6 +92,30 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- Switcher Mode Anime / Tokusatsu di Sidebar Landscape -->
+        <LinearLayout
+            android:id="@+id/btn_mode_switcher"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_search_capsule"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:id="@+id/tv_mode_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="AN"
+                android:textColor="@color/accent_glacial"
+                android:textSize="11sp"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="0.06"
+                android:singleLine="true" />
+        </LinearLayout>
+
         <!-- Vertical Sidebar Full-Page Paging Menu -->
         <id.shisen.app.ui.VerticalPagerScrollView
             android:id="@+id/scroll_sidebar_menu"

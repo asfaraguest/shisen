@@ -620,4 +620,11 @@
     <string name="player_sync_toast_applied">Auto-Sync: %1$s</string>
     <string name="player_sync_toast_rescan_waiting">Mengumpulkan dialog suara (%1$ds)…</string>
     <string name="player_sync_toast_rescan_no_match">Belum cukup dialog cocok (r=%1$.2f)</string>
+    <string name="mode_anime">Anime</string>
+    <string name="mode_tokusatsu">Tokusatsu</string>
+    <string name="toku_menu_catalog">Katalog Toku</string>
+    <string name="toku_search_hint">Cari tokusatsu...</string>
+    <string name="toku_badge_catalog">TOKUSATSU</string>
+    <string name="error_load_tokusatsu">Gagal memuat katalog Tokusatsu</string>
+    <string name="player_sub_hardsub_id">Sub Indo (Hardsub)</string>
 </resources>

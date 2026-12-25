@@ -26,6 +26,8 @@ public final class DeviceNav {
     private View layoutTvSideRail;
     private View[] railLabels;
     private View railDividerSettings;
+    private View btnModeSwitcher;
+    private TextView tvMenuModeSwitch;
     private boolean isRailExpanded = false;
     private ValueAnimator railWidthAnimator;
 
@@ -38,6 +40,11 @@ public final class DeviceNav {
 
         layoutTvSideRail = root.findViewById(R.id.layout_tv_side_rail);
         railDividerSettings = root.findViewById(R.id.rail_divider_settings);
+        btnModeSwitcher = root.findViewById(R.id.btn_mode_switcher);
+        tvMenuModeSwitch = root.findViewById(R.id.tv_menu_mode_switch);
+        if (btnModeSwitcher != null) {
+            btnModeSwitcher.setOnClickListener(v -> host.toggleTokusatsuMode());
+        }
 
         railLabels = new View[]{
                 root.findViewById(R.id.tv_app_logo),
@@ -45,6 +52,7 @@ public final class DeviceNav {
                 root.findViewById(R.id.tv_menu_surprise),
                 root.findViewById(R.id.tv_menu_downloads),
                 root.findViewById(R.id.tv_menu_search),
+                tvMenuModeSwitch,
                 host.tvMenuMusim,
                 host.tvMenuAiring,
                 host.tvMenuJadwal,
@@ -59,6 +67,7 @@ public final class DeviceNav {
                 host.findViewById(R.id.btn_surprise_trigger),
                 host.findViewById(R.id.btn_downloads_trigger),
                 host.findViewById(R.id.btn_search_trigger),
+                btnModeSwitcher,
                 host.menuItemMusim,
                 host.menuItemAiring,
                 host.menuItemJadwal,
@@ -238,7 +247,7 @@ public final class DeviceNav {
     public void applyTheme() {
         if (host == null) return;
         int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
-        int[] actionIds = {R.id.btn_surprise_trigger, R.id.btn_downloads_trigger, R.id.btn_search_trigger};
+        int[] actionIds = {R.id.btn_surprise_trigger, R.id.btn_downloads_trigger, R.id.btn_search_trigger, R.id.btn_mode_switcher};
         for (int btnId : actionIds) {
             View actionBtn = host.findViewById(btnId);
             if (actionBtn != null) {
@@ -300,9 +309,20 @@ public final class DeviceNav {
         int inactiveTextColor = ContextCompat.getColor(host, R.color.text_frost_bright);
         int inactiveIconColor = ContextCompat.getColor(host, R.color.text_frost_subtle);
 
+        boolean isToku = host.isTokusatsuMode();
+        MainActivity.TokuTab tokuTab = host.getCurrentTokuTab();
+
         for (int i = 0; i < items.length; i++) {
             if (items[i] == null || titles[i] == null) continue;
-            boolean isActive = (tabEnums[i] == currentTab);
+            boolean isActive;
+            if (isToku) {
+                isActive = (tokuTab == MainActivity.TokuTab.RIWAYAT && tabEnums[i] == MainActivity.MainTab.RIWAYAT)
+                        || (tokuTab == MainActivity.TokuTab.FAVORIT && tabEnums[i] == MainActivity.MainTab.FAVORIT)
+                        || (tokuTab == MainActivity.TokuTab.KATALOG && tabEnums[i] == MainActivity.MainTab.KATALOG)
+                        || (tokuTab == MainActivity.TokuTab.PENGATURAN && tabEnums[i] == MainActivity.MainTab.PENGATURAN);
+            } else {
+                isActive = (tabEnums[i] == currentTab);
+            }
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                     items[i],
                     id.shisen.app.util.AnimeThemeManager.createTvFocusDrawable(host, true));
@@ -341,6 +361,16 @@ public final class DeviceNav {
 
     public View getActiveRailItem() {
         if (host == null) return null;
+        if (host.isTokusatsuMode()) {
+            switch (host.getCurrentTokuTab()) {
+                case RIWAYAT: return host.menuItemRiwayat;
+                case FAVORIT: return host.menuItemFavorit;
+                case PENGATURAN: return host.menuItemSettings;
+                case KATALOG:
+                default:
+                    return host.menuItemKatalog;
+            }
+        }
         MainActivity.MainTab tab = host.getCurrentTab();
         if (tab == null) return host.menuItemMusim;
 
@@ -366,7 +396,18 @@ public final class DeviceNav {
     }
 
     /** Android TV selalu memakai Original Rail/Grid tanpa variasi layout Mobile. */
-    public void updateNavigationChrome() {}
+    public void updateNavigationChrome() {
+        if (host == null) return;
+        boolean isToku = host.isTokusatsuMode();
+        int animeOnlyVis = isToku ? View.GONE : View.VISIBLE;
+        if (host.menuItemMusim != null) host.menuItemMusim.setVisibility(animeOnlyVis);
+        if (host.menuItemAiring != null) host.menuItemAiring.setVisibility(animeOnlyVis);
+        if (host.menuItemJadwal != null) host.menuItemJadwal.setVisibility(animeOnlyVis);
+        if (host.menuItemGenre != null) host.menuItemGenre.setVisibility(animeOnlyVis);
+        if (tvMenuModeSwitch != null) {
+            tvMenuModeSwitch.setText(isToku ? R.string.mode_tokusatsu : R.string.mode_anime);
+        }
+    }
 
     public boolean isUsingBottomDock() {
         return false;

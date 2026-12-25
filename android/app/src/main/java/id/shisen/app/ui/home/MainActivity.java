@@ -63,6 +63,7 @@ import id.shisen.app.util.AppSettings;
 import id.shisen.app.data.model.Anime;
 import id.shisen.app.data.service.AniListClient;
 import id.shisen.app.data.service.HiAnimeClient;
+import id.shisen.app.data.service.TokuplayClient;
 import id.shisen.app.data.service.MiruroClient;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -82,6 +83,10 @@ public class MainActivity extends AppCompatActivity {
 
     public enum MainTab {
         MUSIM, AIRING, JADWAL, RIWAYAT, FAVORIT, KATALOG, GENRE, PENGATURAN
+    }
+
+    public enum TokuTab {
+        KATALOG, RIWAYAT, FAVORIT, PENGATURAN
     }
 
     // Root Layout & Theme Support
@@ -161,15 +166,27 @@ public class MainActivity extends AppCompatActivity {
     private TextView btnSplitNextPage;
 
     private MainTab currentTab = MainTab.MUSIM;
+    private boolean isTokusatsuMode = false;
+    private TokuTab currentTokuTab = TokuTab.KATALOG;
+    private String selectedTokuCategory = "Semua";
+    private final List<String> tokuCategories = new ArrayList<>(TokuplayClient.DEFAULT_CATEGORIES);
     private boolean isSearchExpanded = false;
     private boolean focusGridOnNextLoad = false;
+
+    public boolean isTokusatsuMode() {
+        return isTokusatsuMode;
+    }
+
+    public TokuTab getCurrentTokuTab() {
+        return currentTokuTab;
+    }
 
     public boolean isSearchExpanded() {
         return isSearchExpanded;
     }
 
     public boolean focusFirstGridItem() {
-        if (currentTab == MainTab.PENGATURAN) {
+        if (isTokusatsuMode ? (currentTokuTab == TokuTab.PENGATURAN) : (currentTab == MainTab.PENGATURAN)) {
             if (settingsViewController != null) {
                 settingsViewController.focusFirstItem();
                 return true;
@@ -348,20 +365,39 @@ public class MainActivity extends AppCompatActivity {
         // Bersihkan entri cache lama (> 14 hari) di latar belakang
         FeedCache.getInstance(this).cleanupOldCache();
 
+        isTokusatsuMode = AppSettings.isTokusatsuMode(this);
         MainTab targetTab = MainTab.MUSIM;
+        TokuTab targetTokuTab = TokuTab.KATALOG;
         if (savedInstanceState != null) {
+            isTokusatsuMode = savedInstanceState.getBoolean("saved_toku_mode", isTokusatsuMode);
             String tabName = savedInstanceState.getString("saved_tab");
             if (tabName != null) {
                 try {
                     targetTab = MainTab.valueOf(tabName);
                 } catch (Exception ignored) {}
             }
+            String tokuTabName = savedInstanceState.getString("saved_toku_tab");
+            if (tokuTabName != null) {
+                try {
+                    targetTokuTab = TokuTab.valueOf(tokuTabName);
+                } catch (Exception ignored) {}
+            }
+            String savedCat = savedInstanceState.getString("saved_toku_cat");
+            if (savedCat != null && !savedCat.isEmpty()) {
+                selectedTokuCategory = savedCat;
+            }
             currentPage = savedInstanceState.getInt("saved_page", 1);
         }
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
             focusGridOnNextLoad = true;
         }
-        selectTab(targetTab);
+        updateModeUI();
+        if (isTokusatsuMode) {
+            refreshTokuCategoriesAsync();
+            selectTokuTab(targetTokuTab);
+        } else {
+            selectTab(targetTab);
+        }
 
         // Logger performa DEBUG-ONLY: reportFullyDrawn resmi + log cold start sekali
         getWindow().getDecorView().post(() -> {
@@ -376,9 +412,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+        outState.putBoolean("saved_toku_mode", isTokusatsuMode);
         if (currentTab != null) {
             outState.putString("saved_tab", currentTab.name());
         }
+        if (currentTokuTab != null) {
+            outState.putString("saved_toku_tab", currentTokuTab.name());
+        }
+        outState.putString("saved_toku_cat", selectedTokuCategory);
         outState.putInt("saved_page", currentPage);
     }
 
@@ -388,7 +429,9 @@ public class MainActivity extends AppCompatActivity {
         if (lastAppliedThemeVersion != AnimeThemeManager.getThemeVersion()) {
             applyCurrentTheme();
         }
-        if (currentTab == MainTab.RIWAYAT || currentTab == MainTab.FAVORIT) {
+        if (isTokusatsuMode
+                ? (currentTokuTab == TokuTab.RIWAYAT || currentTokuTab == TokuTab.FAVORIT)
+                : (currentTab == MainTab.RIWAYAT || currentTab == MainTab.FAVORIT)) {
             loadCurrentFeed();
         }
         if (id.shisen.app.ui.player.PlayerKeys.isTv() && getCurrentFocus() == null && rvGrid != null) {
@@ -1257,7 +1300,7 @@ public class MainActivity extends AppCompatActivity {
         // 3. Contextual Action Button (Riwayat: Hapus Semua, Katalog: Reset Filter, Genre: Pilih Genre)
         btnClearHistoryAll.setOnClickListener(v -> {
             HapticHelper.performClick(v);
-            if (currentTab == MainTab.RIWAYAT) {
+            if (isTokusatsuMode ? (currentTokuTab == TokuTab.RIWAYAT) : (currentTab == MainTab.RIWAYAT)) {
                 AlertDialog dialog = new AlertDialog.Builder(this)
                         .setTitle(R.string.dialog_clear_history_title)
                         .setMessage(R.string.dialog_clear_history_msg)
@@ -1329,7 +1372,100 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    public void toggleTokusatsuMode() {
+        setTokusatsuMode(!isTokusatsuMode);
+    }
+
+    public void setTokusatsuMode(boolean enabled) {
+        if (isTokusatsuMode == enabled) return;
+        isTokusatsuMode = enabled;
+        AppSettings.setTokusatsuMode(this, enabled);
+        currentPage = 1;
+        if (isSearchExpanded || (etSearch != null && etSearch.getText().length() > 0)) {
+            collapseSearchInternal(false);
+        }
+        if (enabled) {
+            currentTokuTab = TokuTab.KATALOG;
+            selectedTokuCategory = "Semua";
+            refreshTokuCategoriesAsync();
+            updateModeUI();
+            selectTokuTab(TokuTab.KATALOG);
+        } else {
+            currentTab = MainTab.MUSIM;
+            updateModeUI();
+            selectTab(MainTab.MUSIM);
+        }
+    }
+
+    private void refreshTokuCategoriesAsync() {
+        TokuplayClient.getCategories(this, new TokuplayClient.Callback<List<String>>() {
+            @Override
+            public void onSuccess(List<String> result) {
+                if (result == null || result.isEmpty()) return;
+                mainHandler.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    tokuCategories.clear();
+                    tokuCategories.addAll(result);
+                    if (isTokusatsuMode && currentTokuTab == TokuTab.KATALOG) {
+                        updateSubFilterUI(selectedTokuCategory);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(Throwable t) {}
+        });
+    }
+
+    private void updateModeUI() {
+        if (etSearch != null) {
+            etSearch.setHint(isTokusatsuMode ? R.string.toku_search_hint : R.string.menu_search);
+        }
+        if (tvMenuKatalog != null) {
+            tvMenuKatalog.setText(isTokusatsuMode ? R.string.toku_menu_catalog : R.string.menu_catalog);
+        }
+        View btnSurprise = findViewById(R.id.btn_surprise_trigger);
+        if (btnSurprise != null) {
+            btnSurprise.setVisibility(isTokusatsuMode ? View.GONE : View.VISIBLE);
+        }
+        if (deviceNav != null) {
+            deviceNav.updateNavigationChrome();
+            deviceNav.onTabChanged(currentTab);
+        }
+    }
+
+    public void selectTokuTab(TokuTab tab) {
+        if (tab == null) tab = TokuTab.KATALOG;
+        currentTokuTab = tab;
+        currentPage = 1;
+        if (isSearchExpanded || (etSearch != null && etSearch.getText().length() > 0)) {
+            collapseSearchInternal(false);
+        }
+        updateTabsUI();
+        updateSubFilterUI();
+        loadCurrentFeed();
+    }
+
     public void selectMenuItem(MainTab tab) {
+        if (isTokusatsuMode) {
+            switch (tab) {
+                case RIWAYAT:
+                    selectTokuTab(TokuTab.RIWAYAT);
+                    break;
+                case FAVORIT:
+                    selectTokuTab(TokuTab.FAVORIT);
+                    break;
+                case PENGATURAN:
+                    selectTokuTab(TokuTab.PENGATURAN);
+                    break;
+                case KATALOG:
+                    selectTokuTab(TokuTab.KATALOG);
+                    break;
+                default:
+                    break;
+            }
+            return;
+        }
         if (tab == MainTab.GENRE) {
             if (deviceNav != null) {
                 deviceNav.handleBackPressed();
@@ -1377,15 +1513,27 @@ public class MainActivity extends AppCompatActivity {
         }
         if (tvCurrentMenuBadge != null) {
             String badge = "";
-            switch (currentTab) {
-                case MUSIM: badge = getString(R.string.badge_this_season); break;
-                case AIRING: badge = getString(R.string.badge_airing); break;
-                case JADWAL: badge = getString(R.string.badge_schedule); break;
-                case RIWAYAT: badge = getString(R.string.badge_history); break;
-                case FAVORIT: badge = getString(R.string.badge_favorites); break;
-                case KATALOG: badge = getString(R.string.badge_catalog); break;
-                case GENRE: badge = getString(R.string.badge_genre); break;
-                case PENGATURAN: badge = getString(R.string.menu_settings); break;
+            if (isTokusatsuMode) {
+                switch (currentTokuTab) {
+                    case RIWAYAT: badge = getString(R.string.badge_history); break;
+                    case FAVORIT: badge = getString(R.string.badge_favorites); break;
+                    case PENGATURAN: badge = getString(R.string.menu_settings); break;
+                    case KATALOG:
+                    default:
+                        badge = getString(R.string.toku_badge_catalog);
+                        break;
+                }
+            } else {
+                switch (currentTab) {
+                    case MUSIM: badge = getString(R.string.badge_this_season); break;
+                    case AIRING: badge = getString(R.string.badge_airing); break;
+                    case JADWAL: badge = getString(R.string.badge_schedule); break;
+                    case RIWAYAT: badge = getString(R.string.badge_history); break;
+                    case FAVORIT: badge = getString(R.string.badge_favorites); break;
+                    case KATALOG: badge = getString(R.string.badge_catalog); break;
+                    case GENRE: badge = getString(R.string.badge_genre); break;
+                    case PENGATURAN: badge = getString(R.string.menu_settings); break;
+                }
             }
             tvCurrentMenuBadge.setText(badge);
         }
@@ -1470,6 +1618,38 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateSubFilterUI(Object focusChipTag) {
         layoutSubChips.removeAllViews();
+
+        if (isTokusatsuMode) {
+            if (currentTokuTab == TokuTab.KATALOG) {
+                layoutContextualBar.setVisibility(View.GONE);
+                scrollSubFilters.setVisibility(View.VISIBLE);
+                for (String cat : tokuCategories) {
+                    boolean isSelected = cat.equalsIgnoreCase(selectedTokuCategory);
+                    TextView chip = createSubFilterChip(cat, isSelected);
+                    chip.setTag(cat);
+                    chip.setOnClickListener(v -> {
+                        HapticHelper.performClick(v);
+                        selectedTokuCategory = cat;
+                        currentPage = 1;
+                        updateSubFilterUI(cat);
+                        loadCurrentFeed();
+                    });
+                    layoutSubChips.addView(chip);
+                }
+            } else {
+                scrollSubFilters.setVisibility(View.GONE);
+            }
+            if (focusChipTag != null && id.shisen.app.ui.player.PlayerKeys.isTv()) {
+                for (int i = 0; i < layoutSubChips.getChildCount(); i++) {
+                    View c = layoutSubChips.getChildAt(i);
+                    if (focusChipTag.equals(c.getTag())) {
+                        c.requestFocus();
+                        break;
+                    }
+                }
+            }
+            return;
+        }
 
         if (currentTab == MainTab.AIRING) {
             layoutContextualBar.setVisibility(View.GONE);
@@ -2283,6 +2463,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String getCacheKeyForPage(int page) {
+        if (isTokusatsuMode) {
+            // TokuplayClient mengelola cache memory + FeedCache sendiri
+            return null;
+        }
         String safeSuffix = "_safe" + (AppSettings.isSafeMode(this) ? 1 : 0);
         String searchQuery = etSearch.getText().toString().trim();
         if (!searchQuery.isEmpty()) {
@@ -2338,7 +2522,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadCurrentFeed() {
         final int reqSeq = ++feedLoadSeq;
-        if (currentTab == MainTab.PENGATURAN) {
+        boolean isSettings = isTokusatsuMode ? (currentTokuTab == TokuTab.PENGATURAN) : (currentTab == MainTab.PENGATURAN);
+        if (isSettings) {
             setLoading(false);
             if (swipeRefresh != null) swipeRefresh.setVisibility(View.GONE);
             hideAllPaginationChrome();
@@ -2397,6 +2582,41 @@ public class MainActivity extends AppCompatActivity {
 
     private void dispatchCurrentTabFeed(int reqSeq, String cacheKey, boolean hasStaleData) {
         if (reqSeq != feedLoadSeq) return;
+        if (isTokusatsuMode) {
+            if (currentTokuTab == TokuTab.RIWAYAT) {
+                loadHistoryFeed(reqSeq);
+                return;
+            }
+            if (currentTokuTab == TokuTab.FAVORIT) {
+                loadFavoritesFeed(reqSeq);
+                return;
+            }
+            layoutContextualBar.setVisibility(View.GONE);
+            TokuplayClient.getCatalog(this, selectedTokuCategory, currentPage, new TokuplayClient.Callback<List<Anime>>() {
+                @Override
+                public void onSuccess(List<Anime> items) {
+                    boolean hasNext = items != null && items.size() >= 150;
+                    mainHandler.post(() -> {
+                        if (reqSeq != feedLoadSeq || !isTokusatsuMode || currentTokuTab != TokuTab.KATALOG) return;
+                        setLoading(false);
+                        if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
+                        renderFeedList(items != null ? items : new ArrayList<>(), hasNext, 150);
+                    });
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    mainHandler.post(() -> {
+                        if (reqSeq != feedLoadSeq || !isTokusatsuMode || currentTokuTab != TokuTab.KATALOG) return;
+                        setLoading(false);
+                        if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
+                        Toast.makeText(MainActivity.this, R.string.error_load_tokusatsu, Toast.LENGTH_SHORT).show();
+                        renderFeedList(new ArrayList<>(), false, 150);
+                    });
+                }
+            });
+            return;
+        }
         if (currentTab == MainTab.MUSIM) {
             layoutContextualBar.setVisibility(View.GONE);
             if (currentPage == 1) {
@@ -2592,6 +2812,33 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 displayResults(reqSeq, new ArrayList<>(), getString(R.string.empty_safemode_title), getString(R.string.empty_safemode_desc), 40, false, false);
             }
+            return;
+        }
+
+        if (isTokusatsuMode) {
+            setLoading(true);
+            TokuplayClient.search(this, query, new TokuplayClient.Callback<List<Anime>>() {
+                @Override
+                public void onSuccess(List<Anime> items) {
+                    mainHandler.post(() -> {
+                        if (reqSeq != feedLoadSeq || !isTokusatsuMode) return;
+                        setLoading(false);
+                        if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
+                        renderFeedList(items != null ? items : new ArrayList<>(), false, 150);
+                    });
+                }
+
+                @Override
+                public void onError(Throwable t) {
+                    mainHandler.post(() -> {
+                        if (reqSeq != feedLoadSeq || !isTokusatsuMode) return;
+                        setLoading(false);
+                        if (swipeRefresh != null) swipeRefresh.setRefreshing(false);
+                        Toast.makeText(MainActivity.this, R.string.error_search_failed, Toast.LENGTH_SHORT).show();
+                        renderFeedList(new ArrayList<>(), false, 150);
+                    });
+                }
+            });
             return;
         }
 
@@ -2910,7 +3157,58 @@ public class MainActivity extends AppCompatActivity {
         };
     }
 
+    private void loadHistoryFeed(int reqSeq) {
+        new Thread(() -> {
+            List<Anime> history = MenatapDatabase.getInstance(this).getHistoryList();
+            FeedCache.getInstance(this).hydrateAnimeList(history);
+            int total = history.size();
+            int pageSize = 40;
+            int fromIndex = (currentPage - 1) * pageSize;
+            List<Anime> pagedList = new ArrayList<>();
+            if (fromIndex < total) {
+                int toIndex = Math.min(fromIndex + pageSize, total);
+                pagedList = history.subList(fromIndex, toIndex);
+            }
+            final List<Anime> finalPagedList = pagedList;
+            mainHandler.post(() -> {
+                if (reqSeq != feedLoadSeq) return;
+                if (isTokusatsuMode ? (currentTokuTab != TokuTab.RIWAYAT) : (currentTab != MainTab.RIWAYAT)) return;
+                layoutContextualBar.setVisibility(View.VISIBLE);
+                tvContextualTitle.setText(getString(R.string.label_history_title, total));
+                btnClearHistoryAll.setVisibility(history.isEmpty() ? View.GONE : View.VISIBLE);
+            });
+            boolean hasNextPage = (fromIndex + pageSize) < total;
+            displayResults(reqSeq, finalPagedList, getString(R.string.label_empty_history_title), getString(R.string.label_empty_history_desc), pageSize, hasNextPage, false);
+        }).start();
+    }
+
+    private void loadFavoritesFeed(int reqSeq) {
+        new Thread(() -> {
+            List<Anime> bookmarks = MenatapDatabase.getInstance(this).getBookmarkList();
+            FeedCache.getInstance(this).hydrateAnimeList(bookmarks);
+            int total = bookmarks.size();
+            int pageSize = 40;
+            int fromIndex = (currentPage - 1) * pageSize;
+            List<Anime> pagedList = new ArrayList<>();
+            if (fromIndex < total) {
+                int toIndex = Math.min(fromIndex + pageSize, total);
+                pagedList = bookmarks.subList(fromIndex, toIndex);
+            }
+            final List<Anime> finalPagedList = pagedList;
+            mainHandler.post(() -> {
+                if (reqSeq != feedLoadSeq) return;
+                if (isTokusatsuMode ? (currentTokuTab != TokuTab.FAVORIT) : (currentTab != MainTab.FAVORIT)) return;
+                layoutContextualBar.setVisibility(View.VISIBLE);
+                tvContextualTitle.setText(getString(R.string.label_favorites_title, total));
+                btnClearHistoryAll.setVisibility(View.GONE);
+            });
+            boolean hasNextPage = (fromIndex + pageSize) < total;
+            displayResults(reqSeq, finalPagedList, getString(R.string.label_empty_favorites_title), getString(R.string.label_empty_favorites_desc), pageSize, hasNextPage, false);
+        }).start();
+    }
+
     private boolean shouldShowHero() {
+        if (isTokusatsuMode) return false;
         boolean isShowcase = !id.shisen.app.ui.player.PlayerKeys.isTv()
                 && AppSettings.LAYOUT_SHELF.equals(AppSettings.getUiLayoutMode(this));
         boolean tabAllowed = currentTab == MainTab.MUSIM
@@ -2920,6 +3218,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private View getActiveNavView() {
+        if (isTokusatsuMode) {
+            switch (currentTokuTab) {
+                case RIWAYAT: return menuItemRiwayat;
+                case FAVORIT: return menuItemFavorit;
+                case PENGATURAN: return menuItemSettings;
+                case KATALOG:
+                default:
+                    return menuItemKatalog;
+            }
+        }
         switch (currentTab) {
             case AIRING: return menuItemAiring;
             case KATALOG: return menuItemKatalog;
@@ -2951,7 +3259,8 @@ public class MainActivity extends AppCompatActivity {
         if (expectedSeq != feedLoadSeq) return;
         final List<Anime> list = AppSettings.filterSafe(this, rawList);
         mainHandler.post(() -> {
-            if (expectedSeq != feedLoadSeq || currentTab == MainTab.PENGATURAN) return;
+            boolean isSettings = isTokusatsuMode ? (currentTokuTab == TokuTab.PENGATURAN) : (currentTab == MainTab.PENGATURAN);
+            if (expectedSeq != feedLoadSeq || isSettings) return;
             displayResultsPreFiltered(list, emptyTitle, emptyDesc, pageSize, hasNextPage, hasStaleData);
         });
     }

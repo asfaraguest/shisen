@@ -49,6 +49,8 @@ public final class DeviceNav {
     private int lastSidebarViewportHeight = -1;
     private int lastFeedPageIndex = 0;
     private LinearLayout layoutPagination;
+    private View layoutModeSwitcher, btnModeAnime, btnModeTokusatsu, btnModeSwitcher;
+    private TextView tvModeBadge;
 
     public DeviceNav(MainActivity host) {
         this.host = host;
@@ -74,14 +76,28 @@ public final class DeviceNav {
             if (tvKanji != null) tvKanji.setVisibility(View.GONE);
         }
         if (scrollSidebarMenu != null) {
-            scrollSidebarMenu.setPageCount(7);
+            scrollSidebarMenu.setPageCount(host != null && host.isTokusatsuMode() ? 3 : 7);
             scrollSidebarMenu.setOnPageSnapListener(pageIndex -> {
+                if (host == null) return;
+                if (host.isTokusatsuMode()) {
+                    MainActivity.TokuTab[] tokuTabs = {
+                            MainActivity.TokuTab.RIWAYAT, MainActivity.TokuTab.FAVORIT, MainActivity.TokuTab.KATALOG
+                    };
+                    if (pageIndex >= 0 && pageIndex < tokuTabs.length) {
+                        MainActivity.TokuTab target = tokuTabs[pageIndex];
+                        if (target != host.getCurrentTokuTab()) {
+                            HapticHelper.performTick();
+                            host.selectTokuTab(target);
+                        }
+                    }
+                    return;
+                }
                 MainActivity.MainTab[] tabs = {
                         MainActivity.MainTab.MUSIM, MainActivity.MainTab.AIRING, MainActivity.MainTab.JADWAL,
                         MainActivity.MainTab.RIWAYAT, MainActivity.MainTab.FAVORIT, MainActivity.MainTab.KATALOG,
                         MainActivity.MainTab.GENRE
                 };
-                if (host != null && pageIndex >= 0 && pageIndex < tabs.length) {
+                if (pageIndex >= 0 && pageIndex < tabs.length) {
                     MainActivity.MainTab targetTab = tabs[pageIndex];
                     if (targetTab != host.getCurrentTab()) {
                         HapticHelper.performTick();
@@ -121,7 +137,33 @@ public final class DeviceNav {
         tvBottomFavorit = root.findViewById(R.id.tv_bottom_favorit);
         tvBottomMore = root.findViewById(R.id.tv_bottom_more);
         layoutPagination = root.findViewById(R.id.layout_pagination);
+        layoutModeSwitcher = root.findViewById(R.id.layout_mode_switcher);
+        btnModeAnime = root.findViewById(R.id.btn_mode_anime);
+        btnModeTokusatsu = root.findViewById(R.id.btn_mode_tokusatsu);
+        btnModeSwitcher = root.findViewById(R.id.btn_mode_switcher);
+        tvModeBadge = root.findViewById(R.id.tv_mode_badge);
         isFoldedMenuOpen = false;
+
+        if (btnModeAnime != null) {
+            btnModeAnime.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                if (host != null) host.setTokusatsuMode(false);
+                setFoldedMenuOpen(false);
+            });
+        }
+        if (btnModeTokusatsu != null) {
+            btnModeTokusatsu.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                if (host != null) host.setTokusatsuMode(true);
+                setFoldedMenuOpen(false);
+            });
+        }
+        if (btnModeSwitcher != null) {
+            btnModeSwitcher.setOnClickListener(v -> {
+                HapticHelper.performClick(v);
+                if (host != null) host.toggleTokusatsuMode();
+            });
+        }
 
         if (fabMenuTrigger != null) {
             fabMenuTrigger.setOnClickListener(v -> {
@@ -186,6 +228,7 @@ public final class DeviceNav {
     private void syncFoldedMenuItemsVisibility() {
         if (host == null || layoutSideRail != null) return;
         boolean useBottomDock = isUsingBottomDock();
+        boolean isToku = host.isTokusatsuMode();
         View[] menuViews = {
                 host.menuItemMusim, host.menuItemAiring, host.menuItemJadwal, host.menuItemRiwayat,
                 host.menuItemFavorit, host.menuItemKatalog, host.menuItemGenre, host.menuItemSettings
@@ -198,7 +241,15 @@ public final class DeviceNav {
         };
         for (int i = 0; i < menuViews.length; i++) {
             if (menuViews[i] != null) {
-                boolean visible = isTabShownInFoldedMenu(useBottomDock, tabs[i]);
+                boolean visible;
+                if (isToku) {
+                    visible = tabs[i] == MainActivity.MainTab.KATALOG
+                            || tabs[i] == MainActivity.MainTab.RIWAYAT
+                            || tabs[i] == MainActivity.MainTab.FAVORIT
+                            || tabs[i] == MainActivity.MainTab.PENGATURAN;
+                } else {
+                    visible = isTabShownInFoldedMenu(useBottomDock, tabs[i]);
+                }
                 menuViews[i].setVisibility(visible ? View.VISIBLE : View.GONE);
             }
         }
@@ -206,6 +257,7 @@ public final class DeviceNav {
 
     public void updateNavigationChrome() {
         if (host == null) return;
+        boolean isToku = host.isTokusatsuMode();
         boolean useBottomDock = isUsingBottomDock();
         if (layoutBottomNav != null) {
             layoutBottomNav.setVisibility(useBottomDock ? View.VISIBLE : View.GONE);
@@ -213,8 +265,21 @@ public final class DeviceNav {
         if (fabMenuTrigger != null) {
             fabMenuTrigger.setVisibility((!useBottomDock && layoutSideRail == null) ? View.VISIBLE : View.GONE);
         }
+        if (layoutSideRail != null) {
+            int animeOnlyVis = isToku ? View.GONE : View.VISIBLE;
+            if (host.menuItemMusim != null) host.menuItemMusim.setVisibility(animeOnlyVis);
+            if (host.menuItemAiring != null) host.menuItemAiring.setVisibility(animeOnlyVis);
+            if (host.menuItemJadwal != null) host.menuItemJadwal.setVisibility(animeOnlyVis);
+            if (host.menuItemGenre != null) host.menuItemGenre.setVisibility(animeOnlyVis);
+            if (scrollSidebarMenu != null) {
+                scrollSidebarMenu.setPageCount(isToku ? 3 : 7);
+            }
+        }
         syncFoldedMenuItemsVisibility();
+        updateModeSwitcherUI();
         if (useBottomDock) {
+            if (navBottomMusim != null) navBottomMusim.setVisibility(isToku ? View.GONE : View.VISIBLE);
+            if (navBottomJadwal != null) navBottomJadwal.setVisibility(isToku ? View.GONE : View.VISIBLE);
             if (layoutPagination != null) {
                 layoutPagination.setVisibility(View.GONE);
             }
@@ -223,6 +288,28 @@ public final class DeviceNav {
         }
         if (lastDensity > 0f) {
             applyInsets(lastTopInset, lastBottomInset, lastLeftInset, lastRightInset, lastDensity);
+        }
+    }
+
+    private void updateModeSwitcherUI() {
+        if (host == null) return;
+        boolean isToku = host.isTokusatsuMode();
+        int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
+        int activeText = id.shisen.app.util.AnimeThemeManager.isAeroTheme(host) ? 0xFFF0FAFF : accent;
+        int inactiveText = ContextCompat.getColor(host, R.color.text_frost_subtle);
+        if (btnModeAnime instanceof TextView && btnModeTokusatsu instanceof TextView) {
+            TextView tvAnime = (TextView) btnModeAnime;
+            TextView tvToku = (TextView) btnModeTokusatsu;
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                    tvAnime, isToku ? null : id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, true));
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                    tvToku, isToku ? id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, true) : null);
+            tvAnime.setTextColor(isToku ? inactiveText : activeText);
+            tvToku.setTextColor(isToku ? activeText : inactiveText);
+        }
+        if (tvModeBadge != null) {
+            tvModeBadge.setText(isToku ? "TK" : "AN");
+            tvModeBadge.setTextColor(accent);
         }
     }
 
@@ -382,16 +469,25 @@ public final class DeviceNav {
         int inactiveColor = (isAero || isLiquidGlass)
                 ? 0xFFCFE6F7
                 : ContextCompat.getColor(host, R.color.text_frost_subtle);
-        boolean moreTabActive = isFoldedMenuOpen
-                || currentTab == MainActivity.MainTab.AIRING
-                || currentTab == MainActivity.MainTab.RIWAYAT
-                || currentTab == MainActivity.MainTab.GENRE
-                || currentTab == MainActivity.MainTab.PENGATURAN;
+        boolean isToku = host.isTokusatsuMode();
+        MainActivity.TokuTab tokuTab = host.getCurrentTokuTab();
+        boolean moreTabActive = isFoldedMenuOpen || (isToku
+                ? (tokuTab == MainActivity.TokuTab.RIWAYAT || tokuTab == MainActivity.TokuTab.PENGATURAN)
+                : (currentTab == MainActivity.MainTab.AIRING
+                    || currentTab == MainActivity.MainTab.RIWAYAT
+                    || currentTab == MainActivity.MainTab.GENRE
+                    || currentTab == MainActivity.MainTab.PENGATURAN));
 
         View[] containers = {navBottomMusim, navBottomJadwal, navBottomKatalog, navBottomFavorit, navBottomMore};
         ImageView[] icons = {ivBottomMusim, ivBottomJadwal, ivBottomKatalog, ivBottomFavorit, ivBottomMore};
         TextView[] labels = {tvBottomMusim, tvBottomJadwal, tvBottomKatalog, tvBottomFavorit, tvBottomMore};
-        boolean[] active = {
+        boolean[] active = isToku ? new boolean[]{
+                false,
+                false,
+                tokuTab == MainActivity.TokuTab.KATALOG && !isFoldedMenuOpen,
+                tokuTab == MainActivity.TokuTab.FAVORIT && !isFoldedMenuOpen,
+                moreTabActive
+        } : new boolean[]{
                 currentTab == MainActivity.MainTab.MUSIM && !isFoldedMenuOpen,
                 currentTab == MainActivity.MainTab.JADWAL && !isFoldedMenuOpen,
                 currentTab == MainActivity.MainTab.KATALOG && !isFoldedMenuOpen,
@@ -605,13 +701,25 @@ public final class DeviceNav {
         int padV = Math.round(8f * d);
         int activePageIndex = -1;
 
+        boolean isToku = host.isTokusatsuMode();
+        MainActivity.TokuTab tokuTab = host.getCurrentTokuTab();
+        int visiblePageIdx = 0;
+
         for (int i = 0; i < items.length; i++) {
             if (items[i] == null || titles[i] == null) continue;
-            boolean isActive = (tabEnums[i] == currentTab);
+            boolean isActive;
+            if (isToku) {
+                isActive = (tokuTab == MainActivity.TokuTab.RIWAYAT && tabEnums[i] == MainActivity.MainTab.RIWAYAT)
+                        || (tokuTab == MainActivity.TokuTab.FAVORIT && tabEnums[i] == MainActivity.MainTab.FAVORIT)
+                        || (tokuTab == MainActivity.TokuTab.KATALOG && tabEnums[i] == MainActivity.MainTab.KATALOG)
+                        || (tokuTab == MainActivity.TokuTab.PENGATURAN && tabEnums[i] == MainActivity.MainTab.PENGATURAN);
+            } else {
+                isActive = (tabEnums[i] == currentTab);
+            }
 
             if (collapsedSidebar) {
                 boolean isScrollItem = (items[i] != host.menuItemSettings);
-                if (isScrollItem) {
+                if (isScrollItem && items[i].getVisibility() == View.VISIBLE) {
                     // Setiap halaman menu dalam pager vertikal berukuran 1 penuh tinggi viewport ScrollView
                     ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) items[i].getLayoutParams();
                     if (lp != null && (lp.height != pageH || lp.bottomMargin != 0)) {
@@ -626,10 +734,11 @@ public final class DeviceNav {
                     }
                     titles[i].setMaxHeight(Math.max(Math.round(60f * d), pageH - Math.round(24f * d)));
                     if (isActive) {
-                        activePageIndex = i;
-                        lastFeedPageIndex = i;
+                        activePageIndex = visiblePageIdx;
+                        lastFeedPageIndex = visiblePageIdx;
                     }
-                } else {
+                    visiblePageIdx++;
+                } else if (!isScrollItem) {
                     titles[i].setVisibility(View.GONE);
                 }
             }
