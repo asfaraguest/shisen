@@ -34,6 +34,7 @@ public final class DeviceNav {
     private boolean isFoldedMenuOpen = false;
 
     private LinearLayout layoutBottomNav;
+    private int lastActiveBottomDockIndex = -1;
     private LinearLayout layoutBottomNavRow;
     private View viewBottomNavDivider;
     private View navBottomMusim, navBottomJadwal, navBottomKatalog, navBottomFavorit, navBottomMore;
@@ -515,6 +516,22 @@ public final class DeviceNav {
                 moreTabActive
         };
 
+        int activeIndex = -1;
+        for (int i = 0; i < active.length; i++) {
+            if (active[i]) {
+                activeIndex = i;
+                break;
+            }
+        }
+        boolean tabSwitched = lastActiveBottomDockIndex != -1 && activeIndex != lastActiveBottomDockIndex;
+        boolean reducedMotion = id.shisen.app.util.MotionHelper.isReducedMotion(host);
+        if (tabSwitched && !reducedMotion) {
+            android.transition.AutoTransition dockTransition = new android.transition.AutoTransition();
+            dockTransition.setDuration(180L);
+            dockTransition.setInterpolator(id.shisen.app.util.MotionHelper.EMPHASIZED_DECEL);
+            android.transition.TransitionManager.beginDelayedTransition(layoutBottomNav, dockTransition);
+        }
+
         for (int i = 0; i < containers.length; i++) {
             boolean isActive = active[i];
             if (containers[i] != null) {
@@ -560,6 +577,19 @@ public final class DeviceNav {
                 labels[i].setLetterSpacing(isEditorial ? 0.06f : (isShelf ? 0.02f : 0f));
             }
         }
+        if (tabSwitched && !reducedMotion && activeIndex >= 0 && icons[activeIndex] != null) {
+            ImageView activeIcon = icons[activeIndex];
+            activeIcon.animate().cancel();
+            activeIcon.setScaleX(0.90f);
+            activeIcon.setScaleY(0.90f);
+            activeIcon.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(200L)
+                    .setInterpolator(id.shisen.app.util.MotionHelper.SPRING_RELEASE)
+                    .start();
+        }
+        lastActiveBottomDockIndex = activeIndex;
     }
 
     public void applyTheme() {
@@ -812,6 +842,36 @@ public final class DeviceNav {
         }
         HapticHelper.performTick();
         applyLiquidGlassBackdropBlur(open && id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host));
+
+        if (id.shisen.app.util.MotionHelper.isReducedMotion(host)) {
+            if (scrimFoldedMenu != null) {
+                scrimFoldedMenu.animate().cancel();
+                scrimFoldedMenu.setAlpha(open ? 1.0f : 0f);
+                scrimFoldedMenu.setVisibility(open ? View.VISIBLE : View.GONE);
+            }
+            View targetMenu = scrollFoldedMenu != null ? scrollFoldedMenu : layoutFoldedMenu;
+            if (targetMenu != null) {
+                targetMenu.animate().cancel();
+                targetMenu.setAlpha(open ? 1.0f : 0f);
+                targetMenu.setScaleX(1.0f);
+                targetMenu.setScaleY(1.0f);
+                targetMenu.setTranslationY(0f);
+                targetMenu.setVisibility(open ? View.VISIBLE : View.GONE);
+            }
+            if (layoutPagination != null && layoutPagination.getVisibility() == View.VISIBLE) {
+                layoutPagination.animate().cancel();
+                layoutPagination.setAlpha(open ? 0f : 1.0f);
+                layoutPagination.setTranslationY(open ? 24f : 0f);
+            }
+            if (ivFabIcon != null) {
+                ivFabIcon.animate().cancel();
+                ivFabIcon.setRotation(open ? 135f : 0f);
+                ivFabIcon.setScaleX(1.0f);
+                ivFabIcon.setScaleY(1.0f);
+                ivFabIcon.setImageResource(open ? R.drawable.ic_close : R.drawable.ic_menu);
+            }
+            return;
+        }
 
         if (scrimFoldedMenu != null) {
             if (open) {
