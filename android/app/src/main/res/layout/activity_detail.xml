@@ -17,6 +17,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:paddingBottom="50dp">
 
             <!-- Hero Backdrop with Ambient Gradient Scrim -->
@@ -59,6 +61,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:paddingHorizontal="16dp"
                 android:layout_marginTop="-135dp">
 
@@ -131,7 +135,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             app:chipSpacingHorizontal="6dp"
-                            app:chipSpacingVertical="6dp" />
+                            app:chipSpacingVertical="8dp" />
 
                         <TextView
                             android:id="@+id/tv_detail_meta"
@@ -159,9 +163,9 @@
                             android:id="@+id/chipgroup_detail_genres"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="8dp"
                             app:chipSpacingHorizontal="5dp"
-                            app:chipSpacingVertical="5dp" />
+                            app:chipSpacingVertical="8dp" />
 
                         <TextView
                             android:id="@+id/tv_detail_genres"
@@ -175,15 +179,20 @@
 
                 <!-- Dual Action Row (Play Primary & Bookmark) -->
                 <LinearLayout
+                    android:id="@+id/layout_detail_actions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:layout_marginTop="16dp">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_play_primary"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:minHeight="44dp"
                         android:minWidth="0dp"
                         android:layout_weight="1"
@@ -211,7 +220,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_toggle_bookmark"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:minHeight="44dp"
                         android:minWidth="0dp"
                         android:layout_marginStart="8dp"

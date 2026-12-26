@@ -475,57 +475,93 @@ public final class MotionHelper {
         });
     }
 
+    private static void resetRevealState(View view) {
+        view.setAlpha(1f);
+        view.setTranslationY(0f);
+        view.setScaleX(1f);
+        view.setScaleY(1f);
+    }
+
     public static void runStaggeredReveal(Context context, View... views) {
         if (views == null || views.length == 0) return;
         boolean reduced = isReducedMotion(context);
         boolean lgMotion = !reduced && isLiquidGlassMotionActive(context);
         float density = context != null ? context.getResources().getDisplayMetrics().density : 1f;
-        float shiftPx = (lgMotion ? 18f : 13f) * density;
+        float shiftPx = (lgMotion ? 10f : 8f) * density;
         int index = 0;
         boolean sheenedPrimaryButton = false;
         for (View view : views) {
             if (view == null || view.getVisibility() != View.VISIBLE) continue;
-            view.animate().cancel();
+            view.animate().setListener(null).cancel();
             if (reduced) {
-                view.setAlpha(1f);
-                view.setTranslationY(0f);
-                view.setScaleX(1f);
-                view.setScaleY(1f);
+                resetRevealState(view);
                 continue;
             }
-            if (lgMotion) {
-                view.setAlpha(0f);
-                view.setTranslationY(shiftPx);
-                view.setScaleX(0.96f);
-                view.setScaleY(0.94f);
-                long delayMs = index * 45L;
-                view.animate()
-                        .alpha(1f)
-                        .translationY(0f)
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setStartDelay(delayMs)
-                        .setDuration(480L)
-                        .setInterpolator(LIQUID_SPRING)
-                        .withLayer()
-                        .start();
-                if (!sheenedPrimaryButton && view instanceof Button) {
-                    sheenedPrimaryButton = true;
-                    view.postDelayed(() -> playGlassSheen(view, true), delayMs + 220L);
-                }
-            } else {
-                view.setAlpha(0f);
-                view.setTranslationY(shiftPx);
-                view.animate()
-                        .alpha(1f)
-                        .translationY(0f)
-                        .setStartDelay(index * 30L)
-                        .setDuration(280L)
-                        .setInterpolator(FLUID_OUT)
-                        .withLayer()
-                        .start();
+            final int itemIndex = index++;
+            final boolean playSheen = lgMotion && !sheenedPrimaryButton && view instanceof Button;
+            if (playSheen) {
+                sheenedPrimaryButton = true;
             }
-            index++;
+            Runnable startReveal = () -> {
+                // Pastikan view sudah terpasang dan terlihat agar tidak pernah macet di alpha/offset parsial
+                if (!view.isAttachedToWindow() || view.getVisibility() != View.VISIBLE) {
+                    resetRevealState(view);
+                    return;
+                }
+                view.animate().setListener(null).cancel();
+                Runnable finishReset = () -> resetRevealState(view);
+                AnimatorListenerAdapter guardListener = new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationCancel(Animator animation) {
+                        view.animate().setListener(null);
+                        finishReset.run();
+                    }
+
+                    @Override
+                    public void onAnimationEnd(Animator animation) {
+                        view.animate().setListener(null);
+                        finishReset.run();
+                    }
+                };
+                if (lgMotion) {
+                    view.setAlpha(0f);
+                    view.setTranslationY(shiftPx);
+                    view.setScaleX(0.96f);
+                    view.setScaleY(0.94f);
+                    long delayMs = itemIndex * 45L;
+                    view.animate()
+                            .alpha(1f)
+                            .translationY(0f)
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setStartDelay(delayMs)
+                            .setDuration(480L)
+                            .setInterpolator(LIQUID_SPRING)
+                            .setListener(guardListener)
+                            .withEndAction(finishReset)
+                            .start();
+                    if (playSheen) {
+                        view.postDelayed(() -> playGlassSheen(view, true), delayMs + 220L);
+                    }
+                } else {
+                    view.setAlpha(0f);
+                    view.setTranslationY(shiftPx);
+                    view.animate()
+                            .alpha(1f)
+                            .translationY(0f)
+                            .setStartDelay(itemIndex * 30L)
+                            .setDuration(280L)
+                            .setInterpolator(FLUID_OUT)
+                            .setListener(guardListener)
+                            .withEndAction(finishReset)
+                            .start();
+                }
+            };
+            if (view.isLaidOut() && view.isAttachedToWindow()) {
+                startReveal.run();
+            } else {
+                view.post(startReveal);
+            }
         }
     }
 

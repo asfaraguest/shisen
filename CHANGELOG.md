@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.10] - 2026-12-26
+
+### Diperbaiki
+- **Perbaikan Tombol Terpotong & Pill Tag Menumpuk di Halaman Detail (`MotionHelper.java`, `DetailActivity.java`, `layout/activity_detail.xml`, `layout-land/activity_detail.xml`, `tv/res/layout/activity_detail.xml`):**
+  - Menghapus `.withLayer()` pada `MotionHelper.runStaggeredReveal()`, memperkecil pergeseran vertikal (`10dp` Liquid Glass / `8dp` standar), menunda animasi hingga view terpasang dan ter-layout (`view.post`), serta menambahkan pembersihan state otomatis (`resetRevealState`) saat animasi selesai/dibatalkan agar tombol dan elemen tidak pernah tersangkut atau terpotong.
+  - Menganimasikan baris tombol aksi (`layout_detail_actions`) sebagai satu kesatuan di `DetailActivity` sehingga tombol utama (**Tonton**) dan **Favorit** muncul sejajar.
+  - Menetapkan `chipSpacingVertical="8dp"` pada `chipgroup_detail_meta` & `chipgroup_detail_genres` beserta `layout_marginTop="8dp"` agar pill tag tidak saling menumpuk saat membungkus ke baris baru, membatasi `clipChildren="false"` / `clipToPadding="false"` secara terarah pada wadah konten/hero/aksi, serta menyamakan tinggi tombol pada Dual Action Row (`baselineAligned="false"`, `gravity="center_vertical"`, `layout_height="match_parent"` + `minHeight="44dp"`).
+
 ## [1.5.9] - 2026-12-26
 
 ### Diperbaiki & Dipoles

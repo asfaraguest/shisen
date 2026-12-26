@@ -77,6 +77,7 @@ public class DetailActivity extends AppCompatActivity {
     private com.google.android.material.chip.ChipGroup chipGroupGenres;
     private TextView tvSynopsis;
     private TextView tvSynopsisToggle;
+    private View layoutDetailActions;
     private Button btnPlayPrimary;
     private Button btnBookmark;
     private com.google.android.material.button.MaterialButton btnBatchDownload;
@@ -176,8 +177,7 @@ public class DetailActivity extends AppCompatActivity {
                     tvMeta,
                     chipGroupGenres,
                     tvGenres,
-                    btnPlayPrimary,
-                    btnBookmark,
+                    layoutDetailActions,
                     btnBatchDownload,
                     rvEpisodes
             );
@@ -284,6 +284,7 @@ public class DetailActivity extends AppCompatActivity {
         chipGroupGenres = findViewById(R.id.chipgroup_detail_genres);
         tvSynopsis = findViewById(R.id.tv_detail_synopsis);
         tvSynopsisToggle = findViewById(R.id.tv_synopsis_toggle);
+        layoutDetailActions = findViewById(R.id.layout_detail_actions);
         btnPlayPrimary = findViewById(R.id.btn_play_primary);
         btnBookmark = findViewById(R.id.btn_toggle_bookmark);
         btnBatchDownload = findViewById(R.id.btn_batch_download);

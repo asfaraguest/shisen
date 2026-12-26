@@ -33,6 +33,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:paddingHorizontal="@dimen/tv_detail_padding_horizontal"
         android:paddingVertical="@dimen/tv_detail_padding_vertical">
 
@@ -48,6 +50,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:paddingEnd="16dp"
                 android:paddingBottom="24dp">
 
@@ -155,7 +159,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     app:chipSpacingHorizontal="6dp"
-                    app:chipSpacingVertical="6dp" />
+                    app:chipSpacingVertical="8dp" />
 
                 <TextView
                     android:id="@+id/tv_detail_meta"
@@ -186,7 +190,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     app:chipSpacingHorizontal="6dp"
-                    app:chipSpacingVertical="6dp" />
+                    app:chipSpacingVertical="8dp" />
 
                 <TextView
                     android:id="@+id/tv_detail_genres"
@@ -198,15 +202,20 @@
 
                 <!-- Action Buttons: Tonton & Favorit -->
                 <LinearLayout
+                    android:id="@+id/layout_detail_actions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:layout_marginTop="14dp">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_play_primary"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:minHeight="44dp"
                         android:minWidth="0dp"
                         android:layout_weight="1"
@@ -238,7 +247,7 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_toggle_bookmark"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:minHeight="44dp"
                         android:minWidth="0dp"
                         android:layout_marginStart="8dp"
