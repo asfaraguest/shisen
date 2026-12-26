@@ -83,6 +83,8 @@ public class SystemUiHelper {
         Window window = dialog.getWindow();
         if (window == null) return;
 
+        window.setWindowAnimations(MotionHelper.isReducedMotion(context) ? 0 : R.style.Shisen_Dialog_Animation);
+
         if (isCustomViewWithBackground) {
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         } else {

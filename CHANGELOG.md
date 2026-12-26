@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.0] - 2026-12-26
+
+### Ditambahkan
+- **Sistem Motion UX & Micro-Interaction Terpusat (`MotionHelper.java`, `res/anim/*`, `styles.xml`, `SystemUiHelper.java`):**
+  - Menambahkan fondasi `MotionHelper` dengan kurva *emphasized decelerate/accelerate* & *spring release*, deteksi *Reduced Motion* sistem (`ValueAnimator.areAnimatorsEnabled()` + `ANIMATOR_DURATION_SCALE`), serta kompatibilitas transisi API 24–34 (`overrideActivityTransition` pada API 34+ dan fallback `overridePendingTransition` pada API 24–33).
+  - Menambahkan transisi *shared-element* poster menuju `DetailActivity` dengan `supportPostponeEnterTransition()` + *pre-draw* & fallback timeout 220ms, tombol kembali `supportFinishAfterTransition()`, serta *staggered reveal* konten detail.
+  - Menambahkan transisi masuk/keluar pemutar video (`PlayerActivity`, `DetailActivity`, `DownloadsDialog`), animasi dialog global (`Shisen.Dialog.Animation`), transisi pergantian konten tab & *grid stagger* (`MainActivity`), transisi dok navigasi bawah & *micro-bounce* ikon aktif (`mobile/DeviceNav`), serta konsolidasi *press-scale* kartu yang aman bagi fokus D-Pad Android TV (`TvFocusHelper` tidak tersentuh di TV).
+
 ## [1.4.5] - 2026-12-26
 
 ### Diperbaiki & Dipoles

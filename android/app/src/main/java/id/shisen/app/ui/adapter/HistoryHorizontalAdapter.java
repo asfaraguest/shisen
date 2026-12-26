@@ -3,10 +3,8 @@ package id.shisen.app.ui.adapter;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -22,6 +20,7 @@ import id.shisen.app.data.model.Anime;
 import id.shisen.app.ui.detail.DetailActivity;
 import id.shisen.app.util.HapticHelper;
 import id.shisen.app.util.ImageLoader;
+import id.shisen.app.util.MotionHelper;
 
 public class HistoryHorizontalAdapter extends RecyclerView.Adapter<HistoryHorizontalAdapter.HistoryViewHolder> {
 
@@ -91,35 +90,17 @@ public class HistoryHorizontalAdapter extends RecyclerView.Adapter<HistoryHorizo
                 ? anime.banner : anime.poster;
         ImageLoader.load(image, holder.ivThumb);
 
-        attachSpringTouch(holder.itemView);
-
         holder.itemView.setOnClickListener(v -> {
             HapticHelper.performClick(v);
             Intent intent = new Intent(context, DetailActivity.class);
             intent.putExtra("anime", anime);
-            context.startActivity(intent);
+            MotionHelper.openDetail(context, intent, holder.ivThumb);
         });
     }
 
     @Override
     public int getItemCount() {
         return items.size();
-    }
-
-    private void attachSpringTouch(View v) {
-        v.setOnTouchListener((view, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    view.animate().scaleX(0.95f).scaleY(0.95f).setDuration(120).start();
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    view.animate().scaleX(1.0f).scaleY(1.0f).setDuration(220)
-                            .setInterpolator(new OvershootInterpolator(1.8f)).start();
-                    break;
-            }
-            return false;
-        });
     }
 
     static class HistoryViewHolder extends RecyclerView.ViewHolder {
@@ -140,6 +121,7 @@ public class HistoryHorizontalAdapter extends RecyclerView.Adapter<HistoryHorizo
             tvTitle = itemView.findViewById(R.id.tv_history_title);
             tvAltTitle = itemView.findViewById(R.id.tv_history_alt_title);
             pbProgress = itemView.findViewById(R.id.pb_history_progress);
+            MotionHelper.attachPressScale(itemView);
         }
     }
 }

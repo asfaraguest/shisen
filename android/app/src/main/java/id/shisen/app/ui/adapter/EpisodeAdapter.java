@@ -3,10 +3,8 @@ package id.shisen.app.ui.adapter;
 import android.content.Context;
 import android.graphics.Color;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -24,6 +22,7 @@ import java.util.List;
 import id.shisen.app.R;
 import id.shisen.app.data.model.Episode;
 import id.shisen.app.util.HapticHelper;
+import id.shisen.app.util.MotionHelper;
 
 public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeViewHolder> {
 
@@ -248,8 +247,6 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
             }
         }
 
-        attachSpringTouchFeedback(holder.card);
-
         id.shisen.app.data.db.MenatapDatabase.DownloadRecord dl = downloadMap.get(ep.number);
         if (dl != null && !isCurrent && !isListRow) {
             holder.tvStatusBadge.setVisibility(View.VISIBLE);
@@ -346,31 +343,6 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
     @Override
     public int getItemCount() {
         return items.size();
-    }
-
-    private void attachSpringTouchFeedback(View view) {
-        view.setOnTouchListener((v, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    HapticHelper.performSelection(v);
-                    v.animate()
-                            .scaleX(0.95f)
-                            .scaleY(0.95f)
-                            .setDuration(100)
-                            .start();
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    v.animate()
-                            .scaleX(1.0f)
-                            .scaleY(1.0f)
-                            .setInterpolator(new OvershootInterpolator(2.0f))
-                            .setDuration(220)
-                            .start();
-                    break;
-            }
-            return false;
-        });
     }
 
     private void bindListRowContent(EpisodeViewHolder holder,
@@ -514,6 +486,7 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
             pbRowProgress = itemView.findViewById(R.id.pb_ep_row_progress);
             if (card != null) {
                 id.shisen.app.util.TvFocusHelper.attachCardFocus(card, 1.08f);
+                MotionHelper.attachPressScale(card);
             }
         }
     }

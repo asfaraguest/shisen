@@ -121,6 +121,7 @@ public class MainActivity extends AppCompatActivity {
     // Main Feed Views
     private SwipeRefreshLayout swipeRefresh;
     private RecyclerView rvGrid;
+    private boolean pendingGridLayoutAnim = false;
     private LinearLayout layoutEmpty;
     private TextView tvEmptyTitle;
     private TextView tvEmptyDesc;
@@ -1009,6 +1010,10 @@ public class MainActivity extends AppCompatActivity {
         rvGrid.setLayoutManager(glm);
         rvGrid.setItemViewCacheSize(12);
         rvGrid.setAdapter(gridAdapter);
+        if (!id.shisen.app.ui.player.PlayerKeys.isTv() && !id.shisen.app.util.MotionHelper.isReducedMotion(this)) {
+            rvGrid.setLayoutAnimation(android.view.animation.AnimationUtils.loadLayoutAnimation(
+                    this, R.anim.layout_anim_grid_stagger));
+        }
 
         // Auto-Fold floating pagination (bar Original & tombol 1:1 Split Bottom-Dock) saat scroll
         rvGrid.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -1152,6 +1157,7 @@ public class MainActivity extends AppCompatActivity {
             if (currentPage > 1) {
                 HapticHelper.performClick(v);
                 if (id.shisen.app.ui.player.PlayerKeys.isTv()) focusGridOnNextLoad = true;
+                pendingGridLayoutAnim = true;
                 currentPage--;
                 loadCurrentFeed();
                 rvGrid.scrollToPosition(0);
@@ -1161,6 +1167,7 @@ public class MainActivity extends AppCompatActivity {
             if (!lastPaginationHasNext) return;
             HapticHelper.performClick(v);
             if (id.shisen.app.ui.player.PlayerKeys.isTv()) focusGridOnNextLoad = true;
+            pendingGridLayoutAnim = true;
             currentPage++;
             loadCurrentFeed();
             rvGrid.scrollToPosition(0);
@@ -1437,6 +1444,7 @@ public class MainActivity extends AppCompatActivity {
             updateModeUI();
             selectTab(MainTab.MUSIM);
         }
+        id.shisen.app.util.MotionHelper.animateBadgePulse(tvCurrentMenuBadge);
     }
 
     private void refreshTokuCategoriesAsync() {
@@ -1480,12 +1488,15 @@ public class MainActivity extends AppCompatActivity {
         if (tab == null) tab = TokuTab.KATALOG;
         currentTokuTab = tab;
         currentPage = 1;
+        pendingGridLayoutAnim = (tab != TokuTab.PENGATURAN);
         if (isSearchExpanded || (etSearch != null && etSearch.getText().length() > 0)) {
             collapseSearchInternal(false);
         }
         updateTabsUI();
         updateSubFilterUI();
         loadCurrentFeed();
+        id.shisen.app.util.MotionHelper.animateContentSwitch(
+                tab == TokuTab.PENGATURAN ? scrollSettingsView : rvGrid);
     }
 
     public void selectMenuItem(MainTab tab) {
@@ -1548,12 +1559,15 @@ public class MainActivity extends AppCompatActivity {
     private void selectTab(MainTab tab) {
         currentTab = tab;
         currentPage = 1;
+        pendingGridLayoutAnim = (tab != MainTab.PENGATURAN);
         if (isSearchExpanded || (etSearch != null && etSearch.getText().length() > 0)) {
             collapseSearchInternal(false);
         }
         updateTabsUI();
         updateSubFilterUI();
         loadCurrentFeed();
+        id.shisen.app.util.MotionHelper.animateContentSwitch(
+                tab == MainTab.PENGATURAN ? scrollSettingsView : rvGrid);
     }
 
     private void updateTabsUI() {
@@ -2753,6 +2767,13 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 gridAdapter.updateFeed(null, result);
             }
+            if (pendingGridLayoutAnim) {
+                pendingGridLayoutAnim = false;
+                if (rvGrid != null && !id.shisen.app.ui.player.PlayerKeys.isTv()
+                        && !id.shisen.app.util.MotionHelper.isReducedMotion(this)) {
+                    rvGrid.scheduleLayoutAnimation();
+                }
+            }
 
             if (currentTab != MainTab.JADWAL) {
                 updatePaginationUI(result.size(), pageSize, hasNextPage);
@@ -2762,6 +2783,7 @@ public class MainActivity extends AppCompatActivity {
             }
             applyPendingTvFocus(true);
         } else {
+            pendingGridLayoutAnim = false;
             lastPaginationVisible = false;
             gridAdapter.updateFeed(null, new ArrayList<>());
             layoutEmpty.setVisibility(View.VISIBLE);

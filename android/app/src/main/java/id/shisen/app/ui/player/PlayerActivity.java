@@ -408,6 +408,9 @@ public class PlayerActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            id.shisen.app.util.MotionHelper.applyPlayerEnter(this);
+        }
         isActivityRunning = true;
         SystemUiHelper.applySystemBarsTheme(this);
         setContentView(R.layout.activity_player);
@@ -5696,6 +5699,12 @@ public class PlayerActivity extends AppCompatActivity {
             }
         }
         return false;
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        id.shisen.app.util.MotionHelper.applyPlayerExit(this);
     }
 
     public void dismissCurrentDialog() {

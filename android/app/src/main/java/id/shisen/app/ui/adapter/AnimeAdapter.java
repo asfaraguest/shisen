@@ -26,6 +26,7 @@ import id.shisen.app.ui.detail.DetailActivity;
 import id.shisen.app.util.AppSettings;
 import id.shisen.app.util.HapticHelper;
 import id.shisen.app.util.ImageLoader;
+import id.shisen.app.util.MotionHelper;
 
 public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     public static final int VIEW_TYPE_HERO = 0;
@@ -619,7 +620,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             HapticHelper.performClick(v);
             Intent intent = new Intent(context, DetailActivity.class);
             intent.putExtra("anime", anime);
-            context.startActivity(intent);
+            MotionHelper.openDetail(context, intent, holder.ivHeroBackdrop);
         };
 
         View.OnClickListener playHeroAction = v -> {
@@ -627,7 +628,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             Intent intent = new Intent(context, DetailActivity.class);
             intent.putExtra("anime", anime);
             intent.putExtra("autoPlay", true);
-            context.startActivity(intent);
+            MotionHelper.openDetail(context, intent, holder.ivHeroBackdrop);
         };
 
         holder.itemView.setOnClickListener(openDetailAction);
@@ -897,12 +898,13 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
                 HapticHelper.performClick(v);
                 Intent intent = new Intent(v.getContext(), DetailActivity.class);
                 intent.putExtra("anime", boundAnime);
-                v.getContext().startActivity(intent);
+                MotionHelper.openDetail(v.getContext(), intent, ivPoster);
             };
             itemView.setOnClickListener(openDetail);
             if (cardAnime != null) {
                 cardAnime.setOnClickListener(openDetail);
             }
+            MotionHelper.attachPressScale(cardAnime != null ? cardAnime : itemView);
 
             if (cardAnime instanceof com.google.android.material.card.MaterialCardView) {
                 id.shisen.app.util.TvFocusHelper.attachCardFocus((com.google.android.material.card.MaterialCardView) cardAnime, 1.05f);

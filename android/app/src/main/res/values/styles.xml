@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Menatap" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowBackground">@color/frost_void</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -24,6 +25,7 @@
     </style>
 
     <style name="Theme.Menatap.Dialog.Alert" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
+        <item name="android:windowAnimationStyle">@style/Shisen.Dialog.Animation</item>
         <item name="android:windowBackground">@drawable/bg_dialog_frost</item>
         <item name="colorSurface">@color/frost_surface</item>
         <item name="android:textColorPrimary">@color/text_frost_bright</item>
@@ -52,5 +54,10 @@
         <item name="android:textColor">@color/text_frost_bright</item>
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Shisen.Dialog.Animation" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_exit</item>
     </style>
 </resources>

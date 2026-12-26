@@ -3,10 +3,8 @@ package id.shisen.app.ui.adapter;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -22,6 +20,7 @@ import id.shisen.app.data.model.Anime;
 import id.shisen.app.ui.detail.DetailActivity;
 import id.shisen.app.util.HapticHelper;
 import id.shisen.app.util.ImageLoader;
+import id.shisen.app.util.MotionHelper;
 
 public class PosterHorizontalAdapter extends RecyclerView.Adapter<PosterHorizontalAdapter.PosterViewHolder> {
 
@@ -119,22 +118,6 @@ public class PosterHorizontalAdapter extends RecyclerView.Adapter<PosterHorizont
         return items.size();
     }
 
-    private static void attachSpringTouch(View v) {
-        v.setOnTouchListener((view, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    view.animate().scaleX(0.95f).scaleY(0.95f).setDuration(120).start();
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    view.animate().scaleX(1.0f).scaleY(1.0f).setDuration(220)
-                            .setInterpolator(new OvershootInterpolator(1.8f)).start();
-                    break;
-            }
-            return false;
-        });
-    }
-
     static class PosterViewHolder extends RecyclerView.ViewHolder {
         View cardPoster;
         View viewPosterScrim;
@@ -158,13 +141,13 @@ public class PosterHorizontalAdapter extends RecyclerView.Adapter<PosterHorizont
             tvAltTitle = itemView.findViewById(R.id.tv_alt_title);
             tvMeta = itemView.findViewById(R.id.tv_meta);
 
-            attachSpringTouch(itemView);
+            MotionHelper.attachPressScale(itemView);
             itemView.setOnClickListener(v -> {
                 if (boundAnime == null) return;
                 HapticHelper.performClick(v);
                 Intent intent = new Intent(v.getContext(), DetailActivity.class);
                 intent.putExtra("anime", boundAnime);
-                v.getContext().startActivity(intent);
+                MotionHelper.openDetail(v.getContext(), intent, ivPoster);
             });
         }
     }

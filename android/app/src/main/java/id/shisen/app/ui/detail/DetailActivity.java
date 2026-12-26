@@ -116,12 +116,27 @@ public class DetailActivity extends AppCompatActivity {
     private String lastSynopsisSource = null;
     private String lastSynopsisTargetLang = null;
     private int synopsisBindSeq = 0;
+    private boolean enterTransitionStarted = false;
+
+    private void startPostponedEnterTransitionOnce() {
+        if (enterTransitionStarted) return;
+        enterTransitionStarted = true;
+        if (!isFinishing() && !isDestroyed()) {
+            supportStartPostponedEnterTransition();
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail);
         SystemUiHelper.applySystemBarsTheme(this);
+        if (savedInstanceState == null && !id.shisen.app.util.MotionHelper.isReducedMotion(this)) {
+            supportPostponeEnterTransition();
+            mainHandler.postDelayed(this::startPostponedEnterTransitionOnce, 220L);
+        } else {
+            enterTransitionStarted = true;
+        }
 
         if (getIntent() != null) {
             if (getIntent().hasExtra("anime")) {
@@ -151,6 +166,21 @@ public class DetailActivity extends AppCompatActivity {
         setupWindowInsets();
         bindAnimeData();
         setupEpisodeRecycler();
+        if (savedInstanceState == null) {
+            id.shisen.app.util.MotionHelper.runStaggeredReveal(
+                    this,
+                    tvTitle,
+                    tvRomaji,
+                    chipGroupMeta,
+                    tvMeta,
+                    chipGroupGenres,
+                    tvGenres,
+                    btnPlayPrimary,
+                    btnBookmark,
+                    btnBatchDownload,
+                    rvEpisodes
+            );
+        }
 
         final Anime targetAnime = anime;
         final Anime snapshot = Anime.fromJson(targetAnime.toJson());
@@ -225,6 +255,24 @@ public class DetailActivity extends AppCompatActivity {
         layoutDetailRoot = findViewById(R.id.layout_detail_root);
         ivBackdrop = findViewById(R.id.iv_detail_backdrop);
         ivPoster = findViewById(R.id.iv_detail_poster);
+        View cardDetailPoster = findViewById(R.id.card_detail_poster);
+        View transitionTarget = (cardDetailPoster != null && cardDetailPoster.getVisibility() == View.VISIBLE)
+                ? cardDetailPoster : ivBackdrop;
+        if (transitionTarget != null) {
+            ViewCompat.setTransitionName(transitionTarget, id.shisen.app.util.MotionHelper.TRANSITION_POSTER);
+            if (!enterTransitionStarted) {
+                transitionTarget.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+                    @Override
+                    public boolean onPreDraw() {
+                        if (transitionTarget.getViewTreeObserver().isAlive()) {
+                            transitionTarget.getViewTreeObserver().removeOnPreDrawListener(this);
+                        }
+                        startPostponedEnterTransitionOnce();
+                        return true;
+                    }
+                });
+            }
+        }
         btnBack = findViewById(R.id.btn_detail_back);
         tvTitle = findViewById(R.id.tv_detail_title);
         tvRomaji = findViewById(R.id.tv_detail_romaji);
@@ -259,7 +307,7 @@ public class DetailActivity extends AppCompatActivity {
 
         btnBack.setOnClickListener(v -> {
             HapticHelper.performClick(v);
-            finish();
+            supportFinishAfterTransition();
         });
 
         btnBookmark.setOnClickListener(v -> {
@@ -1864,6 +1912,7 @@ public class DetailActivity extends AppCompatActivity {
                 !id.shisen.app.ui.player.PlayerKeys.isTv()
                         && getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE);
         startActivity(intent);
+        id.shisen.app.util.MotionHelper.applyPlayerEnter(this);
     }
 
     @Override

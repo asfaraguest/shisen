@@ -3,10 +3,8 @@ package id.shisen.app.ui.adapter;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -21,6 +19,7 @@ import id.shisen.app.data.model.Anime;
 import id.shisen.app.ui.detail.DetailActivity;
 import id.shisen.app.util.HapticHelper;
 import id.shisen.app.util.ImageLoader;
+import id.shisen.app.util.MotionHelper;
 
 public class RelatedAnimeAdapter extends RecyclerView.Adapter<RelatedAnimeAdapter.RelatedViewHolder> {
 
@@ -86,13 +85,11 @@ public class RelatedAnimeAdapter extends RecyclerView.Adapter<RelatedAnimeAdapte
                 ? anime.poster : anime.banner;
         ImageLoader.load(coverUrl, holder.ivPoster);
 
-        attachSpringTouch(holder.itemView);
-
         holder.itemView.setOnClickListener(v -> {
             HapticHelper.performClick(v);
             Intent intent = new Intent(context, DetailActivity.class);
             intent.putExtra("anime", anime);
-            context.startActivity(intent);
+            MotionHelper.openDetail(context, intent, holder.ivPoster);
         });
 
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
@@ -137,22 +134,6 @@ public class RelatedAnimeAdapter extends RecyclerView.Adapter<RelatedAnimeAdapte
         }
     }
 
-    private void attachSpringTouch(View v) {
-        v.setOnTouchListener((view, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    view.animate().scaleX(0.95f).scaleY(0.95f).setDuration(120).start();
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    view.animate().scaleX(1.0f).scaleY(1.0f).setDuration(200)
-                            .setInterpolator(new OvershootInterpolator(1.5f)).start();
-                    break;
-            }
-            return false;
-        });
-    }
-
     static class RelatedViewHolder extends RecyclerView.ViewHolder {
         final View viewPosterScrim;
         final ImageView ivPoster;
@@ -172,6 +153,7 @@ public class RelatedAnimeAdapter extends RecyclerView.Adapter<RelatedAnimeAdapte
             if (itemView instanceof com.google.android.material.card.MaterialCardView) {
                 id.shisen.app.util.TvFocusHelper.attachCardFocus((com.google.android.material.card.MaterialCardView) itemView, 1.06f);
             }
+            MotionHelper.attachPressScale(itemView);
         }
     }
 }

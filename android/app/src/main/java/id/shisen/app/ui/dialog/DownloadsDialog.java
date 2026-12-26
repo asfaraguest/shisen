@@ -33,6 +33,7 @@ import id.shisen.app.ui.player.PlayerKeys;
 import id.shisen.app.util.AppSettings;
 import id.shisen.app.util.DownloadStorageHelper;
 import id.shisen.app.util.HapticHelper;
+import id.shisen.app.util.MotionHelper;
 import id.shisen.app.util.SystemUiHelper;
 import id.shisen.app.util.TvFocusHelper;
 
@@ -249,6 +250,7 @@ public class DownloadsDialog {
             intent.putExtra("slug", rec.slug);
             intent.putExtra("selectedIndex", targetIdx);
             activity.startActivity(intent);
+            MotionHelper.applyPlayerEnter(activity);
             parentDialog.dismiss();
         }
 
