@@ -172,6 +172,8 @@
     <string name="settings_safemode_desc">Saring judul anime ecchi &amp; erotica dari katalog dan pencarian. (Genre Hentai selalu diblokir 100%).</string>
     <string name="settings_haptic_title">📳 Getaran Haptic</string>
     <string name="settings_haptic_desc">Umpan balik getaran halus saat navigasi menu, pagination, dan gesture seek pemutar video.</string>
+    <string name="settings_motion_transitions_title">Transisi Motion</string>
+    <string name="settings_motion_transitions_desc">Animasi halus saat membuka dialog, berpindah tab, detail anime, dan pemutar video.</string>
     <string name="settings_section_ai">AI SUBTITLE (BYOK)</string>
     <string name="settings_section_system">SISTEM &amp; PEMBARUAN</string>
     <string name="settings_check_update">🔄 Cek Pembaruan</string>
@@ -228,6 +230,8 @@
     <string name="settings_toast_safe_mode_off">Safe Mode Nonaktif</string>
     <string name="settings_toast_haptic_on">Umpan Balik Haptic Aktif</string>
     <string name="settings_toast_haptic_off">Umpan Balik Haptic Nonaktif</string>
+    <string name="settings_toast_motion_on">Transisi Motion Aktif</string>
+    <string name="settings_toast_motion_off">Transisi Motion Nonaktif</string>
     <string name="settings_toast_prompt_reset">Instruksi tambahan dikosongkan (menggunakan prompt bawaan)</string>
     <string name="settings_toast_key_required">Masukkan Kunci API</string>
     <string name="settings_toast_ai_saved">Pengaturan AI berhasil disimpan (%s)</string>

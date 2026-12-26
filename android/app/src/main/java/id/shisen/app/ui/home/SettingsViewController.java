@@ -53,6 +53,7 @@ public class SettingsViewController {
     private View cardSettingLayout;
     private android.widget.ImageView ivLayoutIcon;
     private TextView tvCurrentLayoutName;
+    private SwitchMaterial switchMotionTransitions;
 
     // Section 2: Bahasa & Subtitle
     private TextView btnLangId;
@@ -117,6 +118,7 @@ public class SettingsViewController {
         cardSettingLayout = root.findViewById(R.id.card_setting_layout);
         ivLayoutIcon = root.findViewById(R.id.iv_layout_icon);
         tvCurrentLayoutName = root.findViewById(R.id.tv_current_layout_name);
+        switchMotionTransitions = root.findViewById(R.id.switch_motion_transitions);
 
         // Language & Subtitle
         btnLangId = root.findViewById(R.id.btn_lang_id);
@@ -165,6 +167,7 @@ public class SettingsViewController {
 
         setupThemeOption();
         setupLayoutOption();
+        setupMotionTransitionsOption();
         setupLanguageChips();
         setupDefaultSubtitleOption();
         setupPlayerGlobalOptions();
@@ -200,6 +203,21 @@ public class SettingsViewController {
             cardSettingLayout.setOnClickListener(v -> {
                 HapticHelper.performSelection(v);
                 showLayoutPickerDialog();
+            });
+        }
+    }
+
+    private void setupMotionTransitionsOption() {
+        if (switchMotionTransitions != null) {
+            switchMotionTransitions.setChecked(AppSettings.isMotionTransitionsEnabled(host));
+            switchMotionTransitions.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (isRefreshingUi) return;
+                HapticHelper.performClick(buttonView);
+                AppSettings.setMotionTransitionsEnabled(host, isChecked);
+                host.applyMotionPreference();
+                Toast.makeText(host, host.getString(isChecked
+                        ? R.string.settings_toast_motion_on
+                        : R.string.settings_toast_motion_off), Toast.LENGTH_SHORT).show();
             });
         }
     }
@@ -943,6 +961,7 @@ public class SettingsViewController {
         View[] focusables = {
                 btnTrakteer,
                 cardSettingTheme,
+                switchMotionTransitions,
                 btnLangId, btnLangEn, btnLangJa, btnLangEs,
                 switchAutoSkip, switchAutoNext,
                 cardSettingDefaultSub,
@@ -981,6 +1000,7 @@ public class SettingsViewController {
         View[] leftEdgeItems = {
                 btnTrakteer,
                 cardSettingTheme,
+                switchMotionTransitions,
                 btnLangId,
                 switchAutoSkip, switchAutoNext,
                 cardSettingDefaultSub,
@@ -1080,6 +1100,9 @@ public class SettingsViewController {
         // Safe mode, Haptic, Auto-Skip & Auto-Next switches
         isRefreshingUi = true;
         try {
+            if (switchMotionTransitions != null) {
+                switchMotionTransitions.setChecked(AppSettings.isMotionTransitionsEnabled(host));
+            }
             if (switchSafeMode != null) switchSafeMode.setChecked(AppSettings.isSafeMode(host));
             if (switchHaptic != null) switchHaptic.setChecked(AppSettings.isHapticEnabled(host));
             if (switchAutoSkip != null) switchAutoSkip.setChecked(AppSettings.isAutoSkipEnabled(host));
@@ -1178,6 +1201,7 @@ public class SettingsViewController {
             }
         }
 
+        if (switchMotionTransitions != null) switchMotionTransitions.setThumbTintList(accentTint);
         if (switchSafeMode != null) switchSafeMode.setThumbTintList(accentTint);
         if (ivLayoutIcon != null) ivLayoutIcon.setImageTintList(accentTint);
         if (switchHaptic != null) switchHaptic.setThumbTintList(accentTint);

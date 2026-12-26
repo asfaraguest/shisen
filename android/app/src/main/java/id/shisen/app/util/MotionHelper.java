@@ -37,6 +37,9 @@ public final class MotionHelper {
     private MotionHelper() {}
 
     public static boolean isReducedMotion(Context context) {
+        if (context != null && !AppSettings.isMotionTransitionsEnabled(context)) {
+            return true;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled()) {
             return true;
         }
@@ -110,8 +113,16 @@ public final class MotionHelper {
 
     @SuppressLint("ClickableViewAccessibility")
     public static void attachPressScale(View v) {
-        if (v == null || PlayerKeys.isTv() || isReducedMotion(v.getContext())) return;
+        if (v == null || PlayerKeys.isTv()) return;
         v.setOnTouchListener((view, event) -> {
+            if (isReducedMotion(view.getContext())) {
+                if (view.getScaleX() != 1f || view.getScaleY() != 1f) {
+                    view.animate().cancel();
+                    view.setScaleX(1f);
+                    view.setScaleY(1f);
+                }
+                return false;
+            }
             int action = event.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
                 view.animate().cancel();

@@ -141,6 +141,8 @@ public class AppSettingsTest {
         assertEquals("sub_pos", AppSettings.KEY_SUB_POS);
         assertEquals("sub_bg", AppSettings.KEY_SUB_BG);
         assertEquals("sub_size", AppSettings.KEY_SUB_SIZE);
+        assertEquals("motion_transitions_enabled", AppSettings.KEY_MOTION_TRANSITIONS);
+        assertTrue(AppSettings.isMotionTransitionsEnabled(null));
         assertFalse(AppSettings.isAutoSkipEnabled(null));
         assertEquals("low", AppSettings.getSubtitlePos(null));
         assertEquals("subtle", AppSettings.getSubtitleBg(null));

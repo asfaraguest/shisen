@@ -172,6 +172,8 @@
     <string name="settings_safemode_desc">成人向け・過激コンテンツをカタログや検索から除外します。(Hentaiは常に完全遮断)。</string>
     <string name="settings_haptic_title">📳 触覚振動</string>
     <string name="settings_haptic_desc">メニュー操作、ページ移動、シーク時の微細な振動フィードバック。</string>
+    <string name="settings_motion_transitions_title">モーショントランジション</string>
+    <string name="settings_motion_transitions_desc">ダイアログ、タブ切替、詳細画面ズーム、再生画面の滑らかなアニメーション。</string>
     <string name="settings_section_ai">AI 字幕 (BYOK)</string>
     <string name="settings_section_system">システム情報</string>
     <string name="settings_check_update">🔄 最新版を確認</string>
@@ -228,6 +230,8 @@
     <string name="settings_toast_safe_mode_off">セーフモード OFF</string>
     <string name="settings_toast_haptic_on">触覚フィードバック ON</string>
     <string name="settings_toast_haptic_off">触覚フィードバック OFF</string>
+    <string name="settings_toast_motion_on">モーショントランジション ON</string>
+    <string name="settings_toast_motion_off">モーショントランジション OFF</string>
     <string name="settings_toast_prompt_reset">追加プロンプトをクリアしました（標準プロンプト適用中）</string>
     <string name="settings_toast_key_required">APIキーを入力してください</string>
     <string name="settings_toast_ai_saved">AI設定を保存しました (%s)</string>

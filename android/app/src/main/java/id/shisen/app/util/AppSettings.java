@@ -17,6 +17,7 @@ public class AppSettings {
     private static final String PREFS_NAME = "menatap_app_settings";
     public static final String KEY_SAFE_MODE = "safe_mode_enabled";
     public static final String KEY_HAPTIC_ENABLED = "haptic_enabled";
+    public static final String KEY_MOTION_TRANSITIONS = "motion_transitions_enabled";
     public static final String KEY_DEFAULT_SUB_LANG = "pref_default_sub_lang";
     public static final String KEY_DOWNLOAD_STORAGE_TYPE = "pref_download_storage_type";
     public static final String KEY_UI_LAYOUT_MODE = "pref_ui_layout_mode";
@@ -63,6 +64,18 @@ public class AppSettings {
         SharedPreferences sp = getPrefs(context);
         if (sp != null) {
             sp.edit().putBoolean(KEY_HAPTIC_ENABLED, enabled).apply();
+        }
+    }
+
+    public static boolean isMotionTransitionsEnabled(Context context) {
+        SharedPreferences sp = getPrefs(context);
+        return sp == null || sp.getBoolean(KEY_MOTION_TRANSITIONS, true);
+    }
+
+    public static void setMotionTransitionsEnabled(Context context, boolean enabled) {
+        SharedPreferences sp = getPrefs(context);
+        if (sp != null) {
+            sp.edit().putBoolean(KEY_MOTION_TRANSITIONS, enabled).apply();
         }
     }
 

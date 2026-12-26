@@ -118,6 +118,9 @@ public class SettingsDialog {
             setupAiSubtitleSection(dialogView, activity, dialog);
         }
 
+        // Motion Transitions (Mobile + TV)
+        setupMotionTransitionsSection(dialogView, activity);
+
         // 2. Language Selection (ID / EN / JA / ES)
         setupLanguageSection(dialogView, activity, listener, dialog);
 
@@ -306,6 +309,7 @@ public class SettingsDialog {
         if (sao) {
             int boxStroke = AnimeThemeManager.withAlpha(border, 0x80);
             int[] settingsBoxes = {
+                    R.id.card_settings_motion_transitions,
                     R.id.card_settings_safemode,
                     R.id.card_settings_haptic,
                     R.id.card_settings_system,
@@ -325,6 +329,9 @@ public class SettingsDialog {
         }
 
         updateLanguageChips(root, activity);
+
+        SwitchMaterial switchMotion = root.findViewById(R.id.switch_motion_transitions);
+        if (switchMotion != null) switchMotion.setThumbTintList(accentTint);
 
         SwitchMaterial switchSafeMode = root.findViewById(R.id.switch_safe_mode);
         if (switchSafeMode != null) switchSafeMode.setThumbTintList(accentTint);
@@ -371,6 +378,22 @@ public class SettingsDialog {
                     applyChipStyle((TextView) child, activity, sel);
                 }
             }
+        }
+    }
+
+    private static void setupMotionTransitionsSection(View root, Activity activity) {
+        SwitchMaterial switchMotion = root.findViewById(R.id.switch_motion_transitions);
+        if (switchMotion == null) return;
+        switchMotion.setChecked(AppSettings.isMotionTransitionsEnabled(activity));
+        switchMotion.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            HapticHelper.performClick(buttonView);
+            AppSettings.setMotionTransitionsEnabled(activity, isChecked);
+            Toast.makeText(activity, activity.getString(isChecked
+                    ? R.string.settings_toast_motion_on
+                    : R.string.settings_toast_motion_off), Toast.LENGTH_SHORT).show();
+        });
+        if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+            id.shisen.app.util.TvFocusHelper.attachFocusScale(switchMotion, 1.05f);
         }
     }
 

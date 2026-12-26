@@ -1010,10 +1010,7 @@ public class MainActivity extends AppCompatActivity {
         rvGrid.setLayoutManager(glm);
         rvGrid.setItemViewCacheSize(12);
         rvGrid.setAdapter(gridAdapter);
-        if (!id.shisen.app.ui.player.PlayerKeys.isTv() && !id.shisen.app.util.MotionHelper.isReducedMotion(this)) {
-            rvGrid.setLayoutAnimation(android.view.animation.AnimationUtils.loadLayoutAnimation(
-                    this, R.anim.layout_anim_grid_stagger));
-        }
+        applyMotionPreference();
 
         // Auto-Fold floating pagination (bar Original & tombol 1:1 Split Bottom-Dock) saat scroll
         rvGrid.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -2770,7 +2767,8 @@ public class MainActivity extends AppCompatActivity {
             if (pendingGridLayoutAnim) {
                 pendingGridLayoutAnim = false;
                 if (rvGrid != null && !id.shisen.app.ui.player.PlayerKeys.isTv()
-                        && !id.shisen.app.util.MotionHelper.isReducedMotion(this)) {
+                        && !id.shisen.app.util.MotionHelper.isReducedMotion(this)
+                        && rvGrid.getLayoutAnimation() != null) {
                     rvGrid.scheduleLayoutAnimation();
                 }
             }
@@ -3688,6 +3686,16 @@ public class MainActivity extends AppCompatActivity {
         AniListClient.setSafeModeEnabled(isSafeMode);
         swipeRefresh.setRefreshing(true);
         loadCurrentFeed();
+    }
+
+    /* package */ void applyMotionPreference() {
+        if (rvGrid == null || id.shisen.app.ui.player.PlayerKeys.isTv()) return;
+        if (id.shisen.app.util.MotionHelper.isReducedMotion(this)) {
+            rvGrid.setLayoutAnimation(null);
+        } else if (rvGrid.getLayoutAnimation() == null) {
+            rvGrid.setLayoutAnimation(android.view.animation.AnimationUtils.loadLayoutAnimation(
+                    this, R.anim.layout_anim_grid_stagger));
+        }
     }
 
     /* package */ void openSettingsDialog(boolean focusTheme) {

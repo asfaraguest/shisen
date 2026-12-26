@@ -172,6 +172,8 @@
     <string name="settings_safemode_desc">Filter ecchi &amp; erotica anime from catalog and search results. (Hentai genre is always 100% blocked).</string>
     <string name="settings_haptic_title">📳 Haptic Feedback</string>
     <string name="settings_haptic_desc">Subtle tactile vibration when navigating menus, pagination, and player gestures.</string>
+    <string name="settings_motion_transitions_title">Motion Transitions</string>
+    <string name="settings_motion_transitions_desc">Smooth animations for dialogs, tab switching, anime detail zoom, and video player transitions.</string>
     <string name="settings_section_ai">AI SUBTITLE (BYOK)</string>
     <string name="settings_section_system">SYSTEM &amp; UPDATES</string>
     <string name="settings_check_update">🔄 Check for Updates</string>
@@ -228,6 +230,8 @@
     <string name="settings_toast_safe_mode_off">Safe Mode Off</string>
     <string name="settings_toast_haptic_on">Haptic Feedback On</string>
     <string name="settings_toast_haptic_off">Haptic Feedback Off</string>
+    <string name="settings_toast_motion_on">Motion Transitions On</string>
+    <string name="settings_toast_motion_off">Motion Transitions Off</string>
     <string name="settings_toast_prompt_reset">Custom instructions cleared (using embedded prompt)</string>
     <string name="settings_toast_key_required">Enter an API Key</string>
     <string name="settings_toast_ai_saved">AI settings saved (%s)</string>

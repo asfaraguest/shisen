@@ -172,6 +172,8 @@
     <string name="settings_safemode_desc">Excluir contenido adulto/excesivo del catálogo y búsqueda. (Hentai siempre bloqueado).</string>
     <string name="settings_haptic_title">📳 Vibración Táctil</string>
     <string name="settings_haptic_desc">Vibración sutil al operar menús, páginas, seek.</string>
+    <string name="settings_motion_transitions_title">Transiciones de Movimiento</string>
+    <string name="settings_motion_transitions_desc">Animaciones fluidas para diálogos, pestañas, detalles del anime y el reproductor.</string>
     <string name="settings_section_ai">IA Subtítulos (BYOK)</string>
     <string name="settings_section_system">Información del Sistema</string>
     <string name="settings_check_update">🔄 Comprobar actualización</string>
@@ -228,6 +230,8 @@
     <string name="settings_toast_safe_mode_off">Modo Seguro DESACTIVADO</string>
     <string name="settings_toast_haptic_on">Vibración Táctil ACTIVADA</string>
     <string name="settings_toast_haptic_off">Vibración Táctil DESACTIVADA</string>
+    <string name="settings_toast_motion_on">Transiciones de Movimiento ACTIVADAS</string>
+    <string name="settings_toast_motion_off">Transiciones de Movimiento DESACTIVADAS</string>
     <string name="settings_toast_prompt_reset">Instrucciones adicionales borradas (prompt base activo)</string>
     <string name="settings_toast_key_required">Ingresa API Key</string>
     <string name="settings_toast_ai_saved">Ajustes IA guardados (%s)</string>

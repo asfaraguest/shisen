@@ -2,6 +2,13 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.1] - 2026-12-26
+
+### Ditambahkan
+- **Opsi On/Off Transisi Motion (`AppSettings.java`, `MotionHelper.java`, `MainActivity.java`, `SettingsViewController.java`, `SettingsDialog.java`):**
+  - Menambahkan sakelar **Transisi Motion** (`motion_transitions_enabled`, default aktif) di tab Pengaturan (`layout_settings_view.xml`) dan dialog Pengaturan (`dialog_settings.xml`) yang bertema dinamis serta aman fokus D-Pad untuk Mobile dan Android TV, lengkap dengan string multibahasa (`id`/`en`/`ja`/`es`).
+  - Menghubungkan `MotionHelper.isReducedMotion(Context)` ke preferensi pengguna `AppSettings.isMotionTransitionsEnabled()`, mengecek status *reduced motion* secara dinamis pada `attachPressScale()`, serta memperbarui animasi grid `MainActivity.applyMotionPreference()` seketika saat sakelar diubah.
+
 ## [1.5.0] - 2026-12-26
 
 ### Ditambahkan

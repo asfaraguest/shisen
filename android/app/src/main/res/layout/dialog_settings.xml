@@ -601,6 +601,50 @@
             android:background="@color/frost_border" />
         </LinearLayout>
 
+        <!-- Motion Transitions Switch -->
+        <LinearLayout
+            android:id="@+id/card_settings_motion_transitions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_chip_frost_inactive"
+            android:padding="12dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_motion_transitions_title"
+                    android:textColor="@color/text_frost_bright"
+                    android:textSize="13sp"
+                    android:fontFamily="sans-serif-bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/settings_motion_transitions_desc"
+                    android:textColor="@color/text_frost_subtle"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switch_motion_transitions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:focusable="true"
+                app:thumbTint="@color/accent_glacial"
+                app:trackTint="@color/frost_elevated" />
+        </LinearLayout>
+
         <!-- ================= SECTION: BAHASA ANTARMUKA ================= -->
         <TextView
             android:layout_width="wrap_content"
