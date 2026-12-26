@@ -2,6 +2,16 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.12] - 2026-12-26
+
+### Diperbaiki
+- **Poles Pill Detail (`DetailActivity.java`, `layout/activity_detail.xml`, `layout-land/activity_detail.xml`, `tv/res/layout/activity_detail.xml`):**
+  - Menyempurnakan padding dan jarak antar-pill pada halaman Detail agar lebih rapi dan proporsional.
+- **Fallback Thumbnail & Judul Romaji (`AniListClient.java`, `MenatapDatabase.java`, `ImageLoader.java`, `AnimeAdapter.java`, `PosterHorizontalAdapter.java`, `MainActivity.java`):**
+  - Memperbaiki fallback pemuatan thumbnail serta konsistensi tampilan judul Romaji pada katalog, kartu, dan riwayat lokal.
+- **Subtitle TV Tanpa HUD (`PlayerActivity.java`):**
+  - Memastikan subtitle pada pemutar Android TV tetap terlihat jelas meskipun HUD kontrol pemutaran disembunyikan.
+
 ## [1.5.11] - 2026-12-26
 
 ### Diperbaiki

@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Html;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -944,13 +945,13 @@ public class DetailActivity extends AppCompatActivity {
         TextView pill = new TextView(this);
         pill.setText(text);
         pill.setTextColor(textColor);
-        pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 9.5f : 11f);
+        pill.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, compact ? 10.5f : 11.5f);
         pill.setTypeface(null, bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         pill.setMaxLines(1);
         pill.setSingleLine(true);
-        pill.setIncludeFontPadding(false);
-        int padH = Math.round((compact ? 7f : 9f) * d);
-        int padV = Math.round((compact ? 3f : 5f) * d);
+        pill.setEllipsize(TextUtils.TruncateAt.END);
+        int padH = Math.round((compact ? 9f : 11f) * d);
+        int padV = Math.round((compact ? 4.5f : 6f) * d);
         pill.setPadding(padH, padV, padH, padV);
         pill.setBackground(AnimeThemeManager.isLiquidGlassTheme(this)
                 ? AnimeThemeManager.createBadgeFrostDrawable(this)

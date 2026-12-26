@@ -386,9 +386,7 @@ public class MenatapDatabase extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put("slug", anime.slug);
-        String safeTitle = (anime.title != null && !anime.title.trim().isEmpty())
-                ? anime.title
-                : (anime.romajiTitle != null && !anime.romajiTitle.trim().isEmpty() ? anime.romajiTitle : anime.slug);
+        String safeTitle = anime.getDisplayTitle(anime.slug);
         cv.put("title", safeTitle);
         cv.put("poster", anime.poster != null ? anime.poster : "");
         cv.put("score", anime.score);

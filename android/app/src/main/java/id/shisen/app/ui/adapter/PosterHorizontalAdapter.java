@@ -110,7 +110,9 @@ public class PosterHorizontalAdapter extends RecyclerView.Adapter<PosterHorizont
             holder.tvBadgeEp.setVisibility(View.GONE);
         }
 
-        ImageLoader.loadThumb(anime.poster, holder.ivPoster);
+        String coverUrl = (anime.poster != null && !anime.poster.isEmpty() && !"null".equalsIgnoreCase(anime.poster))
+                ? anime.poster : anime.banner;
+        ImageLoader.loadThumb(coverUrl, holder.ivPoster);
     }
 
     @Override

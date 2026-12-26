@@ -56,7 +56,7 @@ public class AniListClient {
     }
 
     private static final String MEDIA_FIELDS =
-            "id idMal isAdult title { romaji english native } coverImage { extraLarge large } " +
+            "id idMal isAdult title { romaji english native } coverImage { extraLarge large medium } " +
             "bannerImage averageScore status format episodes duration season seasonYear " +
             "description(asHtml: false) genres studios(isMain: true) { nodes { name } } " +
             "nextAiringEpisode { episode airingAt timeUntilAiring }";
@@ -1565,11 +1565,16 @@ public class AniListClient {
             return null;
         }
 
+        a.banner = optSafeString(m, "bannerImage", "");
         JSONObject coverObj = m.optJSONObject("coverImage");
         if (coverObj != null) {
-            a.poster = optSafeString(coverObj, "extraLarge", optSafeString(coverObj, "large", ""));
+            a.poster = optSafeString(coverObj, "extraLarge",
+                    optSafeString(coverObj, "large",
+                            optSafeString(coverObj, "medium", "")));
         }
-        a.banner = optSafeString(m, "bannerImage", "");
+        if (a.poster == null || a.poster.isEmpty()) {
+            a.poster = a.banner;
+        }
 
         int rawScore = m.optInt("averageScore", 0);
         a.score = rawScore > 0 ? (rawScore / 10.0) : 0.0;

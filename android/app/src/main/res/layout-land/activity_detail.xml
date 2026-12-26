@@ -147,6 +147,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     app:chipSpacingHorizontal="5dp"
                     app:chipSpacingVertical="8dp" />
 
@@ -176,6 +178,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     app:chipSpacingHorizontal="5dp"
                     app:chipSpacingVertical="8dp" />
 
@@ -197,7 +201,7 @@
                     android:gravity="center_vertical"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                    android:layout_marginTop="10dp">
+                    android:layout_marginTop="16dp">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_play_primary"

@@ -12,11 +12,13 @@ import android.widget.ImageView;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.security.MessageDigest;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import id.shisen.app.data.service.HttpClientProvider;
+import okhttp3.Request;
+import okhttp3.Response;
 
 public class ImageLoader {
     private static LruCache<String, Bitmap> memoryCache;
@@ -71,44 +73,61 @@ public class ImageLoader {
         load(url, imageView, 320, 480);
     }
 
+    private static String normalizeHttpUrl(String url) {
+        if (url == null) return null;
+        String clean = url.trim();
+        if (clean.startsWith("//")) {
+            clean = "https:" + clean;
+        }
+        if (clean.startsWith("http://") || clean.startsWith("https://")) {
+            return clean;
+        }
+        return null;
+    }
+
     public static void load(String url, ImageView imageView, int reqWidth, int reqHeight) {
         if (imageView == null) return;
-        if (url == null || url.trim().isEmpty()) {
+        final String cleanUrl = normalizeHttpUrl(url);
+        if (cleanUrl == null) {
+            imageView.setTag(null);
             imageView.setImageDrawable(null);
             return;
         }
 
-        imageView.setTag(url);
+        imageView.setTag(cleanUrl);
 
         // 1. Check memory cache
         if (memoryCache != null) {
-            Bitmap memBmp = memoryCache.get(url);
+            Bitmap memBmp = memoryCache.get(cleanUrl);
             if (memBmp != null && !memBmp.isRecycled()) {
                 imageView.setImageBitmap(memBmp);
                 return;
             }
         }
 
+        // Bersihkan drawable lama saat async load baru agar ViewHolder recycle tidak menampilkan gambar usang
+        imageView.setImageDrawable(null);
+
         final int targetW = reqWidth > 0 ? reqWidth : 600;
         final int targetH = reqHeight > 0 ? reqHeight : 900;
 
         // 2. Load from disk or network asynchronously
         executor.execute(() -> {
-            Bitmap bmp = loadFromDisk(url, targetW, targetH);
+            Bitmap bmp = loadFromDisk(cleanUrl, targetW, targetH);
             if (bmp == null) {
-                boolean downloaded = downloadToDisk(url);
+                boolean downloaded = downloadToDisk(cleanUrl);
                 if (downloaded) {
-                    bmp = loadFromDisk(url, targetW, targetH);
+                    bmp = loadFromDisk(cleanUrl, targetW, targetH);
                 }
             }
 
             if (bmp != null) {
                 if (memoryCache != null) {
-                    memoryCache.put(url, bmp);
+                    memoryCache.put(cleanUrl, bmp);
                 }
                 final Bitmap finalBmp = bmp;
                 mainHandler.post(() -> {
-                    if (url.equals(imageView.getTag())) {
+                    if (cleanUrl.equals(imageView.getTag())) {
                         imageView.setImageBitmap(finalBmp);
                     }
                 });
@@ -146,48 +165,42 @@ public class ImageLoader {
 
     private static boolean downloadToDisk(String urlStr) {
         if (diskCacheDir == null) return false;
-        HttpURLConnection conn = null;
+        String cleanUrl = normalizeHttpUrl(urlStr);
+        if (cleanUrl == null) return false;
         File tmp = null;
         try {
-            URL url = new URL(urlStr);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(10000);
-            conn.setReadTimeout(10000);
-            conn.setInstanceFollowRedirects(true);
-            conn.setRequestProperty("User-Agent", id.shisen.app.data.service.HttpClientProvider.USER_AGENT);
-            conn.connect();
+            Request req = new Request.Builder()
+                    .url(cleanUrl)
+                    .header("User-Agent", HttpClientProvider.USER_AGENT)
+                    .build();
+            try (Response resp = HttpClientProvider.getClient().newCall(req).execute()) {
+                if (resp.isSuccessful() && resp.body() != null) {
+                    String hash = md5(cleanUrl);
+                    File target = new File(diskCacheDir, hash);
+                    tmp = new File(diskCacheDir, hash + "_" + System.currentTimeMillis() + ".tmp");
 
-            if (conn.getResponseCode() == 200) {
-                String hash = md5(urlStr);
-                File target = new File(diskCacheDir, hash);
-                tmp = new File(diskCacheDir, hash + "_" + System.currentTimeMillis() + ".tmp");
-
-                try (InputStream is = conn.getInputStream();
-                     FileOutputStream fos = new FileOutputStream(tmp)) {
-                    byte[] buffer = new byte[8192];
-                    int len;
-                    while ((len = is.read(buffer)) != -1) {
-                        fos.write(buffer, 0, len);
+                    try (InputStream is = resp.body().byteStream();
+                         FileOutputStream fos = new FileOutputStream(tmp)) {
+                        byte[] buffer = new byte[8192];
+                        int len;
+                        while ((len = is.read(buffer)) != -1) {
+                            fos.write(buffer, 0, len);
+                        }
+                        fos.flush();
                     }
-                    fos.flush();
-                }
 
-                if (tmp.exists() && tmp.length() > 0) {
-                    if (target.exists()) {
-                        target.delete();
+                    if (tmp.exists() && tmp.length() > 0) {
+                        if (target.exists()) {
+                            target.delete();
+                        }
+                        return tmp.renameTo(target);
                     }
-                    return tmp.renameTo(target);
                 }
             }
         } catch (Throwable ignored) {
         } finally {
             if (tmp != null && tmp.exists()) {
                 tmp.delete();
-            }
-            if (conn != null) {
-                try {
-                    conn.disconnect();
-                } catch (Throwable ignored) {}
             }
         }
         return false;

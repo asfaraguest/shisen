@@ -749,7 +749,9 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         bindEditorialExtras(holder, anime);
 
         // Muat thumbnail 320x480 untuk efisiensi memori & kelancaran scroll
-        ImageLoader.loadThumb(anime.poster, holder.ivPoster);
+        String coverUrl = (anime.poster != null && !anime.poster.isEmpty() && !"null".equalsIgnoreCase(anime.poster))
+                ? anime.poster : anime.banner;
+        ImageLoader.loadThumb(coverUrl, holder.ivPoster);
     }
 
     public static class HeroViewHolder extends RecyclerView.ViewHolder {

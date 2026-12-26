@@ -331,11 +331,21 @@ public class PlayerActivity extends AppCompatActivity {
                     if (playerActive && subtitleManager.isSubEnabled()) {
                         String text = subtitleManager.getCurrentText(player.getCurrentPosition());
                         if (text != null && !text.isEmpty()) {
-                            if (!text.equals(tvSubtitles.getText().toString())) {
+                            boolean textChanged = !text.equals(tvSubtitles.getText().toString());
+                            if (textChanged) {
                                 tvSubtitles.setText(text);
                             }
-                            if (tvSubtitles.getVisibility() != View.VISIBLE) {
+                            boolean becameVisible = tvSubtitles.getVisibility() != View.VISIBLE;
+                            if (becameVisible) {
                                 tvSubtitles.setVisibility(View.VISIBLE);
+                                tvSubtitles.bringToFront();
+                                if (layoutTopBar != null && layoutTopBar.getVisibility() == View.VISIBLE) {
+                                    layoutTopBar.bringToFront();
+                                }
+                            }
+                            if (textChanged || becameVisible) {
+                                tvSubtitles.requestLayout();
+                                tvSubtitles.invalidate();
                             }
                         } else {
                             if (tvSubtitles.getText().length() > 0) tvSubtitles.setText("");
@@ -1515,28 +1525,13 @@ public class PlayerActivity extends AppCompatActivity {
             subView.setUserDefaultStyle();
         }
 
-        // Reparent tvSubtitles ke playerView.getOverlayFrameLayout() agar berada di panggung overlay resmi Media3 di atas SurfaceView
-        FrameLayout overlayFrame = playerView.getOverlayFrameLayout();
-        if (overlayFrame != null && tvSubtitles != null) {
-            ViewGroup oldParent = (ViewGroup) tvSubtitles.getParent();
-            if (oldParent != null && oldParent != overlayFrame) {
-                oldParent.removeView(tvSubtitles);
-                FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
-                );
-                int marginH = (int) dpToPx(24);
-                flp.leftMargin = marginH;
-                flp.rightMargin = marginH;
-                int marginB = (int) dpToPx(22);
-                flp.bottomMargin = marginB;
-                overlayFrame.addView(tvSubtitles, flp);
-            }
+        // Pertahankan tvSubtitles di fl_player_wrapper (di atas player_view SurfaceView) agar tetap ter-composite saat HUD TV disembunyikan
+        if (tvSubtitles != null) {
             tvSubtitles.setElevation(25f);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 tvSubtitles.setZ(25f);
             }
+            tvSubtitles.bringToFront();
         }
 
         bindExoControlButtons();
@@ -3067,7 +3062,7 @@ public class PlayerActivity extends AppCompatActivity {
             metaBuilder.setTitle(ep.title != null && !ep.title.isEmpty() ? ep.title : "Episode " + ep.number);
         }
         if (anime != null) {
-            metaBuilder.setArtist(anime.title);
+            metaBuilder.setArtist(anime.getDisplayTitle());
             if (!isOfflinePlayback && anime.poster != null && !anime.poster.isEmpty()) {
                 metaBuilder.setArtworkUri(Uri.parse(anime.poster));
             }
@@ -3278,7 +3273,7 @@ public class PlayerActivity extends AppCompatActivity {
             lastHistorySavePosition = pos;
 
             final String slug = anime.slug;
-            final String title = anime.title;
+            final String title = anime.getDisplayTitle();
             final String poster = anime.poster;
             final int epNum = ep.number;
             dbExecutor.execute(() -> {
@@ -3883,13 +3878,8 @@ public class PlayerActivity extends AppCompatActivity {
 
     private String getSafeAnimeTitle() {
         if (anime == null) return "";
-        if (anime.title != null && !anime.title.trim().isEmpty()) {
-            return anime.title.trim();
-        }
-        if (anime.romajiTitle != null && !anime.romajiTitle.trim().isEmpty()) {
-            return anime.romajiTitle.trim();
-        }
-        return "";
+        String displayTitle = anime.getDisplayTitle("");
+        return displayTitle != null ? displayTitle.trim() : "";
     }
 
     private SubtitleTrack findEnglishTrack(List<SubtitleTrack> tracks) {

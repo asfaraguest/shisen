@@ -49,9 +49,11 @@ import id.shisen.app.data.subtitle.AiSubtitleService;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
 
@@ -3435,27 +3437,34 @@ public class MainActivity extends AppCompatActivity {
     @SafeVarargs
     private final List<Anime> mergeAnimeLists(List<Anime>... sources) {
         List<Anime> merged = new ArrayList<>();
-        Set<String> seenKeys = new HashSet<>();
-        Set<Integer> seenAnilistIds = new HashSet<>();
+        Map<String, Anime> byKey = new HashMap<>();
+        Map<Integer, Anime> byAnilistId = new HashMap<>();
         if (sources == null) return merged;
         for (List<Anime> list : sources) {
             if (list == null) continue;
             for (Anime a : list) {
                 if (a == null) continue;
                 int alId = a.anilistId > 0 ? a.anilistId : a.id;
-                if (alId > 0 && seenAnilistIds.contains(alId)) continue;
                 String k = normalizeAnimeKey(a);
-                if (!k.isEmpty() && seenKeys.contains(k)) continue;
+                Anime existing = alId > 0 ? byAnilistId.get(alId) : null;
+                if (existing == null && !k.isEmpty()) {
+                    existing = byKey.get(k);
+                }
+                if (existing != null) {
+                    existing.mergeMetadataFrom(a);
+                    continue;
+                }
                 merged.add(a);
-                if (alId > 0) seenAnilistIds.add(alId);
-                if (!k.isEmpty()) seenKeys.add(k);
+                if (alId > 0) byAnilistId.put(alId, a);
+                if (!k.isEmpty()) byKey.put(k, a);
             }
         }
         return merged;
     }
 
     private String normalizeAnimeKey(Anime a) {
-        String raw = a.title != null && !a.title.isEmpty() ? a.title : (a.slug != null ? a.slug : "");
+        String raw = a.getDisplayTitle("");
+        if (raw.isEmpty() && a.slug != null) raw = a.slug;
         return raw.toLowerCase(Locale.US).replaceAll("[^a-z0-9]", "");
     }
 
