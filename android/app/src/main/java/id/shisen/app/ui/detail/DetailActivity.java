@@ -950,7 +950,7 @@ public class DetailActivity extends AppCompatActivity {
         pill.setSingleLine(true);
         pill.setIncludeFontPadding(false);
         int padH = Math.round((compact ? 7f : 9f) * d);
-        int padV = Math.round((compact ? 3f : 4f) * d);
+        int padV = Math.round((compact ? 3f : 5f) * d);
         pill.setPadding(padH, padV, padH, padV);
         pill.setBackground(AnimeThemeManager.isLiquidGlassTheme(this)
                 ? AnimeThemeManager.createBadgeFrostDrawable(this)

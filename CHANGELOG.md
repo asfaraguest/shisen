@@ -2,6 +2,13 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.11] - 2026-12-26
+
+### Diperbaiki
+- **Jarak Pill Detail & Floating Pagination Bar (`DetailActivity.java`, `MainActivity.java`, `mobile/DeviceNav.java`, `tv/DeviceNav.java`, `layout/activity_detail.xml`, `layout-land/activity_detail.xml`, `tv/res/layout/activity_detail.xml`, `layout/activity_main.xml`):**
+  - Merapikan jarak antar-pill tag dan meta pada halaman Detail agar tidak saling bertumpuk/berdempetan saat membungkus baris.
+  - Memusatkan *floating pagination bar* di layar utama serta memastikan bar dan tombol navigasinya tidak terpotong di tepi layar maupun bertabrakan dengan elemen di sekitarnya.
+
 ## [1.5.10] - 2026-12-26
 
 ### Diperbaiki

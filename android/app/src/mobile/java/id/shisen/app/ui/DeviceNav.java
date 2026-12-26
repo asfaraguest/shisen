@@ -402,7 +402,6 @@ public final class DeviceNav {
         if (fabMenuTrigger != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) fabMenuTrigger.getLayoutParams();
             if (lp != null) {
-                lp.bottomMargin = baseBottomMargin;
                 lp.setMarginEnd(baseEndMargin);
                 fabMenuTrigger.setLayoutParams(lp);
             }
@@ -410,34 +409,19 @@ public final class DeviceNav {
         if (layoutPagination != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) layoutPagination.getLayoutParams();
             if (lp != null) {
-                int startMargin = Math.round(12f * density) + leftInset;
-                int endMargin = Math.round((useBottomDock ? 12f : 72f) * density) + rightInset;
+                int hMargin = Math.round(16f * density);
                 lp.bottomMargin = baseBottomMargin;
-                lp.setMarginStart(startMargin);
-                lp.setMarginEnd(endMargin);
+                lp.setMarginStart(hMargin + leftInset);
+                lp.setMarginEnd(hMargin + rightInset);
                 layoutPagination.setLayoutParams(lp);
-                if (host != null) {
-                    int screenW = host.getResources().getDisplayMetrics().widthPixels;
-                    int availW = screenW - startMargin - endMargin - Math.round(76f * density);
-                    int maxBtnW = Math.max(Math.round(64f * density), availW / 2);
-                    View prev = layoutPagination.findViewById(R.id.btn_prev_page);
-                    View next = layoutPagination.findViewById(R.id.btn_next_page);
-                    if (prev instanceof TextView) ((TextView) prev).setMaxWidth(maxBtnW);
-                    if (next instanceof TextView) ((TextView) next).setMaxWidth(maxBtnW);
-                }
             }
         }
-
-        int menuBottomMargin = useBottomDock
-                ? ((int) ((isCompactDock ? 78 : 70) * density) + bottomInset)
-                : (baseBottomMargin + (int) (48 * density) + (int) (10 * density));
 
         boolean isLand = host != null && host.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
 
         if (scrollFoldedMenu != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) scrollFoldedMenu.getLayoutParams();
             if (lp != null) {
-                lp.bottomMargin = menuBottomMargin;
                 lp.setMarginEnd(baseEndMargin);
                 if (isLand) {
                     lp.height = (int) (210 * density);
@@ -449,9 +433,42 @@ public final class DeviceNav {
         } else if (layoutFoldedMenu != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) layoutFoldedMenu.getLayoutParams();
             if (lp != null) {
-                lp.bottomMargin = menuBottomMargin;
                 lp.setMarginEnd(baseEndMargin);
                 layoutFoldedMenu.setLayoutParams(lp);
+            }
+        }
+        syncFabPaginationOffset();
+    }
+
+    /** Naikkan FAB dan menu lipat di atas pagination bar agar tidak bertumpukan. */
+    public void syncFabPaginationOffset() {
+        if (layoutSideRail != null || host == null) return;
+        float density = lastDensity > 0f ? lastDensity : host.getResources().getDisplayMetrics().density;
+        boolean useBottomDock = isUsingBottomDock();
+        boolean isCompactDock = useBottomDock
+                && id.shisen.app.util.AppSettings.LAYOUT_COMPACT.equals(id.shisen.app.util.AppSettings.getUiLayoutMode(host));
+        int baseBottomMargin = (int) (18 * density) + lastBottomInset;
+        boolean pagVisible = !useBottomDock && layoutPagination != null
+                && layoutPagination.getVisibility() == View.VISIBLE;
+        int fabBottomMargin = baseBottomMargin + (pagVisible ? Math.round(60f * density) : 0);
+
+        if (fabMenuTrigger != null) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) fabMenuTrigger.getLayoutParams();
+            if (lp != null && lp.bottomMargin != fabBottomMargin) {
+                lp.bottomMargin = fabBottomMargin;
+                fabMenuTrigger.setLayoutParams(lp);
+            }
+        }
+
+        int menuBottomMargin = useBottomDock
+                ? ((int) ((isCompactDock ? 78 : 70) * density) + lastBottomInset)
+                : (fabBottomMargin + (int) (48 * density) + (int) (10 * density));
+        View menuTarget = scrollFoldedMenu != null ? scrollFoldedMenu : layoutFoldedMenu;
+        if (menuTarget != null) {
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) menuTarget.getLayoutParams();
+            if (lp != null && lp.bottomMargin != menuBottomMargin) {
+                lp.bottomMargin = menuBottomMargin;
+                menuTarget.setLayoutParams(lp);
             }
         }
     }

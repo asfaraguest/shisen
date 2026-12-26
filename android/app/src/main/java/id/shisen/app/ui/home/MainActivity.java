@@ -2616,6 +2616,7 @@ public class MainActivity extends AppCompatActivity {
             layoutPagination.setVisibility(View.GONE);
         }
         setSplitButtonsVisibility(View.GONE);
+        if (deviceNav != null) deviceNav.syncFabPaginationOffset();
     }
 
     private void setSplitButtonsVisibility(int visibility) {
@@ -2738,6 +2739,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (usesSplitPagination()) {
             if (layoutPagination != null) layoutPagination.setVisibility(View.GONE);
+            if (deviceNav != null) deviceNav.syncFabPaginationOffset();
             setSplitButtonsVisibility(View.VISIBLE);
             if (btnSplitPrevPage != null) {
                 boolean canPrev = currentPage > 1;
@@ -2760,6 +2762,7 @@ public class MainActivity extends AppCompatActivity {
         if (layoutPagination == null) return;
         layoutPagination.setVisibility(View.VISIBLE);
         layoutPagination.setAlpha(1.0f);
+        if (deviceNav != null) deviceNav.syncFabPaginationOffset();
         if (tvPageIndicator != null) {
             tvPageIndicator.setText(getString(R.string.page_indicator_format, currentPage));
         }

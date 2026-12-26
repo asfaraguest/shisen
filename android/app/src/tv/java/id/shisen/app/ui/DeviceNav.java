@@ -250,6 +250,9 @@ public final class DeviceNav {
         applyInsets(topInset, bottomInset, density);
     }
 
+    public void syncFabPaginationOffset() {
+    }
+
     public void onTabChanged(MainActivity.MainTab tab) {
         updateTvRailHighlight(tab);
     }

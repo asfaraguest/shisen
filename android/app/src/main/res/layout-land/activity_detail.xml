@@ -175,7 +175,7 @@
                     android:id="@+id/chipgroup_detail_genres"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="12dp"
                     app:chipSpacingHorizontal="5dp"
                     app:chipSpacingVertical="8dp" />
 
