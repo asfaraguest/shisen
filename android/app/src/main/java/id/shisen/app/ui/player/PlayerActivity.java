@@ -965,7 +965,7 @@ public class PlayerActivity extends AppCompatActivity {
             View centerControls = playerView.findViewById(androidx.media3.ui.R.id.exo_center_controls);
             if (centerControls != null && centerControls.getLayoutParams() instanceof FrameLayout.LayoutParams) {
                 FrameLayout.LayoutParams clp = (FrameLayout.LayoutParams) centerControls.getLayoutParams();
-                int targetBottom = isLandscape ? 0 : (int) dpToPx(28);
+                int targetBottom = (isLandscape || PlayerKeys.isTv()) ? 0 : (int) dpToPx(56);
                 if (clp.bottomMargin != targetBottom) {
                     clp.bottomMargin = targetBottom;
                     centerControls.setLayoutParams(clp);
@@ -974,7 +974,7 @@ public class PlayerActivity extends AppCompatActivity {
             int playSize = (int) dpToPx(isLandscape ? 58 : 48);
             int rewSize = (int) dpToPx(isLandscape ? 44 : 38);
             int prevNextSize = (int) dpToPx(isLandscape ? 44 : 38);
-            int actionSize = (int) dpToPx(isLandscape ? 42 : 38);
+            int actionSize = (int) dpToPx(isLandscape ? 42 : 36);
             int actionGap = (int) dpToPx(isLandscape ? 6 : 4);
             setViewSizeIfChanged(btnExoPlayPause, playSize, playSize, 0, 0);
             setViewSizeIfChanged(btnExoRew, rewSize, rewSize, 0, (int) dpToPx(isLandscape ? 16 : 6));
@@ -1005,35 +1005,54 @@ public class PlayerActivity extends AppCompatActivity {
             ViewGroup.MarginLayoutParams slp = (ViewGroup.MarginLayoutParams) btnSkipOpEd.getLayoutParams();
             int bottomM = PlayerKeys.isTv()
                     ? (int) dpToPx(48)
-                    : (int) dpToPx(isLandscape ? (controllerVisible ? 92 : 24) : (controllerVisible ? 70 : 14))
+                    : (int) dpToPx(isLandscape ? (controllerVisible ? 118 : 24) : (controllerVisible ? 82 : 16))
                             + (isLandscape ? landscapeInsetBottom : 0);
             int rightM = PlayerKeys.isTv()
                     ? (int) dpToPx(36)
-                    : (int) dpToPx(isLandscape ? 16 : 10) + (isLandscape ? landscapeInsetRight : 0);
+                    : (int) dpToPx(16) + (isLandscape ? landscapeInsetRight : 0);
             if (slp.bottomMargin != bottomM || slp.rightMargin != rightM) {
                 slp.bottomMargin = bottomM;
                 slp.rightMargin = rightM;
                 btnSkipOpEd.setLayoutParams(slp);
             }
             btnSkipOpEd.setTextSize(TypedValue.COMPLEX_UNIT_SP, isLandscape ? 13f : 11.5f);
-            btnSkipOpEd.setMinHeight((int) dpToPx(isLandscape ? 44 : 38));
+            btnSkipOpEd.setMinHeight((int) dpToPx(44));
         }
         updateBufferingLayoutPosition(controllerVisible);
     }
 
     private void applyExoBottomBarInsets(boolean isLandscape) {
         if (playerView == null) return;
+        boolean compactPortrait = !isLandscape && !PlayerKeys.isTv();
         View exoBottomBar = playerView.findViewById(androidx.media3.ui.R.id.exo_bottom_bar);
         if (exoBottomBar == null) return;
         int basePadH = PlayerKeys.isTv() ? (int) dpToPx(32) : (int) dpToPx(isLandscape ? 16 : 8);
         int padLeft = isLandscape ? (basePadH + landscapeInsetLeft) : basePadH;
         int padRight = isLandscape ? (basePadH + landscapeInsetRight) : basePadH;
-        int padTop = (int) dpToPx(isLandscape ? 16 : 4);
+        int padTop = (int) dpToPx(compactPortrait ? 2 : 16);
         int basePadBottom = PlayerKeys.isTv() ? (int) dpToPx(20) : (int) dpToPx(isLandscape ? 10 : 4);
         int padBottom = isLandscape ? (basePadBottom + landscapeInsetBottom) : basePadBottom;
         if (exoBottomBar.getPaddingLeft() != padLeft || exoBottomBar.getPaddingTop() != padTop
                 || exoBottomBar.getPaddingRight() != padRight || exoBottomBar.getPaddingBottom() != padBottom) {
             exoBottomBar.setPadding(padLeft, padTop, padRight, padBottom);
+        }
+        View bottomRow = playerView.findViewById(R.id.exo_bottom_controls_row);
+        if (bottomRow != null) {
+            int rowMinH = (int) dpToPx(compactPortrait ? 36 : 40);
+            if (bottomRow.getMinimumHeight() != rowMinH) {
+                bottomRow.setMinimumHeight(rowMinH);
+            }
+        }
+        View timeBar = playerView.findViewById(androidx.media3.ui.R.id.exo_progress);
+        if (timeBar != null && timeBar.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams tlp = (ViewGroup.MarginLayoutParams) timeBar.getLayoutParams();
+            int targetH = (int) dpToPx(compactPortrait ? 28 : 36);
+            int targetTop = (int) dpToPx(compactPortrait ? 0 : 2);
+            if (tlp.height != targetH || tlp.topMargin != targetTop) {
+                tlp.height = targetH;
+                tlp.topMargin = targetTop;
+                timeBar.setLayoutParams(tlp);
+            }
         }
     }
 
@@ -5451,12 +5470,17 @@ public class PlayerActivity extends AppCompatActivity {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     playerHeight + portraitTopInset
             ));
+            ViewCompat.requestApplyInsets(root != null ? root : flPlayerWrapper);
 
             getWindow().setStatusBarColor(Color.BLACK);
             if (controller != null) {
                 controller.show(WindowInsetsCompat.Type.systemBars());
                 controller.setAppearanceLightStatusBars(false);
                 controller.setAppearanceLightNavigationBars(false);
+            }
+            boolean isInPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
+            if (!isInPip && !isScreenLocked && playerView != null) {
+                playerView.showController();
             }
         }
         applyEffectiveResizeMode();

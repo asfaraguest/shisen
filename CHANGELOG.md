@@ -2,6 +2,13 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.13] - 2026-12-27
+
+### Diperbaiki
+- **HUD Portrait ExoPlayer & Penempatan Tombol Skip OP/ED (`PlayerActivity.java`, `activity_player.xml`, `custom_exo_control_view.xml`):**
+  - Menyesuaikan margin bawah kontrol tengah (`56dp` pada portrait non-TV), tinggi & padding *bottom bar* ringkas (`exo_bottom_controls_row` / `exo_progress`), serta memicu ulang `requestApplyInsets` dan `showController()` saat kembali ke mode portrait agar HUD tidak terpotong atau tertahan.
+  - Menaikkan posisi & elevasi (`26dp`) tombol **Skip OP/ED** (`btn_skip_op_ed`, `minHeight="44dp"`) di atas *bottom bar* ExoPlayer agar tidak bertumpuk dengan kontrol pemutar di mode portrait maupun lanskap.
+
 ## [1.5.12] - 2026-12-26
 
 ### Diperbaiki

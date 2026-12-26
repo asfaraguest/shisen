@@ -209,6 +209,7 @@
             android:layout_height="wrap_content"
             android:minHeight="44dp"
             android:minWidth="0dp"
+            android:elevation="26dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:layout_gravity="bottom|end"

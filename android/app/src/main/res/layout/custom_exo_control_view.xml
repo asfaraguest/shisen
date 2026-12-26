@@ -95,6 +95,7 @@
         android:paddingBottom="8dp">
 
         <LinearLayout
+            android:id="@+id/exo_bottom_controls_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="40dp"
