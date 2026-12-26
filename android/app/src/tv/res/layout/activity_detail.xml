@@ -338,6 +338,7 @@
 
         <!-- Luminous Frosted Glass Seam between Info and Episodes -->
         <View
+            android:id="@+id/view_detail_vertical_seam"
             android:layout_width="1.5dp"
             android:layout_height="match_parent"
             android:background="@drawable/bg_tv_glass_divider"

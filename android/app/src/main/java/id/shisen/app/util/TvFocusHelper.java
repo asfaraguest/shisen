@@ -60,9 +60,7 @@ public final class TvFocusHelper {
      */
     public static void attachCardFocus(MaterialCardView card, float focusedScale) {
         if (card == null) return;
-        final int defaultStrokePx = Math.max(1, (int) (1.0f * card.getResources().getDisplayMetrics().density));
         final int focusStrokePx = Math.max(5, (int) (3.0f * card.getResources().getDisplayMetrics().density));
-        final ColorStateList defaultBgColor = card.getCardBackgroundColor();
 
         card.setOnFocusChangeListener((v, hasFocus) -> {
             float targetScale = hasFocus ? focusedScale : 1.0f;
@@ -76,17 +74,19 @@ public final class TvFocusHelper {
                     .setInterpolator(INTERPOLATOR)
                     .start();
 
-            int defaultStrokeColor = AnimeThemeManager.getBorderColor(card.getContext());
-            int focusedStrokeColor = AnimeThemeManager.getPrimaryAccentColor(card.getContext());
-            int surfaceColor = AnimeThemeManager.getSurfaceColor(card.getContext());
-            ColorStateList focusedBgColor = ColorStateList.valueOf(
-                    AnimeThemeManager.withAlpha(focusedStrokeColor, 0x26) == 0 ? surfaceColor :
-                            blendOverlay(surfaceColor, focusedStrokeColor)
-            );
-
-            card.setStrokeColor(hasFocus ? focusedStrokeColor : defaultStrokeColor);
-            card.setStrokeWidth(hasFocus ? focusStrokePx : defaultStrokePx);
-            card.setCardBackgroundColor(hasFocus ? focusedBgColor : (defaultBgColor != null ? ColorStateList.valueOf(surfaceColor) : defaultBgColor));
+            if (hasFocus) {
+                int focusedStrokeColor = AnimeThemeManager.getPrimaryAccentColor(card.getContext());
+                int surfaceColor = AnimeThemeManager.getSurfaceColor(card.getContext());
+                ColorStateList focusedBgColor = ColorStateList.valueOf(
+                        AnimeThemeManager.withAlpha(focusedStrokeColor, 0x26) == 0 ? surfaceColor :
+                                blendOverlay(surfaceColor, focusedStrokeColor)
+                );
+                card.setStrokeColor(focusedStrokeColor);
+                card.setStrokeWidth(focusStrokePx);
+                card.setCardBackgroundColor(focusedBgColor);
+            } else {
+                AnimeThemeManager.applyThemedCardFrame(card, card.getContext(), false);
+            }
         });
     }
 

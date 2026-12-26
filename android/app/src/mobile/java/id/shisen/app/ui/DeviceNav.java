@@ -635,10 +635,11 @@ public final class DeviceNav {
         boolean aero = id.shisen.app.util.AnimeThemeManager.isAeroTheme(host);
         boolean modernBox = id.shisen.app.util.AnimeThemeManager.isCatppuccinTheme(host)
                 || id.shisen.app.util.AnimeThemeManager.isYorhaTheme(host)
-                || id.shisen.app.util.AnimeThemeManager.isMangaInkTheme(host);
+                || id.shisen.app.util.AnimeThemeManager.isMangaInkTheme(host)
+                || id.shisen.app.util.AnimeThemeManager.isSakuraTheme(host);
         int iconTint = (liquidGlass || aero)
                 ? (isActive ? accentColor : 0xFFEAF6FF)
-                : ((sao && !isActive) ? 0xFFCBD5E1 : accentColor);
+                : ((sao && !isActive) ? 0xFFD4D4D8 : accentColor);
         for (int i = 0; i < vg.getChildCount(); i++) {
             View child = vg.getChildAt(i);
             if (child instanceof ImageView) {

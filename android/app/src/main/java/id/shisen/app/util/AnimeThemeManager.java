@@ -256,9 +256,14 @@ public class AnimeThemeManager {
         return getSurfaceColorForTheme(getTheme(context));
     }
 
+    private static boolean isSaoKeyForMobile(String normalizedTheme) {
+        return !id.shisen.app.ui.player.PlayerKeys.isTv()
+                && (THEME_NEON_BLUE.equals(normalizedTheme) || THEME_AINCRAD.equals(normalizedTheme));
+    }
+
     public static int getSurfaceColorForTheme(String theme) {
-        if (isMobileSaoEnabled()) return getSaoSurfaceColor();
         String normalized = normalizeThemeKey(theme);
+        if (isSaoKeyForMobile(normalized)) return getSaoSurfaceColor();
         switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFF191C22;
@@ -289,8 +294,8 @@ public class AnimeThemeManager {
     }
 
     public static int getBorderColorForTheme(String theme) {
-        if (isMobileSaoEnabled()) return getSaoHairlineColor();
         String normalized = normalizeThemeKey(theme);
+        if (isSaoKeyForMobile(normalized)) return getSaoHairlineColor();
         switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFF2E3440;
@@ -326,8 +331,8 @@ public class AnimeThemeManager {
     }
 
     public static int getVoidColorForTheme(String theme) {
-        if (isMobileSaoEnabled()) return getSaoVoidColor();
         String normalized = normalizeThemeKey(theme);
+        if (isSaoKeyForMobile(normalized)) return getSaoVoidColor();
         switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFF111317;
@@ -541,7 +546,7 @@ public class AnimeThemeManager {
                     Math.max(1, Math.round(density(context))),
                     0x55E0F7FF);
         }
-        if (!id.shisen.app.ui.player.PlayerKeys.isTv() && (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context))) {
+        if (!id.shisen.app.ui.player.PlayerKeys.isTv() && (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context) || isSakuraTheme(context))) {
             return new GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{withAlpha(getSurfaceColor(context), 0xE6), withAlpha(getVoidColor(context), 0x99), 0x00000000}
@@ -906,6 +911,14 @@ public class AnimeThemeManager {
         }
         if (!isTv && isMangaInkTheme(context)) {
             return new MangaHalftoneCanvasDrawable(density(context));
+        }
+        if (isTv && (isLiquidGlassTheme(context) || isAeroTheme(context)
+                || isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context))) {
+            int voidCol = getVoidColor(context);
+            return new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{blendArgb(voidCol, getSurfaceColor(context), 0.35f), voidCol}
+            );
         }
         Drawable fallback = ContextCompat.getDrawable(context, getCanvasBackgroundResId(context));
         return fallback != null ? fallback : new android.graphics.drawable.ColorDrawable(getVoidColor(context));
@@ -1362,7 +1375,7 @@ public class AnimeThemeManager {
             return wrapRipple(buildGlassLayer(r, bgColors, strokePx, isCurrent ? accent : (isWatched ? withAlpha(hpGreen, 0x80) : 0x59FFFFFF)),
                     withAlpha(accent, 0x38), r);
         }
-        if (!isCurrent && !isWatched && (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context))) {
+        if (!isCurrent && !isWatched && (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context) || isSakuraTheme(context))) {
             strokeColor = getBorderColor(context);
         }
         flatGlass.setColor(fillColor);
@@ -1375,6 +1388,30 @@ public class AnimeThemeManager {
         return new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{0x00081834, 0x80081834, 0xEB081834}
+        );
+    }
+
+    /** Scrim horizontal kiri->kanan untuk Hero Banner sesuai tema aktif. */
+    public static Drawable createHeroHorizontalScrimDrawable(Context context) {
+        if (context == null || isTensuraTheme(context)) {
+            return createTensuraHeroHorizontalScrimDrawable();
+        }
+        int v = getVoidColor(context);
+        return new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{withAlpha(v, 0xE6), withAlpha(v, 0x99), withAlpha(v, 0x1A)}
+        );
+    }
+
+    /** Scrim vignette bawah halus untuk Hero Banner sesuai tema aktif. */
+    public static Drawable createHeroBottomScrimDrawable(Context context) {
+        if (context == null || isTensuraTheme(context)) {
+            return createFrostedHeroBottomScrimDrawable();
+        }
+        int v = getVoidColor(context);
+        return new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{withAlpha(v, 0x00), withAlpha(v, 0x80), withAlpha(v, 0xD9)}
         );
     }
 
@@ -1575,7 +1612,7 @@ public class AnimeThemeManager {
                             withAlpha(getPrimaryAccentColor(context), 0x38), rDp * d));
         } else {
             applyBackgroundPreservingPadding(card,
-                    createPillDrawable(context, 0xFF10162A, 0xFF233252, 1f, 12f));
+                    createPillDrawable(context, surface, border, 1f, 12f));
         }
     }
 
@@ -1671,66 +1708,42 @@ public class AnimeThemeManager {
     public static Drawable createChipDrawable(Context context, boolean isSelected) {
         float d = density(context);
         int accent = getPrimaryAccentColor(context);
+        int surface = getSurfaceColor(context);
+        int border = getBorderColor(context);
+        int focusStrokePx = Math.max(2, Math.round(2f * d));
         if (isMobileSaoEnabled() || isCatppuccinTheme(context)) {
-            float r = 0f;
-            GradientDrawable normal = new GradientDrawable();
-            normal.setCornerRadius(r);
-            if (isSelected) {
-                normal.setColor(accent);
-            } else {
-                normal.setColor(isCatppuccinTheme(context) ? getSurfaceColor(context) : getSaoElevatedColor());
-                normal.setStroke(Math.max(1, Math.round(1f * d)), isCatppuccinTheme(context) ? getBorderColor(context) : getSaoHairlineColor());
-            }
-            return wrapRipple(normal, withAlpha(accent, 0x33), r);
+            int fill = isSelected ? accent : (isCatppuccinTheme(context) ? surface : getSaoElevatedColor());
+            int stroke = isSelected ? accent : (isCatppuccinTheme(context) ? border : getSaoHairlineColor());
+            Drawable normal = createPillDrawable(context, fill, stroke, isSelected ? 0f : 1f, 0f);
+            Drawable focused = createPillDrawable(context, isSelected ? accent : withAlpha(accent, 0x26), isSelected ? Color.WHITE : accent, 2f, 0f);
+            return wrapFocusRipple(normal, focused, withAlpha(accent, 0x33), 0f);
         }
         if (isAeroTheme(context)) {
             float r = 18f * d;
-            LayerDrawable gel = buildAeroGelLayer(
-                    r,
-                    isSelected
-                            ? new int[]{0xFF34D399, 0xFF06B6D4}
-                            : new int[]{0x8A0E466E, 0x6B092D47},
-                    Math.max(1, Math.round(1.1f * d)),
-                    isSelected ? 0xE6FFFFFF : 0x8CE0F7FF
-            );
-            return wrapRipple(gel, 0x45FFFFFF, r);
+            int[] cols = isSelected ? new int[]{0xFF34D399, 0xFF06B6D4} : new int[]{0x8A0E466E, 0x6B092D47};
+            LayerDrawable normal = buildAeroGelLayer(r, cols, Math.max(1, Math.round(1.1f * d)), isSelected ? 0xE6FFFFFF : 0x8CE0F7FF);
+            LayerDrawable focused = buildAeroGelLayer(r, cols, focusStrokePx, isSelected ? Color.WHITE : accent);
+            return wrapFocusRipple(normal, focused, 0x45FFFFFF, r);
         }
-        if (isYorhaTheme(context) || isMangaInkTheme(context)) {
-            float r = (isMangaInkTheme(context) ? 2f : 4f) * d;
-            Drawable pill = createPillDrawable(
-                    context,
-                    isSelected ? accent : getSurfaceColor(context),
-                    isSelected ? accent : getBorderColor(context),
-                    1.1f,
-                    isMangaInkTheme(context) ? 2f : 4f);
-            return wrapRipple(pill, withAlpha(accent, 0x33), r);
+        if (isLiquidGlassTheme(context)) {
+            float r = 16f * d;
+            int[] cols = isSelected
+                    ? new int[]{withAlpha(accent, 0xD9), withAlpha(accent, 0xA6)}
+                    : new int[]{0x6B121E33, 0x520B1424};
+            LayerDrawable normal = buildGlassLayer(r, cols, Math.max(1, Math.round(1.1f * d)), isSelected ? accent : 0x59FFFFFF);
+            LayerDrawable focused = buildGlassLayer(r, cols, focusStrokePx, isSelected ? Color.WHITE : accent);
+            return wrapFocusRipple(normal, focused, withAlpha(accent, 0x38), r);
         }
-        int surface = getSurfaceColor(context);
-        int border = getBorderColor(context);
-
-        StateListDrawable sld = new StateListDrawable();
-        GradientDrawable focused = new GradientDrawable();
-        focused.setShape(GradientDrawable.RECTANGLE);
-        focused.setCornerRadius(16f * d);
-
-        GradientDrawable normal = new GradientDrawable();
-        normal.setShape(GradientDrawable.RECTANGLE);
-        normal.setCornerRadius(16f * d);
-
-        if (isSelected) {
-            focused.setColor(accent);
-            focused.setStroke(Math.max(2, (int) (2f * d)), Color.WHITE);
-            normal.setColor(accent);
-        } else {
-            focused.setColor(withAlpha(accent, 0x26));
-            focused.setStroke(Math.max(2, (int) (1.5f * d)), accent);
-            normal.setColor(surface);
-            normal.setStroke(Math.max(1, (int) (1f * d)), border);
+        if (isTensuraTheme(context)) {
+            float rDp = 16f;
+            Drawable normal = createPillDrawable(context, isSelected ? accent : 0xB8081834, isSelected ? accent : 0x664DC3FF, isSelected ? 0f : 1.1f, rDp);
+            Drawable focused = createPillDrawable(context, isSelected ? accent : withAlpha(accent, 0x2E), isSelected ? Color.WHITE : accent, 2f, rDp);
+            return wrapFocusRipple(normal, focused, withAlpha(accent, 0x38), rDp * d);
         }
-
-        sld.addState(new int[]{android.R.attr.state_focused}, focused);
-        sld.addState(new int[]{}, normal);
-        return sld;
+        float rDp = getThemeCornerRadiusDp(context, 16f);
+        Drawable normal = createPillDrawable(context, isSelected ? accent : surface, isSelected ? accent : border, isSelected ? 0f : 1.1f, rDp);
+        Drawable focused = createPillDrawable(context, isSelected ? accent : withAlpha(accent, 0x26), isSelected ? Color.WHITE : accent, 2f, rDp);
+        return wrapFocusRipple(normal, focused, withAlpha(accent, 0x33), rDp * d);
     }
 
     public static Drawable createMenuPillDrawable(Context context, boolean isActive) {
@@ -2174,7 +2187,7 @@ public class AnimeThemeManager {
                     Math.max(1, Math.round(1.25f * d)),
                     0x99E0F7FF);
         }
-        if (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context)) {
+        if (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context) || isSakuraTheme(context)) {
             return createPillDrawable(
                     context,
                     withAlpha(getSurfaceColor(context), 0xF2),
@@ -2320,15 +2333,16 @@ public class AnimeThemeManager {
                 getSaoVoidColor());
     }
 
-    /** Latar sidebar kiri landscape Mobile bergaya SAO Night-Clean (permukaan gelap + hairline kanan). */
+    /** Latar sidebar kiri landscape Mobile (adaptif mengikuti tema aktif + hairline kanan). */
     public static Drawable createSaoSideRailDrawable(Context context) {
         float d = density(context);
+        boolean sao = isMobileSaoEnabled();
         GradientDrawable fill = new GradientDrawable();
         fill.setShape(GradientDrawable.RECTANGLE);
-        fill.setColor(withAlpha(getSaoSurfaceColor(), 0xFA));
+        fill.setColor(withAlpha(sao ? getSaoSurfaceColor() : getSurfaceColor(context), 0xFA));
         GradientDrawable hairline = new GradientDrawable();
         hairline.setShape(GradientDrawable.RECTANGLE);
-        hairline.setColor(getSaoHairlineColor());
+        hairline.setColor(sao ? getSaoHairlineColor() : getBottomDockDividerColor(context));
         android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new Drawable[]{fill, hairline});
         int borderPx = Math.max(1, Math.round(d));
         ld.setLayerInset(1, 0, 0, 0, 0);
@@ -2339,14 +2353,10 @@ public class AnimeThemeManager {
     }
 
     public static Drawable createDetailLandscapeScrimDrawable(Context context) {
-        // Gradasi horizontal (kiri gelap ke kanan transparan) menyamai bg_tv_backdrop_scrim di Shisen-TV
+        int v = getVoidColor(context);
         return new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{
-                        0xFA060912,
-                        0xC0070B16,
-                        0x38070A14
-                }
+                new int[]{withAlpha(v, 0xFA), withAlpha(v, 0xC0), withAlpha(v, 0x38)}
         );
     }
 
@@ -2420,62 +2430,67 @@ public class AnimeThemeManager {
         }
         if (isTensuraTheme(context)) {
             float r = 22f * d;
+            Drawable normal;
+            Drawable focused;
             if (isPrimaryAccent) {
                 GradientDrawable gd = new GradientDrawable(
                         GradientDrawable.Orientation.LEFT_RIGHT,
                         new int[]{0xFF67E8F9, 0xFF4DC3FF, 0xFF38BDF8});
                 gd.setCornerRadius(r);
-                return wrapRipple(gd, 0x40FFFFFF, r);
-            }
-            GradientDrawable gd = new GradientDrawable();
-            gd.setCornerRadius(r);
-            if (isActiveState) {
-                gd.setColor(withAlpha(accent, 0x38));
-                gd.setStroke(Math.max(1, Math.round(1.2f * d)), accent);
+                normal = gd;
+                GradientDrawable fgd = new GradientDrawable(
+                        GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{0xFF67E8F9, 0xFF4DC3FF, 0xFF38BDF8});
+                fgd.setCornerRadius(r);
+                fgd.setStroke(Math.max(3, Math.round(2.2f * d)), Color.WHITE);
+                focused = fgd;
             } else {
-                gd.setColor(0x99081834);
-                gd.setStroke(Math.max(1, Math.round(1.1f * d)), withAlpha(accent, 0x80));
+                normal = createPillDrawable(context, isActiveState ? withAlpha(accent, 0x38) : 0x99081834,
+                        isActiveState ? accent : withAlpha(accent, 0x80), isActiveState ? 1.2f : 1.1f, 22f);
+                focused = createPillDrawable(context, withAlpha(accent, 0x45), accent, 2.2f, 22f);
             }
-            return wrapRipple(gd, withAlpha(accent, 0x40), r);
+            return wrapFocusRipple(normal, focused, isPrimaryAccent ? 0x40FFFFFF : withAlpha(accent, 0x40), r);
         }
         if (!id.shisen.app.ui.player.PlayerKeys.isTv() && isClassicTheme(context)) {
             float r = 22f * d;
-            if (isPrimaryAccent) {
-                GradientDrawable gd = new GradientDrawable();
-                gd.setCornerRadius(r);
-                gd.setColor(accent);
-                return wrapRipple(gd, 0x40FFFFFF, r);
-            }
-            Drawable pill = createPillDrawable(
-                    context,
-                    isActiveState ? withAlpha(accent, 0x26) : 0xE610162A,
-                    isActiveState ? accent : 0xFF233252,
-                    isActiveState ? 1.2f : 1f,
-                    22f);
-            return wrapRipple(pill, withAlpha(accent, 0x38), r);
+            Drawable normal = isPrimaryAccent
+                    ? createPillDrawable(context, accent, accent, 0f, 22f)
+                    : createPillDrawable(context, isActiveState ? withAlpha(accent, 0x26) : 0xE610162A,
+                    isActiveState ? accent : 0xFF233252, isActiveState ? 1.2f : 1f, 22f);
+            Drawable focused = createPillDrawable(context,
+                    isPrimaryAccent ? accent : withAlpha(accent, 0x38),
+                    isPrimaryAccent ? Color.WHITE : accent, 2.2f, 22f);
+            return wrapFocusRipple(normal, focused, isPrimaryAccent ? 0x40FFFFFF : withAlpha(accent, 0x38), r);
         }
         if (isAeroTheme(context)) {
             float r = 24f * d;
-            LayerDrawable gel = buildAeroGelLayer(
-                    r,
-                    isPrimaryAccent
-                            ? new int[]{0xFF34D399, 0xFF06B6D4}
-                            : (isActiveState ? new int[]{0x99166396, 0x780B3B5E} : new int[]{0x800D3B5C, 0x66062238}),
-                    Math.max(1, Math.round(1.2f * d)),
-                    isPrimaryAccent ? 0xE6FFFFFF : (isActiveState ? 0xCC7DD3FC : 0x80E0F7FF)
-            );
-            return wrapRipple(gel, 0x4DFFFFFF, r);
+            int[] cols = isPrimaryAccent
+                    ? new int[]{0xFF34D399, 0xFF06B6D4}
+                    : (isActiveState ? new int[]{0x99166396, 0x780B3B5E} : new int[]{0x800D3B5C, 0x66062238});
+            LayerDrawable normal = buildAeroGelLayer(
+                    r, cols, Math.max(1, Math.round(1.2f * d)),
+                    isPrimaryAccent ? 0xE6FFFFFF : (isActiveState ? 0xCC7DD3FC : 0x80E0F7FF));
+            LayerDrawable focused = buildAeroGelLayer(
+                    r, cols, Math.max(3, Math.round(2.2f * d)),
+                    isPrimaryAccent ? Color.WHITE : accent);
+            return wrapFocusRipple(normal, focused, 0x4DFFFFFF, r);
         }
         if (isCatppuccinTheme(context) || isYorhaTheme(context) || isMangaInkTheme(context)) {
             float rDp = isCatppuccinTheme(context) ? 0f : (isMangaInkTheme(context) ? 2f : 4f);
             int sur = getSurfaceColor(context);
-            Drawable btn = createPillDrawable(
+            Drawable normal = createPillDrawable(
                     context,
                     isPrimaryAccent ? accent : (isActiveState ? blendArgb(sur, accent, 0.16f) : sur),
                     isPrimaryAccent ? accent : (isActiveState ? accent : getBorderColor(context)),
                     isActiveState ? 1.2f : 1.0f,
                     rDp);
-            return wrapRipple(btn, withAlpha(accent, 0x38), rDp * d);
+            Drawable focused = createPillDrawable(
+                    context,
+                    isPrimaryAccent ? accent : blendArgb(sur, accent, 0.28f),
+                    isPrimaryAccent ? Color.WHITE : accent,
+                    2.2f,
+                    rDp);
+            return wrapFocusRipple(normal, focused, withAlpha(accent, 0x38), rDp * d);
         }
         if (isSakuraTheme(context)) {
             float rDp = getThemeCornerRadiusDp(context, 16f);
@@ -2503,7 +2518,7 @@ public class AnimeThemeManager {
                         ? new int[]{withAlpha(accent, 0x78), withAlpha(accent, 0x42)}
                         : (isActiveState
                         ? new int[]{withAlpha(accent, 0x38), withAlpha(surface, 0x99)}
-                        : new int[]{withAlpha(surface, 0x99), withAlpha(0xFF0A0D18, 0x88)}),
+                        : new int[]{withAlpha(surface, 0x99), withAlpha(getVoidColor(context), 0x88)}),
                 Math.max(2, (int) (1.2f * d)),
                 isPrimaryAccent ? withAlpha(accent, 0xE6) : (isActiveState ? withAlpha(accent, 0xAA) : 0x59FFFFFF)
         );
@@ -2633,11 +2648,11 @@ public class AnimeThemeManager {
     }
 
     public static int getSystemBarColorForTheme(Context context, String theme) {
-        if (isMobileSaoEnabled()) {
+        String normalized = normalizeThemeKey(theme);
+        if (isSaoKeyForMobile(normalized)) {
             return getSaoVoidColor();
         }
         if (context == null) return Color.parseColor("#0A0D18");
-        String normalized = normalizeThemeKey(theme);
         switch (normalized) {
             case THEME_AINCRAD:
                 return 0xFF111317;
@@ -2983,8 +2998,8 @@ public class AnimeThemeManager {
             normal.setColor(Color.TRANSPARENT);
         } else {
             // Frosted translucent glass pill for TV buttons
-            normal.setColor(0x1F152238);
-            normal.setStroke(Math.max(1, (int) (1f * d)), 0x80283E63);
+            normal.setColor(withAlpha(getSurfaceColor(context), 0x66));
+            normal.setStroke(Math.max(1, (int) (1f * d)), withAlpha(getBorderColor(context), 0x99));
         }
         normal.setCornerRadius(r);
         sld.addState(new int[]{}, normal);
@@ -3082,6 +3097,7 @@ public class AnimeThemeManager {
             ColorStateList bgTint = btn.getBackgroundTintList();
             boolean isPrimaryAccent = (bgTint != null && isAnyThemeAccent(bgTint.getDefaultColor()))
                     || id == R.id.btn_apply_catalog_filter
+                    || id == R.id.btn_apply_toku_filter
                     || id == R.id.btn_update_now
                     || id == R.id.btn_surprise_watch
                     || id == R.id.btn_save_ai_key
@@ -3099,8 +3115,10 @@ public class AnimeThemeManager {
                 }
             }
             if (btn.getText().length() > 0 || bgTint != null) {
+                int curTextColor = btn.getCurrentTextColor();
+                boolean isDangerText = (curTextColor == 0xFFEF4444 || curTextColor == 0xFFF87171);
                 applyBackgroundPreservingPadding(btn, createFrostedGlassButtonDrawable(context, isPrimaryAccent, isPrimaryAccent));
-                btn.setTextColor(isPrimaryAccent ? getPrimaryButtonTextColor(context) : 0xFFF1F5F9);
+                btn.setTextColor(isPrimaryAccent ? getPrimaryButtonTextColor(context) : (isDangerText ? curTextColor : 0xFFF1F5F9));
             }
         } else if (view instanceof android.widget.EditText) {
             if (sao) {
@@ -3137,7 +3155,7 @@ public class AnimeThemeManager {
             if (isAnyThemeAccent(cur)) {
                 tv.setTextColor(accent);
             } else if (cur == 0xFF0A0D18 || cur == 0xFF090D16 || cur == 0xFF0F0815 || cur == 0xFF060810 || cur == 0xFF06100E) {
-                tv.setTextColor(0xFF080C14);
+                tv.setTextColor(getOnAccentTextColor(context));
             }
             if (tv instanceof CompoundButton) {
                 ((CompoundButton) tv).setButtonTintList(ColorStateList.valueOf(accent));

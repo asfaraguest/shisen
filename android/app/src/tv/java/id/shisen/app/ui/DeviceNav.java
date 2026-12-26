@@ -101,7 +101,9 @@ public final class DeviceNav {
                 R.id.btn_prev_page,
                 R.id.btn_next_page,
                 R.id.btn_clear_history_all,
-                R.id.btn_collapse_search
+                R.id.btn_toku_filter,
+                R.id.btn_collapse_search,
+                R.id.btn_clear_search
         };
         for (int id : topFocusableIds) {
             View btn = root.findViewById(id);
@@ -249,6 +251,15 @@ public final class DeviceNav {
     public void applyTheme() {
         if (host == null) return;
         int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
+        if (layoutTvSideRail != null) {
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                    layoutTvSideRail,
+                    id.shisen.app.util.AnimeThemeManager.createSaoSideRailDrawable(host));
+        }
+        if (railDividerSettings != null) {
+            railDividerSettings.setBackgroundColor(
+                    id.shisen.app.util.AnimeThemeManager.getBottomDockDividerColor(host));
+        }
         int[] actionIds = {R.id.btn_surprise_trigger, R.id.btn_downloads_trigger, R.id.btn_search_trigger, R.id.btn_mode_switcher};
         for (int btnId : actionIds) {
             View actionBtn = host.findViewById(btnId);

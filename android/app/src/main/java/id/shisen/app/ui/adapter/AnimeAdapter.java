@@ -479,7 +479,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         if (holder.viewHeroScrimHorizontal != null) {
             if (tensura || liquidGlass || aero || isTv) {
                 holder.viewHeroScrimHorizontal.setBackground(
-                        id.shisen.app.util.AnimeThemeManager.createTensuraHeroHorizontalScrimDrawable());
+                        id.shisen.app.util.AnimeThemeManager.createHeroHorizontalScrimDrawable(context));
                 holder.viewHeroScrimHorizontal.setVisibility(View.VISIBLE);
             } else {
                 holder.viewHeroScrimHorizontal.setVisibility(View.GONE);
@@ -490,7 +490,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             if (sao) {
                 holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createSaoPosterScrimDrawable());
             } else if (tensura || liquidGlass || aero || isTv) {
-                holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createFrostedHeroBottomScrimDrawable());
+                holder.viewHeroScrim.setBackground(id.shisen.app.util.AnimeThemeManager.createHeroBottomScrimDrawable(context));
             } else if (catppuccin || yorha || mangaInk || sakura) {
                 holder.viewHeroScrim.setBackground(new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
@@ -535,7 +535,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         if (holder.btnHeroInfo instanceof com.google.android.material.button.MaterialButton) {
             com.google.android.material.button.MaterialButton infoBtn =
                     (com.google.android.material.button.MaterialButton) holder.btnHeroInfo;
-            int infoFg = (sao || tensura || liquidGlass)
+            int infoFg = (tensura || liquidGlass)
                     ? 0xFFE8F4FF
                     : androidx.core.content.ContextCompat.getColor(context, R.color.text_frost_bright);
             infoBtn.setIconResource(R.drawable.ic_info);

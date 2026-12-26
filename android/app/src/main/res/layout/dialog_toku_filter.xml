@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -40,16 +41,18 @@
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 
-        <Button
+        <ImageButton
             android:id="@+id/btn_close_toku_dialog"
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/bg_exo_icon_btn"
             android:focusable="true"
             android:clickable="true"
-            android:drawableStart="@drawable/ic_close"
-            android:drawableTint="#8892B0"
-            android:padding="8dp" />
+            android:src="@drawable/ic_close"
+            android:scaleType="centerInside"
+            app:tint="@color/text_frost_subtle"
+            android:padding="7dp"
+            android:contentDescription="Tutup" />
     </LinearLayout>
 
     <View

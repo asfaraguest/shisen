@@ -2,6 +2,17 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.4.5] - 2026-12-26
+
+### Diperbaiki & Dipoles
+- **Audit & Poles Menyeluruh 10 Tema Visual (`AnimeThemeManager.java`, `DetailActivity.java`, `SettingsDialog.java`, `AnimeAdapter.java`, `EpisodeAdapter.java`, `TvFocusHelper.java`):**
+  - Memperbaiki kontras chip filter terpilih agar tidak tertimpa `remapDialogChildren`, mempertahankan warna merah danger pada tombol reset/hapus, menyelaraskan teks *on-accent* untuk MangaInk, serta mencegah override Mobile SAO membocori helper `*ForTheme(String)`.
+  - Menghapus kebocoran warna biru/navy statis pada kartu setelan, scrim backdrop/hero, tombol frosted, rail samping landscape/TV, fokus TV, dan kanvas root TV; melengkapi cabang tema **Sakura** dan dukungan `wrapFocusRipple` untuk navigasi D-Pad di seluruh tema.
+  - Menyelaraskan scrim lanskap, `tvRomaji`, dan garis pemisah vertikal (`view_detail_vertical_seam`) di `DetailActivity`, merapikan swatch/chip skala `dp` di `SettingsDialog`, serta memulihkan frame kartu bertema saat kehilangan fokus di `TvFocusHelper`.
+- **Poles Tata Letak Mobile & Android TV (`MainActivity.java`, `mobile/DeviceNav.java`, `tv/DeviceNav.java`, layout XML):**
+  - Menyinkronkan status `selected` chip filter, mengganti tombol tutup dialog filter ke `ImageButton` terpusat yang aman fokus D-Pad, serta menyelaraskan warna aksi kontekstual (merah danger untuk hapus riwayat, aksen tema untuk filter/reset).
+  - Menghilangkan kapsul ganda pada kotak pencarian Android TV (`layout_search_input_box`), menata tema rail samping/divider/logo TV, serta mendaftarkan `btn_clear_search` & `btn_toku_filter` pada skala fokus TV satu kali di `tv/DeviceNav.init()`.
+
 ## [1.4.4] - 2026-12-26
 
 ### Diperbaiki

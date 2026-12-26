@@ -416,7 +416,7 @@ public class DetailActivity extends AppCompatActivity {
             if (scrollContent != null) {
                 scrollContent.setBackground(sao ? AnimeThemeManager.createDetailScrollGradientDrawable(this) : null);
             }
-        } else if (sao) {
+        } else {
             View backdropContainer = findViewById(R.id.fl_detail_backdrop_container);
             if (backdropContainer instanceof android.view.ViewGroup
                     && ((android.view.ViewGroup) backdropContainer).getChildCount() > 1) {
@@ -477,6 +477,7 @@ public class DetailActivity extends AppCompatActivity {
             AnimeThemeManager.applyThemedCardFrame(cardSynopsis, this, false);
         }
 
+        if (tvRomaji != null) tvRomaji.setTextColor(AnimeThemeManager.getSecondaryAccentColor(this));
         if (tvMeta != null) tvMeta.setTextColor(accent);
         if (tvSynopsisToggle != null) {
             tvSynopsisToggle.setTextColor(accent);
@@ -515,6 +516,11 @@ public class DetailActivity extends AppCompatActivity {
         for (int id : dividerIds) {
             View div = findViewById(id);
             if (div != null) div.setBackgroundColor(dividerColor);
+        }
+        int seamId = getResources().getIdentifier("view_detail_vertical_seam", "id", getPackageName());
+        if (seamId != 0) {
+            View seam = findViewById(seamId);
+            if (seam != null) seam.setBackgroundColor(dividerColor);
         }
         if (anime != null) {
             renderDetailPills();

@@ -294,8 +294,12 @@ public class SettingsDialog {
             }
             View swatch = root.findViewById(swatchIds[i]);
             if (swatch != null) {
-                swatch.setBackground(AnimeThemeManager.createSaoSquareBadgeDrawable(
-                        activity, swatchColors[i], AnimeThemeManager.withAlpha(swatchColors[i], 0xCC), 1f));
+                swatch.setBackground(AnimeThemeManager.createPillDrawable(
+                        activity,
+                        swatchColors[i],
+                        AnimeThemeManager.withAlpha(swatchColors[i], 0xCC),
+                        1f,
+                        AnimeThemeManager.getThemeCornerRadiusDp(activity, 4f)));
             }
         }
 
@@ -340,7 +344,6 @@ public class SettingsDialog {
         if (!sao) {
             Button btnSave = root.findViewById(R.id.btn_settings_save_ai);
             if (btnSave != null) {
-                btnSave.setBackgroundTintList(accentTint);
                 btnSave.setTextColor(AnimeThemeManager.getPrimaryButtonTextColor(activity));
             }
 
@@ -348,32 +351,7 @@ public class SettingsDialog {
             if (btnClear instanceof com.google.android.material.button.MaterialButton) {
                 ((com.google.android.material.button.MaterialButton) btnClear).setStrokeColor(borderTint);
             }
-            Button btnStorageLoc = root.findViewById(R.id.btn_settings_storage_location);
-        if (btnStorageLoc != null) {
-            Runnable refreshBtnStorage = () -> {
-                btnStorageLoc.setText(formatActiveStorageSummaryQuick(activity));
-                loadActiveStorageSummaryAsync(activity, summary -> {
-                    if (!activity.isFinishing() && !activity.isDestroyed() && btnStorageLoc.isAttachedToWindow()) {
-                        btnStorageLoc.setText(summary);
-                    }
-                });
-            };
-            refreshBtnStorage.run();
-            btnStorageLoc.setOnClickListener(v -> {
-                HapticHelper.performClick(v);
-                showStorageLocationDialog(activity, refreshBtnStorage);
-            });
-        }
-
-        Button btnManageDownloads = root.findViewById(R.id.btn_settings_manage_downloads);
-        if (btnManageDownloads != null) {
-            btnManageDownloads.setOnClickListener(v -> {
-                HapticHelper.performClick(v);
-                DownloadsDialog.show(activity);
-            });
-        }
-
-        Button btnCheckUpdate = root.findViewById(R.id.btn_settings_check_update);
+            Button btnCheckUpdate = root.findViewById(R.id.btn_settings_check_update);
             if (btnCheckUpdate instanceof com.google.android.material.button.MaterialButton) {
                 ((com.google.android.material.button.MaterialButton) btnCheckUpdate).setStrokeColor(borderTint);
             }
@@ -585,11 +563,15 @@ public class SettingsDialog {
             currentModel = AiSubtitleService.getDefaultModel(provider);
         }
 
+        float d = context.getResources().getDisplayMetrics().density;
+        int padH = Math.round(10f * d);
+        int padV = Math.round(5f * d);
+        int marginEnd = Math.round(7f * d);
         for (String m : models) {
             TextView chip = new TextView(context);
             chip.setText(m);
             chip.setTextSize(11f);
-            chip.setPadding(24, 12, 24, 12);
+            chip.setPadding(padH, padV, padH, padV);
             chip.setTypeface(chip.getTypeface(), android.graphics.Typeface.BOLD);
             chip.setFocusable(true);
             chip.setClickable(true);
@@ -601,7 +583,7 @@ public class SettingsDialog {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
             );
-            lp.setMargins(0, 0, 16, 0);
+            lp.setMargins(0, 0, marginEnd, 0);
             chip.setLayoutParams(lp);
 
             boolean isSelected = m.equalsIgnoreCase(currentModel);
@@ -626,6 +608,7 @@ public class SettingsDialog {
     }
 
     private static void applyChipStyle(TextView chip, Context context, boolean isSelected) {
+        chip.setSelected(isSelected);
         AnimeThemeManager.applyBackgroundPreservingPadding(
                 chip, AnimeThemeManager.createChipDrawable(context, isSelected));
         if (isSelected) {

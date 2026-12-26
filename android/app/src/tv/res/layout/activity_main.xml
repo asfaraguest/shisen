@@ -686,6 +686,7 @@
                     android:contentDescription="Tutup Pencarian" />
 
                 <LinearLayout
+                    android:id="@+id/layout_search_input_box"
                     android:layout_width="0dp"
                     android:layout_height="38dp"
                     android:layout_weight="1"

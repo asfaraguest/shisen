@@ -185,14 +185,7 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
             holder.card.setCardBackgroundColor(Color.TRANSPARENT);
             holder.card.setStrokeWidth(0);
             holder.card.setCardElevation(isListRow ? 1.5f * d : 2f * d);
-            holder.card.setRadius(id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context)
-                    ? 12f * d
-                    : (id.shisen.app.util.AnimeThemeManager.isAeroTheme(context) ? 16f * d
-                    : (id.shisen.app.util.AnimeThemeManager.isSakuraTheme(context) ? 15f * d
-                    : (id.shisen.app.util.AnimeThemeManager.isYorhaTheme(context) ? 4f * d
-                    : (id.shisen.app.util.AnimeThemeManager.isMangaInkTheme(context) ? 2f * d
-                    : ((id.shisen.app.util.AnimeThemeManager.isTensuraTheme(context)
-                        || id.shisen.app.util.AnimeThemeManager.isClassicTheme(context)) ? 10f * d : 0f))))));
+            holder.card.setRadius(id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(context, 10f) * d);
             if (holder.layoutBody != null) {
                 holder.layoutBody.setDuplicateParentStateEnabled(true);
                 id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(

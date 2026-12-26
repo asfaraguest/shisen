@@ -428,7 +428,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="28dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_badge_danger"
+                        android:background="@drawable/bg_badge_frost"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"

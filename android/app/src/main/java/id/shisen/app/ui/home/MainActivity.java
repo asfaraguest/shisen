@@ -548,7 +548,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         }
-        if (tvAppLogo != null && !isTv) {
+        if (tvAppLogo != null) {
             tvAppLogo.setTextColor(0xFFF3F4F6);
         }
         if (tvAppLogoKanji != null) {
@@ -589,17 +589,17 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         if (layoutTopSearchFluid != null) {
+            layoutTopSearchFluid.setBackground(null);
             if (isTv) {
+                View searchInputBox = findViewById(R.id.layout_search_input_box);
                 AnimeThemeManager.applyBackgroundPreservingPadding(
-                        layoutTopSearchFluid, AnimeThemeManager.createSearchCapsuleDrawable(this));
-            } else {
-                layoutTopSearchFluid.setBackground(null);
-                if (layoutTopSearchFluid instanceof ViewGroup && ((ViewGroup) layoutTopSearchFluid).getChildCount() > 1) {
-                    View searchInputBox = ((ViewGroup) layoutTopSearchFluid).getChildAt(1);
-                    if (searchInputBox != null) {
-                        AnimeThemeManager.applyBackgroundPreservingPadding(
-                                searchInputBox, AnimeThemeManager.createSaoHeaderSearchDrawable(this, true));
-                    }
+                        searchInputBox != null ? searchInputBox : layoutTopSearchFluid,
+                        AnimeThemeManager.createSearchCapsuleDrawable(this));
+            } else if (layoutTopSearchFluid instanceof ViewGroup && ((ViewGroup) layoutTopSearchFluid).getChildCount() > 1) {
+                View searchInputBox = ((ViewGroup) layoutTopSearchFluid).getChildAt(1);
+                if (searchInputBox != null) {
+                    AnimeThemeManager.applyBackgroundPreservingPadding(
+                            searchInputBox, AnimeThemeManager.createSaoHeaderSearchDrawable(this, true));
                 }
             }
         }
@@ -626,10 +626,12 @@ public class MainActivity extends AppCompatActivity {
                 AnimeThemeManager.applyBackgroundPreservingPadding(layoutContextualBar, ctxBg);
             }
         }
-        if (!isTv && btnClearHistoryAll != null) {
-            AnimeThemeManager.applyBackgroundPreservingPadding(
-                    btnClearHistoryAll, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false));
-            btnClearHistoryAll.setTextColor(accent);
+        if (btnClearHistoryAll != null) {
+            if (!isTv) {
+                AnimeThemeManager.applyBackgroundPreservingPadding(
+                        btnClearHistoryAll, AnimeThemeManager.createFrostedGlassButtonDrawable(this, false));
+            }
+            updateContextualActionButtonColor();
         }
         if (btnTokuFilter != null) {
             AnimeThemeManager.applyBackgroundPreservingPadding(
@@ -637,9 +639,6 @@ public class MainActivity extends AppCompatActivity {
                     isTv ? AnimeThemeManager.createTvFocusDrawable(this, false)
                             : AnimeThemeManager.createFrostedGlassButtonDrawable(this, false));
             btnTokuFilter.setTextColor(accent);
-            if (isTv) {
-                id.shisen.app.util.TvFocusHelper.attachFocusScale(btnTokuFilter, 1.05f);
-            }
         }
         if (tvPageIndicator != null) {
             tvPageIndicator.setTextColor(accent);
@@ -1678,6 +1677,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 btnClearHistoryAll.setText(getString(R.string.action_reset));
                 btnClearHistoryAll.setVisibility(isTokuFilterActive() ? View.VISIBLE : View.GONE);
+                updateContextualActionButtonColor();
             } else {
                 if (btnTokuFilter != null) {
                     btnTokuFilter.setVisibility(View.GONE);
@@ -1745,6 +1745,7 @@ public class MainActivity extends AppCompatActivity {
             tvContextualTitle.setText(getCatalogFilterSummary());
             btnClearHistoryAll.setText(isCatalogFilterActive() ? getString(R.string.action_reset) : getString(R.string.action_filter));
             btnClearHistoryAll.setVisibility(View.VISIBLE);
+            updateContextualActionButtonColor();
             scrollSubFilters.setVisibility(View.VISIBLE);
 
             // 1. Primary Action Chip: Open Full Cross-Filter Dialog
@@ -1796,6 +1797,7 @@ public class MainActivity extends AppCompatActivity {
             tvContextualTitle.setText(getString(R.string.label_genre_title, selectedGenre.toUpperCase(Locale.US)));
             btnClearHistoryAll.setText(getString(R.string.action_select_genre));
             btnClearHistoryAll.setVisibility(View.VISIBLE);
+            updateContextualActionButtonColor();
             scrollSubFilters.setVisibility(View.VISIBLE);
 
             // 1. Primary Action Chip: Open Genre Selector Dialog
@@ -1961,6 +1963,7 @@ public class MainActivity extends AppCompatActivity {
         float d = getResources().getDisplayMetrics().density;
         int marginEndPx = (int) (6 * d);
         int onAccent = AnimeThemeManager.getOnAccentTextColor(this);
+        int subtleText = ContextCompat.getColor(this, R.color.text_frost_subtle);
 
         class TokuGroupHelper {
             View bind(LinearLayout container, String[] values, String[] labels, String current, TokuChipAction action) {
@@ -1971,6 +1974,7 @@ public class MainActivity extends AppCompatActivity {
                     final int idx = i;
                     boolean selected = values[i].equalsIgnoreCase(current);
                     TextView chip = createSubFilterChip(labels[i], selected);
+                    chip.setSelected(selected);
                     chip.setFocusable(true);
                     chip.setClickable(true);
                     id.shisen.app.util.TvFocusHelper.attachFocusScale(chip, 1.05f);
@@ -1984,8 +1988,9 @@ public class MainActivity extends AppCompatActivity {
                             if (child instanceof TextView) {
                                 TextView tv = (TextView) child;
                                 boolean nowSel = (j == idx);
+                                tv.setSelected(nowSel);
                                 AnimeThemeManager.applyBackgroundPreservingPadding(tv, AnimeThemeManager.createChipDrawable(MainActivity.this, nowSel));
-                                tv.setTextColor(nowSel ? onAccent : 0xFF94A3B8);
+                                tv.setTextColor(nowSel ? onAccent : subtleText);
                             }
                         }
                         action.onSelect(values[idx]);
@@ -2039,6 +2044,11 @@ public class MainActivity extends AppCompatActivity {
         View btnApply = dialog.findViewById(R.id.btn_apply_toku_filter);
 
         if (btnClose != null) {
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnClose,
+                    id.shisen.app.ui.player.PlayerKeys.isTv()
+                            ? AnimeThemeManager.createTvFocusDrawable(this, false)
+                            : AnimeThemeManager.createFrostedIconButtonDrawable(this));
             btnClose.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
                 dialog.dismiss();
@@ -2046,8 +2056,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (btnReset != null) {
-            btnReset.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    AnimeThemeManager.getSurfaceColor(this)));
             btnReset.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
                 dialog.dismiss();
@@ -2061,8 +2069,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (btnApply != null) {
-            btnApply.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    AnimeThemeManager.getPrimaryAccentColor(this)));
             btnApply.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
                 dialog.dismiss();
@@ -2134,10 +2140,12 @@ public class MainActivity extends AppCompatActivity {
                     id.shisen.app.util.TvFocusHelper.attachFocusScale(chip, 1.05f);
                     boolean selected = values[i].equals(current);
                     int onAccent = AnimeThemeManager.getOnAccentTextColor(MainActivity.this);
+                    int subtleText = ContextCompat.getColor(MainActivity.this, R.color.text_frost_subtle);
+                    chip.setSelected(selected);
                     AnimeThemeManager.applyBackgroundPreservingPadding(chip, AnimeThemeManager.createChipDrawable(MainActivity.this, selected));
-                    chip.setTextColor(selected ? onAccent : 0xFF94A3B8);
+                    chip.setTextColor(selected ? onAccent : subtleText);
                     if (chip.getCompoundDrawables()[0] != null) {
-                        chip.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(selected ? onAccent : 0xFF94A3B8));
+                        chip.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(selected ? onAccent : subtleText));
                     }
                     chip.setOnClickListener(v -> {
                         HapticHelper.performClick(v);
@@ -2146,10 +2154,11 @@ public class MainActivity extends AppCompatActivity {
                             TextView c = dialog.findViewById(ids[j]);
                             if (c != null) {
                                 boolean nowSel = (j == idx);
+                                c.setSelected(nowSel);
                                 AnimeThemeManager.applyBackgroundPreservingPadding(c, AnimeThemeManager.createChipDrawable(MainActivity.this, nowSel));
-                                c.setTextColor(nowSel ? onAccentClick : 0xFF94A3B8);
+                                c.setTextColor(nowSel ? onAccentClick : subtleText);
                                 if (c.getCompoundDrawables()[0] != null) {
-                                    c.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(nowSel ? onAccentClick : 0xFF94A3B8));
+                                    c.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(nowSel ? onAccentClick : subtleText));
                                 }
                             }
                         }
@@ -2218,6 +2227,11 @@ public class MainActivity extends AppCompatActivity {
         View btnApply = dialog.findViewById(R.id.btn_apply_catalog_filter);
 
         if (btnClose != null) {
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnClose,
+                    id.shisen.app.ui.player.PlayerKeys.isTv()
+                            ? AnimeThemeManager.createTvFocusDrawable(this, false)
+                            : AnimeThemeManager.createFrostedIconButtonDrawable(this));
             btnClose.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
                 dialog.dismiss();
@@ -2225,8 +2239,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (btnReset != null) {
-            btnReset.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    AnimeThemeManager.getSurfaceColor(this)));
             btnReset.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
                 dialog.dismiss();
@@ -2241,8 +2253,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (btnApply != null) {
-            btnApply.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                    AnimeThemeManager.getPrimaryAccentColor(this)));
             btnApply.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
                 dialog.dismiss();
@@ -2302,6 +2312,11 @@ public class MainActivity extends AppCompatActivity {
         genreAdapter.setData(visibleGenres);
 
         if (btnClose != null) {
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnClose,
+                    id.shisen.app.ui.player.PlayerKeys.isTv()
+                            ? AnimeThemeManager.createTvFocusDrawable(this, false)
+                            : AnimeThemeManager.createFrostedIconButtonDrawable(this));
             btnClose.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
                 dialog.dismiss();
@@ -2419,10 +2434,8 @@ public class MainActivity extends AppCompatActivity {
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             GenreItem item = filteredList.get(position);
             holder.tvName.setText(item.title);
-            if (AnimeThemeManager.isMobileSaoEnabled()) {
-                holder.tvName.setBackgroundColor(Color.TRANSPARENT);
-                holder.tvName.setTextColor(0xFFF1F5F9);
-            }
+            holder.tvName.setBackgroundColor(Color.TRANSPARENT);
+            holder.tvName.setTextColor(0xFFF1F5F9);
             AnimeThemeManager.applyBackgroundPreservingPadding(
                     holder.itemView,
                     AnimeThemeManager.createChipDrawable(holder.itemView.getContext(), false));
@@ -2466,6 +2479,7 @@ public class MainActivity extends AppCompatActivity {
         chip.setClickable(true);
         id.shisen.app.util.TvFocusHelper.attachFocusScale(chip, 1.06f);
 
+        chip.setSelected(isSelected);
         if (isSelected) {
             chip.setBackground(AnimeThemeManager.createChipDrawable(this, true));
             chip.setTextColor(AnimeThemeManager.getOnAccentTextColor(this));
@@ -2480,6 +2494,14 @@ public class MainActivity extends AppCompatActivity {
                 (int) (12 * getResources().getDisplayMetrics().density), 0
         );
         return chip;
+    }
+
+    private void updateContextualActionButtonColor() {
+        if (btnClearHistoryAll == null) return;
+        boolean isHistoryDanger = isTokusatsuMode
+                ? (currentTokuTab == TokuTab.RIWAYAT)
+                : (currentTab == MainTab.RIWAYAT);
+        btnClearHistoryAll.setTextColor(isHistoryDanger ? 0xFFF87171 : AnimeThemeManager.getPrimaryAccentColor(this));
     }
 
     private void setLoading(boolean loading) {
@@ -2900,6 +2922,7 @@ public class MainActivity extends AppCompatActivity {
                         layoutContextualBar.setVisibility(View.VISIBLE);
                         tvContextualTitle.setText(getString(R.string.label_history_title, total));
                         btnClearHistoryAll.setVisibility(history.isEmpty() ? View.GONE : View.VISIBLE);
+                        updateContextualActionButtonColor();
                     });
                     boolean hasNextPage = (fromIndex + pageSize) < total;
                     displayResults(reqSeq, finalPagedList, getString(R.string.label_empty_history_title), getString(R.string.label_empty_history_desc), pageSize, hasNextPage, false);
@@ -2934,6 +2957,7 @@ public class MainActivity extends AppCompatActivity {
                 tvContextualTitle.setText(getCatalogFilterSummary());
                 btnClearHistoryAll.setText(isCatalogFilterActive() ? getString(R.string.action_reset) : getString(R.string.action_filter));
                 btnClearHistoryAll.setVisibility(View.VISIBLE);
+                updateContextualActionButtonColor();
                 if (currentPage == 1 && !isCatalogFilterActive()) {
                     loadMergedPageOne(getString(R.string.error_load_catalog), false, 40, cacheKey, hasStaleData, reqSeq,
                             cb -> AniListClient.getCatalogCrossFiltered(
@@ -2956,6 +2980,7 @@ public class MainActivity extends AppCompatActivity {
                 tvContextualTitle.setText(getString(R.string.label_genre_title, selectedGenre.toUpperCase(Locale.US)));
                 btnClearHistoryAll.setText(R.string.action_select_genre);
                 btnClearHistoryAll.setVisibility(View.VISIBLE);
+                updateContextualActionButtonColor();
                 if (!AppSettings.isSafeQuery(this, selectedGenre)) {
                     setLoading(false);
                     displayResults(reqSeq, new ArrayList<>(), getString(R.string.empty_safemode_title), getString(R.string.empty_safemode_desc), 40, false, false);
@@ -3407,6 +3432,7 @@ public class MainActivity extends AppCompatActivity {
                 layoutContextualBar.setVisibility(View.VISIBLE);
                 tvContextualTitle.setText(getString(R.string.label_history_title, total));
                 btnClearHistoryAll.setVisibility(history.isEmpty() ? View.GONE : View.VISIBLE);
+                updateContextualActionButtonColor();
             });
             boolean hasNextPage = (fromIndex + pageSize) < total;
             displayResults(reqSeq, finalPagedList, getString(R.string.label_empty_history_title), getString(R.string.label_empty_history_desc), pageSize, hasNextPage, false);
