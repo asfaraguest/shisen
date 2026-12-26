@@ -58,7 +58,7 @@ public class TokuplayClient {
     private static final long CONFIG_TTL_MS = 60L * 60L * 1000L;
 
     public static final List<String> DEFAULT_CATEGORIES = Collections.unmodifiableList(Arrays.asList(
-            "Semua", "Ongoing", "Kamen Rider", "Super Sentai", "Ultraman",
+            "Semua", "Kamen Rider", "Super Sentai", "Ultraman",
             "Project RED", "Power Rangers", "Toku Lain"
     ));
 
@@ -224,13 +224,13 @@ public class TokuplayClient {
                 if (cats != null && cats.length() > 0) {
                     List<String> list = new ArrayList<>();
                     list.add("Semua");
-                    list.add("Ongoing");
                     for (int i = 0; i < cats.length(); i++) {
                         JSONObject c = cats.optJSONObject(i);
                         if (c == null) continue;
                         String title = c.optString("title", "").trim();
                         if (title.isEmpty() || "Beranda".equalsIgnoreCase(title)
-                                || "Channel TV".equalsIgnoreCase(title)) {
+                                || "Channel TV".equalsIgnoreCase(title)
+                                || "Ongoing".equalsIgnoreCase(title)) {
                             continue;
                         }
                         if (!list.contains(title)) {
@@ -448,13 +448,6 @@ public class TokuplayClient {
                 && !"Semua".equalsIgnoreCase(fFranchise)
                 && !"ALL".equalsIgnoreCase(fFranchise)
                 && !"Beranda".equalsIgnoreCase(fFranchise);
-        if ("Ongoing".equalsIgnoreCase(fFranchise)) {
-            checkFranchise = false;
-            if (status == null || status.trim().isEmpty() || "ALL".equalsIgnoreCase(status.trim())
-                    || "Semua".equalsIgnoreCase(status.trim())) {
-                status = "ONGOING";
-            }
-        }
 
         String fFormat = normalizeFormatParam(format);
         boolean checkFormat = !fFormat.isEmpty() && !"ALL".equalsIgnoreCase(fFormat);

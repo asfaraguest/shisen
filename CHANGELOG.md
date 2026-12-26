@@ -2,6 +2,13 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.4.3] - 2026-12-26
+
+### Diperbaiki
+- **UI Filter & Item Filter Tokusatsu (`MainActivity.java`, `TokuplayClient.java`, `activity_main.xml`):**
+  - Menghapus deretan pill sub-filter di Mode Tokusatsu sehingga tab Katalog hanya menampilkan tombol **Filter...** (`btn_toku_filter`) dan tombol **Reset** (`btn_clear_history_all`, muncul hanya saat filter aktif) dengan dukungan fokus D-Pad Android TV serta perbaikan warna teks tombol Filter di TV.
+  - Menghapus entri `"Ongoing"` yang keliru pada daftar kategori **Franchise** di `TokuplayClient` (status `ONGOING`/`FINISHED` ditangani penuh oleh bagian **Status**) serta menambahkan fallback aman ke `"Semua"` pada dialog filter katalog Tokusatsu.
+
 ## [1.4.2] - 2026-12-26
 
 ### Diperbarui

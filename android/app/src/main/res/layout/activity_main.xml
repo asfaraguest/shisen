@@ -257,6 +257,22 @@
                 android:fontFamily="sans-serif-bold" />
 
             <TextView
+                android:id="@+id/btn_toku_filter"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_badge_danger"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="@string/action_filter"
+                android:textColor="@color/accent_glacial"
+                android:textSize="11sp"
+                android:fontFamily="sans-serif-bold"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/btn_clear_history_all"
                 android:layout_width="wrap_content"
                 android:layout_height="28dp"
