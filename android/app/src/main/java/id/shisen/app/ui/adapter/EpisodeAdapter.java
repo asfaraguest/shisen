@@ -181,10 +181,13 @@ public class EpisodeAdapter extends RecyclerView.Adapter<EpisodeAdapter.EpisodeV
 
         if (isMobile) {
             float d = context.getResources().getDisplayMetrics().density;
+            boolean isLiquidGlass = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context);
             holder.card.setCardBackgroundColor(Color.TRANSPARENT);
             holder.card.setStrokeWidth(0);
-            holder.card.setCardElevation(isListRow ? 1.5f * d : 2f * d);
-            holder.card.setRadius(id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(context, 10f) * d);
+            holder.card.setCardElevation(isLiquidGlass ? 0f : (isListRow ? 1.5f * d : 2f * d));
+            holder.card.setRadius(isLiquidGlass
+                    ? 12f * d
+                    : id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(context, 10f) * d);
             if (holder.layoutBody != null) {
                 holder.layoutBody.setDuplicateParentStateEnabled(true);
                 id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(

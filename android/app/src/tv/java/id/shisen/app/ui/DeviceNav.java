@@ -145,9 +145,12 @@ public final class DeviceNav {
         final int sWidth = startWidth;
         final int tWidth = targetWidth;
 
+        boolean lgMotion = id.shisen.app.util.MotionHelper.isLiquidGlassMotionActive(host);
         railWidthAnimator = ValueAnimator.ofFloat(0f, 1f);
-        railWidthAnimator.setDuration(160);
-        railWidthAnimator.setInterpolator(new DecelerateInterpolator());
+        railWidthAnimator.setDuration(lgMotion ? 220 : 160);
+        railWidthAnimator.setInterpolator(lgMotion
+                ? id.shisen.app.util.MotionHelper.FLUID_OUT
+                : new DecelerateInterpolator());
         railWidthAnimator.addUpdateListener(anim -> {
             float frac = anim.getAnimatedFraction();
             int curWidth = (int) (sWidth + (tWidth - sWidth) * frac);
@@ -169,6 +172,9 @@ public final class DeviceNav {
             }
         });
         railWidthAnimator.start();
+        if (expanded && lgMotion) {
+            id.shisen.app.util.MotionHelper.playGlassSheen(layoutTvSideRail, true);
+        }
     }
 
     private void setLabelsVisible(boolean visible, float initialAlpha) {
@@ -319,9 +325,16 @@ public final class DeviceNav {
                 MainActivity.MainTab.PENGATURAN
         };
 
-        int activeColor = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
-        int inactiveTextColor = ContextCompat.getColor(host, R.color.text_frost_bright);
-        int inactiveIconColor = ContextCompat.getColor(host, R.color.text_frost_subtle);
+        boolean isLiquidGlass = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host);
+        int activeColor = isLiquidGlass
+                ? 0xFFF0FAFF
+                : id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
+        int inactiveTextColor = isLiquidGlass
+                ? 0xFFCFE6F7
+                : ContextCompat.getColor(host, R.color.text_frost_bright);
+        int inactiveIconColor = isLiquidGlass
+                ? 0xFFCFE6F7
+                : ContextCompat.getColor(host, R.color.text_frost_subtle);
 
         boolean isToku = host.isTokusatsuMode();
         MainActivity.TokuTab tokuTab = host.getCurrentTokuTab();
@@ -418,16 +431,23 @@ public final class DeviceNav {
         if (host.menuItemAiring != null) host.menuItemAiring.setVisibility(animeOnlyVis);
         if (host.menuItemJadwal != null) host.menuItemJadwal.setVisibility(animeOnlyVis);
         if (host.menuItemGenre != null) host.menuItemGenre.setVisibility(animeOnlyVis);
-        int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
-        int inactiveIcon = ContextCompat.getColor(host, R.color.text_frost_subtle);
-        int inactiveText = ContextCompat.getColor(host, R.color.text_frost_bright);
+        boolean isLiquidGlass = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host);
+        int activeColor = isLiquidGlass
+                ? 0xFFF0FAFF
+                : id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
+        int inactiveIcon = isLiquidGlass
+                ? 0xFFCFE6F7
+                : ContextCompat.getColor(host, R.color.text_frost_subtle);
+        int inactiveText = isLiquidGlass
+                ? 0xFFCFE6F7
+                : ContextCompat.getColor(host, R.color.text_frost_bright);
         if (btnModeSwitcher != null) {
             btnModeSwitcher.setSelected(isToku);
-            tintRailIcon(btnModeSwitcher, isToku ? accent : inactiveIcon);
+            tintRailIcon(btnModeSwitcher, isToku ? activeColor : inactiveIcon);
         }
         if (tvMenuModeSwitch != null) {
             tvMenuModeSwitch.setText(isToku ? R.string.mode_tokusatsu : R.string.mode_anime);
-            tvMenuModeSwitch.setTextColor(isToku ? accent : inactiveText);
+            tvMenuModeSwitch.setTextColor(isToku ? activeColor : inactiveText);
             tvMenuModeSwitch.setTypeface(null, isToku ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         }
     }

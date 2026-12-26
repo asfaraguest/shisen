@@ -83,7 +83,13 @@ public class SystemUiHelper {
         Window window = dialog.getWindow();
         if (window == null) return;
 
-        window.setWindowAnimations(MotionHelper.isReducedMotion(context) ? 0 : R.style.Shisen_Dialog_Animation);
+        if (MotionHelper.isReducedMotion(context)) {
+            window.setWindowAnimations(0);
+        } else if (MotionHelper.isLiquidGlassMotionActive(context)) {
+            window.setWindowAnimations(R.style.Shisen_Dialog_Animation_Liquid);
+        } else {
+            window.setWindowAnimations(R.style.Shisen_Dialog_Animation);
+        }
 
         if (isCustomViewWithBackground) {
             window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
@@ -117,6 +123,11 @@ public class SystemUiHelper {
                 AnimeThemeManager.applyCustomDialogTheme(content, context);
             } else {
                 ensureDialogContrast(dialog);
+            }
+            if (MotionHelper.isLiquidGlassMotionActive(context)) {
+                View animTarget = isCustomViewWithBackground ? win.findViewById(android.R.id.content) : decor;
+                if (animTarget == null) animTarget = decor;
+                MotionHelper.animateLiquidDialogEnter(animTarget);
             }
         };
 
@@ -161,7 +172,7 @@ public class SystemUiHelper {
             if (isTv) TvFocusHelper.attachFocusScale(neg, 1.05f);
         }
         if (neu != null) {
-            neu.setTextColor(0xFF94A3B8);
+            neu.setTextColor(AnimeThemeManager.isLiquidGlassTheme(dialog.getContext()) ? 0xFFCFE6F7 : 0xFF94A3B8);
             neu.setFocusable(true);
             if (sao) neu.setAllCaps(false);
             if (isTv) TvFocusHelper.attachFocusScale(neu, 1.05f);

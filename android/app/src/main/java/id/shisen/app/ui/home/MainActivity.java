@@ -463,7 +463,8 @@ public class MainActivity extends AppCompatActivity {
         int surface = AnimeThemeManager.getSurfaceColor(this);
         boolean isTv = id.shisen.app.ui.player.PlayerKeys.isTv();
         boolean isTensura = !isTv && AnimeThemeManager.isTensuraTheme(this);
-        boolean isLiquidGlass = !isTv && AnimeThemeManager.isLiquidGlassTheme(this);
+        boolean isLiquidGlassTheme = AnimeThemeManager.isLiquidGlassTheme(this);
+        boolean isLiquidGlass = !isTv && isLiquidGlassTheme;
         boolean isClassic = !isTv && AnimeThemeManager.isClassicTheme(this);
         boolean isAero = !isTv && AnimeThemeManager.isAeroTheme(this);
         boolean isModernSkin = !isTv && (AnimeThemeManager.isCatppuccinTheme(this)
@@ -535,7 +536,7 @@ public class MainActivity extends AppCompatActivity {
                                 true));
             }
         }
-        int headerIconTint = (isTensura || isLiquidGlass || isAero) ? 0xFFE8F4FF : accent;
+        int headerIconTint = (isTensura || isLiquidGlassTheme || isAero) ? 0xFFE8F4FF : accent;
         for (int btnId : new int[]{R.id.btn_downloads_trigger, R.id.btn_surprise_trigger}) {
             View headerBtn = findViewById(btnId);
             if (headerBtn instanceof ImageView) {
@@ -568,10 +569,11 @@ public class MainActivity extends AppCompatActivity {
             pbLoading.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(accent));
         }
         if (btnSearchTrigger != null) {
+            int searchIconTint = isLiquidGlassTheme ? headerIconTint : accent;
             for (int i = 0; i < btnSearchTrigger.getChildCount(); i++) {
                 View child = btnSearchTrigger.getChildAt(i);
                 if (child instanceof ImageView) {
-                    ((ImageView) child).setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+                    ((ImageView) child).setImageTintList(android.content.res.ColorStateList.valueOf(searchIconTint));
                 }
             }
             if (!isTv) {
@@ -583,7 +585,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         if (btnCollapseSearch != null) {
-            btnCollapseSearch.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+            btnCollapseSearch.setImageTintList(android.content.res.ColorStateList.valueOf(isLiquidGlassTheme ? headerIconTint : accent));
             if (isTv) {
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         btnCollapseSearch, AnimeThemeManager.createTvFocusDrawable(this, false));
@@ -610,9 +612,12 @@ public class MainActivity extends AppCompatActivity {
         }
         View topbarDivider = findViewById(R.id.view_topbar_divider);
         if (topbarDivider != null) {
+            int dividerCenter = isLiquidGlassTheme
+                    ? 0x59FFFFFF
+                    : AnimeThemeManager.withAlpha(accent, isTv ? 0x4D : 0x66);
             topbarDivider.setBackground(new android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                    new int[]{0x00000000, AnimeThemeManager.withAlpha(accent, isTv ? 0x4D : 0x66), 0x00000000}));
+                    new int[]{0x00000000, dividerCenter, 0x00000000}));
         }
         if (!isTv && layoutContextualBar != null) {
             if (findViewById(R.id.layout_tv_side_rail) != null) {
@@ -660,7 +665,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             if (layoutPagination != null) {
                 float d = getResources().getDisplayMetrics().density;
-                layoutPagination.setElevation(isTensura ? 0f : 18f * d);
+                layoutPagination.setElevation((isTensura || isLiquidGlass) ? 0f : 18f * d);
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         layoutPagination, AnimeThemeManager.createPaginationBarDrawable(this));
             }
@@ -676,7 +681,7 @@ public class MainActivity extends AppCompatActivity {
                 AnimeThemeManager.applyBackgroundPreservingPadding(
                         tvPageIndicator, AnimeThemeManager.createPageIndicatorDrawable(this));
             }
-            float splitElev = isTensura ? 0f : 10f * getResources().getDisplayMetrics().density;
+            float splitElev = (isTensura || isLiquidGlass) ? 0f : 10f * getResources().getDisplayMetrics().density;
             int splitBtnColor = (isTensura || isLiquidGlass || isAero) ? 0xFFE8F4FF : 0xFFF1F5F9;
             if (btnSplitPrevPage != null) {
                 btnSplitPrevPage.setElevation(splitElev);
@@ -699,7 +704,8 @@ public class MainActivity extends AppCompatActivity {
         }
         if (swipeRefresh != null) {
             swipeRefresh.setColorSchemeColors(accent);
-            swipeRefresh.setProgressBackgroundColorSchemeColor(surface);
+            swipeRefresh.setProgressBackgroundColorSchemeColor(
+                    isLiquidGlassTheme ? AnimeThemeManager.withAlpha(surface, 0xFF) : surface);
         }
         if (deviceNav != null) {
             deviceNav.applyTheme();
@@ -829,8 +835,10 @@ public class MainActivity extends AppCompatActivity {
         tvCurrentMenuBadge = findViewById(R.id.tv_current_menu_badge);
         pbLoading = findViewById(R.id.pb_header_loading);
         btnSearchTrigger = findViewById(R.id.btn_search_trigger);
+        id.shisen.app.util.MotionHelper.attachLiquidGlassTouch(btnSearchTrigger);
         View btnSurpriseTrigger = findViewById(R.id.btn_surprise_trigger);
         if (btnSurpriseTrigger != null) {
+            id.shisen.app.util.MotionHelper.attachLiquidGlassTouch(btnSurpriseTrigger);
             btnSurpriseTrigger.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
                 List<Anime> pool = gridAdapter != null ? gridAdapter.getItemsSnapshot() : null;
@@ -839,6 +847,7 @@ public class MainActivity extends AppCompatActivity {
         }
         View btnDownloadsTrigger = findViewById(R.id.btn_downloads_trigger);
         if (btnDownloadsTrigger != null) {
+            id.shisen.app.util.MotionHelper.attachLiquidGlassTouch(btnDownloadsTrigger);
             btnDownloadsTrigger.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
                 id.shisen.app.ui.dialog.DownloadsDialog.show(this);
@@ -1612,15 +1621,36 @@ public class MainActivity extends AppCompatActivity {
         isSearchExpanded = true;
         if (deviceNav != null) deviceNav.onTabChanged(currentTab);
 
+        layoutTopNormal.animate().cancel();
         layoutTopNormal.animate()
                 .alpha(0f)
                 .setDuration(150)
                 .withEndAction(() -> layoutTopNormal.setVisibility(View.GONE))
                 .start();
 
+        layoutTopSearchFluid.animate().cancel();
         layoutTopSearchFluid.setVisibility(View.VISIBLE);
         layoutTopSearchFluid.setAlpha(0f);
-        layoutTopSearchFluid.animate().alpha(1.0f).setDuration(200).start();
+        if (id.shisen.app.util.MotionHelper.isLiquidGlassMotionActive(this)) {
+            layoutTopSearchFluid.setScaleX(0.94f);
+            layoutTopSearchFluid.animate()
+                    .alpha(1.0f)
+                    .scaleX(1.0f)
+                    .setDuration(280L)
+                    .setInterpolator(id.shisen.app.util.MotionHelper.LIQUID_SPRING)
+                    .withLayer()
+                    .start();
+            View searchBox = id.shisen.app.ui.player.PlayerKeys.isTv()
+                    ? findViewById(R.id.layout_search_input_box)
+                    : ((layoutTopSearchFluid instanceof ViewGroup && ((ViewGroup) layoutTopSearchFluid).getChildCount() > 1)
+                            ? ((ViewGroup) layoutTopSearchFluid).getChildAt(1)
+                            : layoutTopSearchFluid);
+            View sheenTarget = searchBox != null ? searchBox : layoutTopSearchFluid;
+            sheenTarget.post(() -> id.shisen.app.util.MotionHelper.playGlassSheen(sheenTarget, true));
+        } else {
+            layoutTopSearchFluid.setScaleX(1.0f);
+            layoutTopSearchFluid.animate().alpha(1.0f).setDuration(200).start();
+        }
 
         etSearch.requestFocus();
         mainHandler.postDelayed(this::showKeyboard, 100);
@@ -1646,12 +1676,17 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (wasExpanded && layoutTopSearchFluid != null && layoutTopNormal != null) {
+            layoutTopSearchFluid.animate().cancel();
             layoutTopSearchFluid.animate()
                     .alpha(0f)
                     .setDuration(150)
-                    .withEndAction(() -> layoutTopSearchFluid.setVisibility(View.GONE))
+                    .withEndAction(() -> {
+                        layoutTopSearchFluid.setVisibility(View.GONE);
+                        layoutTopSearchFluid.setScaleX(1.0f);
+                    })
                     .start();
 
+            layoutTopNormal.animate().cancel();
             layoutTopNormal.setVisibility(View.VISIBLE);
             layoutTopNormal.setAlpha(0f);
             layoutTopNormal.animate().alpha(1.0f).setDuration(200).start();
@@ -2503,7 +2538,9 @@ public class MainActivity extends AppCompatActivity {
             chip.setTypeface(null, android.graphics.Typeface.BOLD);
         } else {
             chip.setBackground(AnimeThemeManager.createChipDrawable(this, false));
-            chip.setTextColor(ContextCompat.getColor(this, R.color.text_frost_subtle));
+            chip.setTextColor(AnimeThemeManager.isLiquidGlassTheme(this)
+                    ? 0xFFDCEEFB
+                    : ContextCompat.getColor(this, R.color.text_frost_subtle));
             chip.setTypeface(null, android.graphics.Typeface.NORMAL);
         }
         chip.setPadding(

@@ -669,12 +669,10 @@ public class SettingsViewController {
                 TextView desc = row.findViewById(R.id.tv_option_desc);
                 TextView check = row.findViewById(R.id.tv_option_check);
 
-                if (swatch != null) swatch.setBackgroundColor(subColors[i]);
+                boolean isSelected = targetKey.equalsIgnoreCase(current);
+                bindOptionPickerRow(row, subColors[i], isSelected, check, swatch);
                 if (title != null) title.setText(subTitles[i]);
                 if (desc != null) desc.setText(subDescs[i]);
-
-                boolean isSelected = targetKey.equalsIgnoreCase(current);
-                if (check != null) check.setVisibility(isSelected ? View.VISIBLE : View.GONE);
 
                 if (PlayerKeys.isTv()) {
                     TvFocusHelper.attachFocusScale(row, 1.04f);
@@ -1030,7 +1028,10 @@ public class SettingsViewController {
         // Current Theme Swatch & Label
         String currentTheme = AnimeThemeManager.getTheme(host);
         if (swatchCurrentTheme != null) {
-            swatchCurrentTheme.setBackgroundColor(AnimeThemeManager.getPrimaryAccentColor(host));
+            int swatchAccent = AnimeThemeManager.getPrimaryAccentColor(host);
+            swatchCurrentTheme.setBackground(AnimeThemeManager.createPillDrawable(
+                    host, swatchAccent, AnimeThemeManager.withAlpha(swatchAccent, 0xCC), 1f,
+                    AnimeThemeManager.getThemeCornerRadiusDp(host, 4f)));
         }
         if (tvCurrentThemeName != null) {
             int titleRes = R.string.settings_theme_neon_blue_title;
@@ -1137,7 +1138,10 @@ public class SettingsViewController {
         lastAppliedThemeVersion = currentVersion;
 
         int accent = AnimeThemeManager.getPrimaryAccentColor(host);
-        int dividerColor = AnimeThemeManager.withAlpha(AnimeThemeManager.getBorderColor(host), 0x70);
+        boolean isLiquidGlass = AnimeThemeManager.isLiquidGlassTheme(host);
+        int dividerColor = isLiquidGlass
+                ? 0x2EFFFFFF
+                : AnimeThemeManager.withAlpha(AnimeThemeManager.getBorderColor(host), 0x70);
         android.content.res.ColorStateList accentTint = android.content.res.ColorStateList.valueOf(accent);
 
         int[] settingsGroupIds = {
@@ -1216,6 +1220,20 @@ public class SettingsViewController {
             AnimeThemeManager.applyBackgroundPreservingPadding(
                     btnAiSave, AnimeThemeManager.createFrostedGlassButtonDrawable(host, true, true));
             btnAiSave.setTextColor(AnimeThemeManager.getPrimaryButtonTextColor(host));
+        }
+        for (EditText et : new EditText[]{etAiKey, etAiModel, etAiPrompt}) {
+            if (et != null) {
+                AnimeThemeManager.applyBackgroundPreservingPadding(
+                        et, isLiquidGlass
+                                ? AnimeThemeManager.createSearchCapsuleDrawable(host)
+                                : ContextCompat.getDrawable(host, R.drawable.bg_input_field));
+            }
+        }
+        if (btnAiClear != null) {
+            AnimeThemeManager.applyBackgroundPreservingPadding(
+                    btnAiClear, isLiquidGlass
+                            ? AnimeThemeManager.createFrostedGlassButtonDrawable(host, false, false)
+                            : ContextCompat.getDrawable(host, R.drawable.bg_badge_danger));
         }
     }
 

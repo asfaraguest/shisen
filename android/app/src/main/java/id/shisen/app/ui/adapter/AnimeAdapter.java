@@ -457,7 +457,8 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         boolean sao = id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled();
         boolean isTv = id.shisen.app.ui.player.PlayerKeys.isTv();
         boolean tensura = !isTv && id.shisen.app.util.AnimeThemeManager.isTensuraTheme(context);
-        boolean liquidGlass = !isTv && id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context);
+        boolean isLiquidGlassTheme = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context);
+        boolean liquidGlass = !isTv && isLiquidGlassTheme;
         boolean classic = !isTv && id.shisen.app.util.AnimeThemeManager.isClassicTheme(context);
         boolean aero = !isTv && id.shisen.app.util.AnimeThemeManager.isAeroTheme(context);
         boolean catppuccin = !isTv && id.shisen.app.util.AnimeThemeManager.isCatppuccinTheme(context);
@@ -536,7 +537,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         if (holder.btnHeroInfo instanceof com.google.android.material.button.MaterialButton) {
             com.google.android.material.button.MaterialButton infoBtn =
                     (com.google.android.material.button.MaterialButton) holder.btnHeroInfo;
-            int infoFg = (tensura || liquidGlass)
+            int infoFg = (tensura || isLiquidGlassTheme)
                     ? 0xFFE8F4FF
                     : androidx.core.content.ContextCompat.getColor(context, R.color.text_frost_bright);
             infoBtn.setIconResource(R.drawable.ic_info);
@@ -571,7 +572,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         }
 
         holder.tvHeroFormat.setText(anime.format != null ? anime.format : "TV");
-        if (sao || tensura || liquidGlass || classic || modernSkin) {
+        if (sao || tensura || isLiquidGlassTheme || classic || modernSkin) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                     holder.tvHeroFormat, id.shisen.app.util.AnimeThemeManager.createBadgeFrostDrawable(context));
         }
@@ -579,7 +580,7 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         if (anime.score > 0) {
             holder.tvHeroScore.setVisibility(View.VISIBLE);
             holder.tvHeroScore.setText(String.format(Locale.US, "%.1f", anime.score));
-            if (sao || tensura || liquidGlass || classic || modernSkin) {
+            if (sao || tensura || isLiquidGlassTheme || classic || modernSkin) {
                 id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                         holder.tvHeroScore, id.shisen.app.util.AnimeThemeManager.createBadgeFrostDrawable(context));
             }
@@ -658,8 +659,6 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         boolean sao = id.shisen.app.util.AnimeThemeManager.isMobileSaoEnabled();
         boolean tensura = !id.shisen.app.ui.player.PlayerKeys.isTv()
                 && id.shisen.app.util.AnimeThemeManager.isTensuraTheme(context);
-        boolean liquidGlass = !id.shisen.app.ui.player.PlayerKeys.isTv()
-                && id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(context);
         if (themeChanged) {
             if (holder.cardAnime instanceof com.google.android.material.card.MaterialCardView) {
                 id.shisen.app.util.AnimeThemeManager.applyThemedCardFrame(
@@ -783,10 +782,12 @@ public class AnimeAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
             if (btnHeroPlay != null) {
                 btnHeroPlay.setFocusable(true);
                 id.shisen.app.util.TvFocusHelper.attachFocusScale(btnHeroPlay, 1.05f);
+                MotionHelper.attachLiquidGlassTouch(btnHeroPlay);
             }
             if (btnHeroInfo != null) {
                 btnHeroInfo.setFocusable(true);
                 id.shisen.app.util.TvFocusHelper.attachFocusScale(btnHeroInfo, 1.05f);
+                MotionHelper.attachLiquidGlassTouch(btnHeroInfo);
             }
         }
     }

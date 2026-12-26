@@ -10,4 +10,7 @@
     <item name="btn_split_prev_page" type="id" />
     <item name="tv_split_page_indicator" type="id" />
     <item name="btn_split_next_page" type="id" />
+    <!-- Tag ID animasi kilau kaca spekular LiquidGlass agar pembersihan bebas leak -->
+    <item name="tag_lg_sheen_animator" type="id" />
+    <item name="tag_lg_sheen_drawable" type="id" />
 </resources>

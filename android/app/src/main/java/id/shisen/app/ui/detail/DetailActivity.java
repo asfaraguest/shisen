@@ -388,6 +388,9 @@ public class DetailActivity extends AppCompatActivity {
                 id.shisen.app.util.TvFocusHelper.attachFocusScale(btn, 1.05f);
             }
         }
+        for (View lgBtn : new View[]{btnBack, btnPlayPrimary, btnBookmark, btnBatchDownload}) {
+            id.shisen.app.util.MotionHelper.attachLiquidGlassTouch(lgBtn);
+        }
 
         if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
             View.OnKeyListener toEpisodesListener = (v, keyCode, event) -> {
@@ -434,7 +437,8 @@ public class DetailActivity extends AppCompatActivity {
         lastAppliedThemeVersion = AnimeThemeManager.getThemeVersion();
         boolean sao = AnimeThemeManager.isMobileSaoEnabled();
         boolean tensura = !id.shisen.app.ui.player.PlayerKeys.isTv() && AnimeThemeManager.isTensuraTheme(this);
-        boolean liquidGlass = !id.shisen.app.ui.player.PlayerKeys.isTv() && AnimeThemeManager.isLiquidGlassTheme(this);
+        boolean isLiquidGlassTheme = AnimeThemeManager.isLiquidGlassTheme(this);
+        boolean liquidGlass = !id.shisen.app.ui.player.PlayerKeys.isTv() && isLiquidGlassTheme;
         boolean classic = !id.shisen.app.ui.player.PlayerKeys.isTv() && AnimeThemeManager.isClassicTheme(this);
         int accent = AnimeThemeManager.getPrimaryAccentColor(this);
         int surface = AnimeThemeManager.getSurfaceColor(this);
@@ -477,7 +481,10 @@ public class DetailActivity extends AppCompatActivity {
             AnimeThemeManager.applyBackgroundPreservingPadding(
                     btnBack, ensureTvFocusRing(this, AnimeThemeManager.createFrostedIconButtonDrawable(this), false, 17f));
             if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
-                btnBack.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+                btnBack.setImageTintList(android.content.res.ColorStateList.valueOf(isLiquidGlassTheme ? 0xFFF0FAFF : accent));
+            } else {
+                btnBack.setImageTintList(android.content.res.ColorStateList.valueOf(
+                        isLiquidGlassTheme ? 0xFFF0FAFF : ContextCompat.getColor(this, R.color.text_frost_bright)));
             }
         }
         if (btnPlayPrimary != null) {
@@ -516,10 +523,11 @@ public class DetailActivity extends AppCompatActivity {
         com.google.android.material.card.MaterialCardView cardPoster = findViewById(R.id.card_detail_poster);
         if (cardPoster != null) {
             cardPoster.setCardBackgroundColor(surface);
-            cardPoster.setStrokeColor((liquidGlass || aero) ? border : AnimeThemeManager.withAlpha(accent, sao ? 0x80 : 0x99));
-            cardPoster.setRadius(AnimeThemeManager.getThemeCornerRadiusDp(this, (liquidGlass || aero) ? 16f : 12f) * d);
+            cardPoster.setStrokeColor(isLiquidGlassTheme ? 0x73FFFFFF
+                    : (aero ? border : AnimeThemeManager.withAlpha(accent, sao ? 0x80 : 0x99)));
+            cardPoster.setRadius(AnimeThemeManager.getThemeCornerRadiusDp(this, (isLiquidGlassTheme || aero) ? 16f : 12f) * d);
             cardPoster.setCardElevation(classic ? 6f * d : 0f);
-            cardPoster.setStrokeWidth(Math.max(1, Math.round(d)));
+            cardPoster.setStrokeWidth(Math.max(1, Math.round((isLiquidGlassTheme ? 1.15f : 1f) * d)));
         }
         com.google.android.material.card.MaterialCardView cardSynopsis = findViewById(R.id.card_detail_synopsis);
         if (cardSynopsis != null) {
@@ -914,10 +922,11 @@ public class DetailActivity extends AppCompatActivity {
                 int count = Math.min(maxGenres, anime.genres.size());
                 int genreFill = AnimeThemeManager.withAlpha(surface, 0xB8);
                 int genreStroke = AnimeThemeManager.withAlpha(border, 0x88);
+                int genreText = AnimeThemeManager.isLiquidGlassTheme(this) ? 0xFFDCEEFB : subtleText;
                 for (int i = 0; i < count; i++) {
                     String g = anime.genres.get(i);
                     if (g != null && !g.trim().isEmpty()) {
-                        addDetailPill(chipGroupGenres, g.trim(), subtleText, genreFill, genreStroke,
+                        addDetailPill(chipGroupGenres, g.trim(), genreText, genreFill, genreStroke,
                                 radiusDp, false, compact);
                     }
                 }
@@ -942,7 +951,9 @@ public class DetailActivity extends AppCompatActivity {
         int padH = Math.round((compact ? 7f : 9f) * d);
         int padV = Math.round((compact ? 3f : 4f) * d);
         pill.setPadding(padH, padV, padH, padV);
-        pill.setBackground(AnimeThemeManager.createPillDrawable(this, fillColor, strokeColor, 1f, radiusDp));
+        pill.setBackground(AnimeThemeManager.isLiquidGlassTheme(this)
+                ? AnimeThemeManager.createBadgeFrostDrawable(this)
+                : AnimeThemeManager.createPillDrawable(this, fillColor, strokeColor, 1f, radiusDp));
         container.addView(pill);
     }
 
@@ -1349,6 +1360,11 @@ public class DetailActivity extends AppCompatActivity {
 
     private void updateTabVisualState(TextView tab, boolean isSelected) {
         tab.setSelected(isSelected);
+        if (AnimeThemeManager.isLiquidGlassTheme(this)) {
+            tab.setTextColor(isSelected ? AnimeThemeManager.getOnAccentTextColor(this) : 0xFFDCEEFB);
+            AnimeThemeManager.applyBackgroundPreservingPadding(tab, AnimeThemeManager.createChipDrawable(this, isSelected));
+            return;
+        }
         float density = getResources().getDisplayMetrics().density;
         int accent = AnimeThemeManager.getPrimaryAccentColor(this);
         int surface = AnimeThemeManager.getSurfaceColor(this);

@@ -278,22 +278,30 @@ public class SettingsDialog {
                 AnimeThemeManager.THEME_SAKURA
         };
         float cardRadius = AnimeThemeManager.getThemeCornerRadiusDp(activity, 12f);
+        boolean isLiquidGlass = AnimeThemeManager.isLiquidGlassTheme(activity);
+        String layoutMode = AppSettings.getUiLayoutMode(activity);
         for (int i = 0; i < cardIds.length; i++) {
             View card = root.findViewById(cardIds[i]);
             if (card != null) {
                 boolean active = themeKeys[i].equals(current);
-                int fill = sao
-                        ? (active ? AnimeThemeManager.getSaoElevatedColor() : AnimeThemeManager.getSaoSurfaceColor())
-                        : AnimeThemeManager.getSurfaceColor(activity);
-                int stroke = active ? accent : (sao ? AnimeThemeManager.withAlpha(border, 0x80) : border);
-                AnimeThemeManager.applyBackgroundPreservingPadding(
-                        card,
-                        AnimeThemeManager.createPillDrawable(
-                                activity,
-                                fill,
-                                stroke,
-                                active ? 1.5f : 1f,
-                                cardRadius));
+                if (isLiquidGlass) {
+                    AnimeThemeManager.applyBackgroundPreservingPadding(
+                            card,
+                            AnimeThemeManager.createModalItemSurfaceDrawable(activity, active, layoutMode));
+                } else {
+                    int fill = sao
+                            ? (active ? AnimeThemeManager.getSaoElevatedColor() : AnimeThemeManager.getSaoSurfaceColor())
+                            : AnimeThemeManager.getSurfaceColor(activity);
+                    int stroke = active ? accent : (sao ? AnimeThemeManager.withAlpha(border, 0x80) : border);
+                    AnimeThemeManager.applyBackgroundPreservingPadding(
+                            card,
+                            AnimeThemeManager.createPillDrawable(
+                                    activity,
+                                    fill,
+                                    stroke,
+                                    active ? 1.5f : 1f,
+                                    cardRadius));
+                }
             }
             View swatch = root.findViewById(swatchIds[i]);
             if (swatch != null) {

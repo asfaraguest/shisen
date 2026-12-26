@@ -2,6 +2,13 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.7] - 2026-12-26
+
+### Diperbarui & Dipoles
+- **Motion & Poles Visual Apple Liquid Glass (`MotionHelper.java`, `AnimeThemeManager.java`, `TvFocusHelper.java`, `SystemUiHelper.java`, `MainActivity.java`, `DetailActivity.java`, `mobile/DeviceNav.java`, `tv/DeviceNav.java`, `AnimeAdapter.java`, `EpisodeAdapter.java`, `SettingsViewController.java`, `SettingsDialog.java`):**
+  - Menambahkan lapisan motion ala Apple Liquid Glass 60/120fps berbasis Java murni (`.withLayer()`, kurva pegas teredam `LIQUID_SPRING` / `LIQUID_DROPLET` / `LIQUID_PRESS_OUT` / `LIQUID_SETTLE`, sapuan kilau spekular `ViewOverlay` bebas leak tanpa bitmap/alokasi per-frame, morph tetesan cair pada Bottom Dock & Mode Switcher, kemunculan elastis pada Folded Menu, Dialog, Pencarian, dan `DetailActivity`, serta efek lensa kaca fokus D-Pad Android TV) yang digerbang ketat oleh `AnimeThemeManager.isLiquidGlassTheme()` dan `!MotionHelper.isReducedMotion()` sehingga 9 tema lainnya tetap identik dengan `v1.5.6`.
+  - Memoles tampilan visual tema **Liquid Glass** dengan lapisan kaca 3-lapis spekular (`buildLiquidGlassLayer`), cabang khusus tombol frosted, ikon, rail samping Mobile/TV, fokus D-Pad TV, indikator dock Editorial, kontras teks/ikon aktif (`0xFFF0FAFF` / `0xFFCFE6F7` / `0xFFDCEEFB`), garis spekular header, keterbacaan panel dialog, kartu tema, serta menghilangkan kebocoran bayangan elevasi pada elemen kaca transparan di Mobile & Android TV.
+
 ## [1.5.6] - 2026-12-26
 
 ### Diperbaiki
