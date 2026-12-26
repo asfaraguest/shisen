@@ -2,6 +2,13 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.3] - 2026-12-26
+
+### Diperbarui
+- **Penyetelan Tempo Motion UX Titik Tengah (`MotionHelper.java`, `res/anim/*`, `mobile/DeviceNav.java`):**
+  - Melunakkan kurva *deceleration* `FLUID_OUT` / `interpolator_fluid_out.xml` ke `(0.12, 0.85, 0.25, 1.0)` dan menyetel `SPRING_RELEASE` ke `OvershootInterpolator(1.1f)` agar transisi terasa lebih mengalir namun tetap responsif.
+  - Menyelaraskan durasi dan jarak gerak ke titik tengah antara `v1.5.0` dan `v1.5.2` (transisi *shared-element* `380ms` / *fade* `300ms`, *content switch* `11dp`/`260ms`, *staggered reveal* `13dp`/`30ms`/`280ms`, *card fall-in* `8%`/`260ms`, dialog `260ms`/`190ms`, pemutar video `280ms`/`240ms`, dan *dock morph* `260ms` / pantulan ikon `230ms`) sambil mempertahankan seluruh optimasi `v1.5.2` (`.withLayer()`, `TransitionSet` paralel, `isReducedMotion`, dan keamanan fokus D-Pad TV).
+
 ## [1.5.2] - 2026-12-26
 
 ### Diperbarui

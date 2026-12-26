@@ -35,11 +35,11 @@ public final class MotionHelper {
     public static final String TRANSITION_POSTER = "shisen_poster";
 
     public static final Interpolator FLUID_OUT =
-            PathInterpolatorCompat.create(0.22f, 1f, 0.36f, 1f);
+            PathInterpolatorCompat.create(0.12f, 0.85f, 0.25f, 1f);
     public static final Interpolator FLUID_IN =
             PathInterpolatorCompat.create(0.4f, 0f, 1f, 1f);
     public static final Interpolator SPRING_RELEASE =
-            new OvershootInterpolator(0.85f);
+            new OvershootInterpolator(1.1f);
 
     private MotionHelper() {}
 
@@ -79,13 +79,13 @@ public final class MotionHelper {
         shared.addTransition(new ChangeBounds());
         shared.addTransition(new ChangeTransform());
         shared.addTransition(new ChangeImageTransform());
-        shared.setDuration(320L);
+        shared.setDuration(380L);
         shared.setInterpolator(FLUID_OUT);
         window.setSharedElementEnterTransition(shared);
         window.setSharedElementReturnTransition(shared.clone());
 
         Fade fade = new Fade();
-        fade.setDuration(260L);
+        fade.setDuration(300L);
         fade.setInterpolator(FLUID_OUT);
         fade.excludeTarget(android.R.id.statusBarBackground, true);
         fade.excludeTarget(android.R.id.navigationBarBackground, true);
@@ -119,13 +119,13 @@ public final class MotionHelper {
             target.setTranslationY(0f);
             return;
         }
-        float shiftPx = 10f * target.getResources().getDisplayMetrics().density;
+        float shiftPx = 11f * target.getResources().getDisplayMetrics().density;
         target.setAlpha(0f);
         target.setTranslationY(shiftPx);
         target.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setDuration(220L)
+                .setDuration(260L)
                 .setInterpolator(FLUID_OUT)
                 .withLayer()
                 .start();
@@ -144,7 +144,7 @@ public final class MotionHelper {
         badge.animate()
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(200L)
+                .setDuration(230L)
                 .setInterpolator(SPRING_RELEASE)
                 .withLayer()
                 .start();
@@ -168,7 +168,7 @@ public final class MotionHelper {
                 view.animate()
                         .scaleX(0.96f)
                         .scaleY(0.96f)
-                        .setDuration(90L)
+                        .setDuration(100L)
                         .setInterpolator(FLUID_OUT)
                         .withLayer()
                         .start();
@@ -177,7 +177,7 @@ public final class MotionHelper {
                 view.animate()
                         .scaleX(1f)
                         .scaleY(1f)
-                        .setDuration(200L)
+                        .setDuration(230L)
                         .setInterpolator(SPRING_RELEASE)
                         .withLayer()
                         .start();
@@ -190,7 +190,7 @@ public final class MotionHelper {
         if (views == null || views.length == 0) return;
         boolean reduced = isReducedMotion(context);
         float density = context != null ? context.getResources().getDisplayMetrics().density : 1f;
-        float shiftPx = 10f * density;
+        float shiftPx = 13f * density;
         int index = 0;
         for (View view : views) {
             if (view == null || view.getVisibility() != View.VISIBLE) continue;
@@ -205,8 +205,8 @@ public final class MotionHelper {
             view.animate()
                     .alpha(1f)
                     .translationY(0f)
-                    .setStartDelay(index * 25L)
-                    .setDuration(240L)
+                    .setStartDelay(index * 30L)
+                    .setDuration(280L)
                     .setInterpolator(FLUID_OUT)
                     .withLayer()
                     .start();

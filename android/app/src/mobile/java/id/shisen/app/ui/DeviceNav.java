@@ -530,7 +530,7 @@ public final class DeviceNav {
             dockTransition.setOrdering(android.transition.TransitionSet.ORDERING_TOGETHER);
             dockTransition.addTransition(new android.transition.ChangeBounds());
             dockTransition.addTransition(new android.transition.Fade());
-            dockTransition.setDuration(220L);
+            dockTransition.setDuration(260L);
             dockTransition.setInterpolator(id.shisen.app.util.MotionHelper.FLUID_OUT);
             android.transition.TransitionManager.beginDelayedTransition(layoutBottomNav, dockTransition);
         }
@@ -588,7 +588,7 @@ public final class DeviceNav {
             activeIcon.animate()
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(200L)
+                    .setDuration(230L)
                     .setInterpolator(id.shisen.app.util.MotionHelper.SPRING_RELEASE)
                     .withLayer()
                     .start();
