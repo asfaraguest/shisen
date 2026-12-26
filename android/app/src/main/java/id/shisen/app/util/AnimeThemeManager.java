@@ -1794,13 +1794,38 @@ public class AnimeThemeManager {
         gd.setShape(GradientDrawable.RECTANGLE);
         gd.setCornerRadius(22f * d);
         if (isActive) {
-            gd.setColor(withAlpha(surface, 0xF5));
+            gd.setColor(withAlpha(blendArgb(surface, accent, 0.18f), 0xF5));
             gd.setStroke(Math.max(2, (int) (1.8f * d)), accent);
         } else {
             gd.setColor(withAlpha(surface, 0xEB));
             gd.setStroke(Math.max(1, (int) (1f * d)), border);
         }
         return wrapRipple(gd, withAlpha(accent, 0x33), 22f * d);
+    }
+
+    /** Latar track kontainer switcher mode (tanpa ripple) mengikuti permukaan & border tema aktif. */
+    public static Drawable createModeSwitcherTrackDrawable(Context context) {
+        float d = density(context);
+        if (isMobileSaoEnabled()) {
+            return createPillDrawable(context, getSaoVoidColor(), withAlpha(getSaoHairlineColor(), 0xB8), 0.9f, 0f);
+        }
+        if (isLiquidGlassTheme(context)) {
+            return buildGlassLayer(
+                    18f * d,
+                    new int[]{0x26FFFFFF, 0x10FFFFFF},
+                    Math.max(1, Math.round(1.0f * d)),
+                    0x45FFFFFF);
+        }
+        if (isAeroTheme(context)) {
+            return buildAeroGelLayer(
+                    20f * d,
+                    new int[]{0x660E446B, 0x4D07253D},
+                    Math.max(1, Math.round(1.0f * d)),
+                    0x73E0F7FF);
+        }
+        float rDp = getThemeCornerRadiusDp(context, 22f);
+        int trackFill = withAlpha(blendArgb(getVoidColor(context), getSurfaceColor(context), 0.55f), 0xEB);
+        return createPillDrawable(context, trackFill, getBorderColor(context), 1.0f, rDp);
     }
 
     public static Drawable createFabTriggerDrawable(Context context) {

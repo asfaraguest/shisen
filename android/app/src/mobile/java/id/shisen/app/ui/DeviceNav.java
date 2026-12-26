@@ -295,21 +295,36 @@ public final class DeviceNav {
         if (host == null) return;
         boolean isToku = host.isTokusatsuMode();
         int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
-        int activeText = id.shisen.app.util.AnimeThemeManager.isAeroTheme(host) ? 0xFFF0FAFF : accent;
-        int inactiveText = ContextCompat.getColor(host, R.color.text_frost_subtle);
+        boolean isAero = id.shisen.app.util.AnimeThemeManager.isAeroTheme(host);
+        boolean isLiquidGlass = id.shisen.app.util.AnimeThemeManager.isLiquidGlassTheme(host);
+        int activeText = (isAero || isLiquidGlass) ? 0xFFF0FAFF : accent;
+        int inactiveText = (isAero || isLiquidGlass)
+                ? 0xFFCFE6F7
+                : id.shisen.app.util.AnimeThemeManager.blendArgb(
+                        ContextCompat.getColor(host, R.color.text_frost_subtle), accent, 0.15f);
+        if (layoutModeSwitcher != null) {
+            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                    layoutModeSwitcher,
+                    id.shisen.app.util.AnimeThemeManager.createModeSwitcherTrackDrawable(host));
+        }
         if (btnModeAnime instanceof TextView && btnModeTokusatsu instanceof TextView) {
             TextView tvAnime = (TextView) btnModeAnime;
             TextView tvToku = (TextView) btnModeTokusatsu;
-            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
-                    tvAnime, isToku ? null : id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, true));
-            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
-                    tvToku, isToku ? id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, true) : null);
+            if (isToku) {
+                tvAnime.setBackground(null);
+                id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                        tvToku, id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, true));
+            } else {
+                id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                        tvAnime, id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, true));
+                tvToku.setBackground(null);
+            }
             tvAnime.setTextColor(isToku ? inactiveText : activeText);
             tvToku.setTextColor(isToku ? activeText : inactiveText);
         }
         if (tvModeBadge != null) {
             tvModeBadge.setText(isToku ? "TK" : "AN");
-            tvModeBadge.setTextColor(id.shisen.app.util.AnimeThemeManager.isAeroTheme(host) ? 0xFFF0FAFF : accent);
+            tvModeBadge.setTextColor(activeText);
         }
         if (btnModeSwitcher != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
@@ -590,11 +605,6 @@ public final class DeviceNav {
         }
         if (ivFabIcon != null) {
             ivFabIcon.setImageTintList(android.content.res.ColorStateList.valueOf((isLiquidGlass || isAero) ? 0xFFF0FAFF : accent));
-        }
-        if (layoutModeSwitcher != null) {
-            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
-                    layoutModeSwitcher,
-                    id.shisen.app.util.AnimeThemeManager.createMenuPillDrawable(host, false));
         }
         if (host.menuItemSettings != null) {
             id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(

@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.4.4] - 2026-12-26
+
+### Diperbaiki
+- **Penyelarasan Warna Tema Dinamis Switcher Mode Anime/Tokusatsu (`AnimeThemeManager.java`, `mobile/DeviceNav.java`, `tv/DeviceNav.java`):**
+  - Menghapus latar pill aktif yang tertinggal pada segmen nonaktif (`setBackground(null)`) dan menambahkan latar track kontainer `createModeSwitcherTrackDrawable` tanpa ripple serta perpaduan aksen aktif pada semua 10 tema di Mobile Portrait/Landscape.
+  - Menyelaraskan kontras teks aktif/nonaktif untuk tema Aero & Liquid Glass serta seluruh tema aktif lainnya.
+  - Memanggil `applyTheme()` saat inisialisasi `tv/DeviceNav` dan menyinkronkan status `selected`, tint ikon rail, serta warna/ketebalan teks `tv_menu_mode_switch` di Android TV dengan keamanan fokus D-Pad.
+
 ## [1.4.3] - 2026-12-26
 
 ### Diperbaiki

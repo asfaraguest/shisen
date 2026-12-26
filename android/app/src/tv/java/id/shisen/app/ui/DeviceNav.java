@@ -117,6 +117,8 @@ public final class DeviceNav {
             boolean focusInRail = isViewDescendantOf(newFocus, layoutTvSideRail);
             setRailExpanded(focusInRail);
         });
+
+        applyTheme();
     }
 
     private void setRailExpanded(boolean expanded) {
@@ -405,11 +407,17 @@ public final class DeviceNav {
         if (host.menuItemAiring != null) host.menuItemAiring.setVisibility(animeOnlyVis);
         if (host.menuItemJadwal != null) host.menuItemJadwal.setVisibility(animeOnlyVis);
         if (host.menuItemGenre != null) host.menuItemGenre.setVisibility(animeOnlyVis);
+        int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host);
+        int inactiveIcon = ContextCompat.getColor(host, R.color.text_frost_subtle);
+        int inactiveText = ContextCompat.getColor(host, R.color.text_frost_bright);
+        if (btnModeSwitcher != null) {
+            btnModeSwitcher.setSelected(isToku);
+            tintRailIcon(btnModeSwitcher, isToku ? accent : inactiveIcon);
+        }
         if (tvMenuModeSwitch != null) {
             tvMenuModeSwitch.setText(isToku ? R.string.mode_tokusatsu : R.string.mode_anime);
-            tvMenuModeSwitch.setTextColor(isToku
-                    ? id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(host)
-                    : ContextCompat.getColor(host, R.color.text_frost_bright));
+            tvMenuModeSwitch.setTextColor(isToku ? accent : inactiveText);
+            tvMenuModeSwitch.setTypeface(null, isToku ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         }
     }
 
