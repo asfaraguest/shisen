@@ -35,7 +35,7 @@ public final class TvFocusHelper {
                             .scaleX(focusedScale)
                             .scaleY(focusedScale)
                             .translationZ(16f)
-                            .setDuration(260L)
+                            .setDuration(380L)
                             .setInterpolator(MotionHelper.LIQUID_SPRING)
                             .withLayer()
                             .start();
@@ -45,8 +45,8 @@ public final class TvFocusHelper {
                             .scaleX(1.0f)
                             .scaleY(1.0f)
                             .translationZ(0f)
-                            .setDuration(190L)
-                            .setInterpolator(MotionHelper.FLUID_OUT)
+                            .setDuration(280L)
+                            .setInterpolator(MotionHelper.LIQUID_SETTLE)
                             .withLayer()
                             .start();
                 }
@@ -105,7 +105,7 @@ public final class TvFocusHelper {
                             .scaleX(focusedScale)
                             .scaleY(focusedScale)
                             .translationZ(20f)
-                            .setDuration(280L)
+                            .setDuration(380L)
                             .setInterpolator(MotionHelper.LIQUID_SPRING)
                             .withLayer()
                             .start();
@@ -118,8 +118,8 @@ public final class TvFocusHelper {
                             .scaleX(1.0f)
                             .scaleY(1.0f)
                             .translationZ(0f)
-                            .setDuration(190L)
-                            .setInterpolator(MotionHelper.FLUID_OUT)
+                            .setDuration(280L)
+                            .setInterpolator(MotionHelper.LIQUID_SETTLE)
                             .withLayer()
                             .start();
                     AnimeThemeManager.applyThemedCardFrame(card, card.getContext(), false);

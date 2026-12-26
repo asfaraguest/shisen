@@ -59,21 +59,26 @@ public final class MotionHelper {
             new OvershootInterpolator(1.1f);
 
     // Kurva pegas kental khas Liquid Glass (hanya dipakai saat tema LiquidGlass aktif)
-    public static final Interpolator LIQUID_SPRING = createSpringInterpolator(6.2f, 10.5f);
-    public static final Interpolator LIQUID_DROPLET = createSpringInterpolator(5.4f, 12.2f);
+    public static final Interpolator LIQUID_SPRING = createSpringInterpolator(5.2f, 4.9f);
+    public static final Interpolator LIQUID_DROPLET = createSpringInterpolator(5.1f, 6.2f);
     public static final Interpolator LIQUID_PRESS_OUT =
-            PathInterpolatorCompat.create(0.22f, 1.0f, 0.36f, 1.0f);
-    private static final Interpolator LIQUID_SETTLE =
-            PathInterpolatorCompat.create(0.14f, 0.98f, 0.20f, 1.0f);
+            PathInterpolatorCompat.create(0.28f, 0.88f, 0.36f, 1.0f);
+    public static final Interpolator LIQUID_SETTLE =
+            PathInterpolatorCompat.create(0.28f, 0.84f, 0.32f, 1.0f);
+    private static final Interpolator LIQUID_SHEEN =
+            PathInterpolatorCompat.create(0.25f, 0.10f, 0.25f, 1.0f);
 
     private MotionHelper() {}
 
+    /** Pegas teredam dari diam (v0=0) bergaya SwiftUI spring agar awal gerak tidak menyentak. */
     private static Interpolator createSpringInterpolator(float damping, float omega) {
-        final double end = 1.0 - Math.exp(-damping) * Math.cos(omega);
+        final double ratio = damping / omega;
+        final double end = 1.0 - Math.exp(-damping) * (Math.cos(omega) + ratio * Math.sin(omega));
         return t -> {
             if (t <= 0f) return 0f;
             if (t >= 1f) return 1f;
-            double raw = 1.0 - Math.exp(-damping * t) * Math.cos(omega * t);
+            double wt = omega * t;
+            double raw = 1.0 - Math.exp(-damping * t) * (Math.cos(wt) + ratio * Math.sin(wt));
             return (float) (raw / end);
         };
     }
@@ -122,13 +127,13 @@ public final class MotionHelper {
         shared.addTransition(new ChangeBounds());
         shared.addTransition(new ChangeTransform());
         shared.addTransition(new ChangeImageTransform());
-        shared.setDuration(lgMotion ? 420L : 380L);
+        shared.setDuration(lgMotion ? 540L : 380L);
         shared.setInterpolator(lgMotion ? LIQUID_SETTLE : FLUID_OUT);
         window.setSharedElementEnterTransition(shared);
         window.setSharedElementReturnTransition(shared.clone());
 
         Fade fade = new Fade();
-        fade.setDuration(lgMotion ? 340L : 300L);
+        fade.setDuration(lgMotion ? 420L : 300L);
         fade.setInterpolator(lgMotion ? LIQUID_SETTLE : FLUID_OUT);
         fade.excludeTarget(android.R.id.statusBarBackground, true);
         fade.excludeTarget(android.R.id.navigationBarBackground, true);
@@ -176,7 +181,7 @@ public final class MotionHelper {
                     .translationY(0f)
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(340L)
+                    .setDuration(460L)
                     .setInterpolator(LIQUID_SPRING)
                     .withLayer()
                     .start();
@@ -210,7 +215,7 @@ public final class MotionHelper {
             badge.animate()
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(340L)
+                    .setDuration(480L)
                     .setInterpolator(LIQUID_DROPLET)
                     .withLayer()
                     .start();
@@ -244,8 +249,8 @@ public final class MotionHelper {
         target.getOverlay().add(sheen);
 
         ValueAnimator anim = ValueAnimator.ofFloat(0f, 1f);
-        anim.setDuration(320L);
-        anim.setInterpolator(FLUID_OUT);
+        anim.setDuration(subtle ? 580L : 680L);
+        anim.setInterpolator(LIQUID_SHEEN);
         anim.addUpdateListener(va -> {
             if (!target.isAttachedToWindow()) {
                 va.cancel();
@@ -325,7 +330,7 @@ public final class MotionHelper {
                 .scaleY(1f)
                 .translationX(0f)
                 .alpha(1f)
-                .setDuration(380L)
+                .setDuration(520L)
                 .setInterpolator(LIQUID_DROPLET)
                 .withLayer()
                 .start();
@@ -356,7 +361,7 @@ public final class MotionHelper {
                     .scaleX(1f)
                     .scaleY(1f)
                     .translationY(0f)
-                    .setDuration(360L)
+                    .setDuration(500L)
                     .setInterpolator(LIQUID_SPRING)
                     .withLayer()
                     .start();
@@ -385,7 +390,7 @@ public final class MotionHelper {
             view.animate()
                     .scaleX(0.975f)
                     .scaleY(0.955f)
-                    .setDuration(110L)
+                    .setDuration(170L)
                     .setInterpolator(LIQUID_PRESS_OUT)
                     .withLayer()
                     .start();
@@ -395,7 +400,7 @@ public final class MotionHelper {
             view.animate()
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(340L)
+                    .setDuration(500L)
                     .setInterpolator(LIQUID_SPRING)
                     .withLayer()
                     .start();
@@ -405,7 +410,7 @@ public final class MotionHelper {
             view.animate()
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(280L)
+                    .setDuration(420L)
                     .setInterpolator(LIQUID_SPRING)
                     .withLayer()
                     .start();
@@ -493,20 +498,20 @@ public final class MotionHelper {
                 view.setTranslationY(shiftPx);
                 view.setScaleX(0.96f);
                 view.setScaleY(0.94f);
-                long delayMs = index * 35L;
+                long delayMs = index * 45L;
                 view.animate()
                         .alpha(1f)
                         .translationY(0f)
                         .scaleX(1f)
                         .scaleY(1f)
                         .setStartDelay(delayMs)
-                        .setDuration(360L)
+                        .setDuration(480L)
                         .setInterpolator(LIQUID_SPRING)
                         .withLayer()
                         .start();
                 if (!sheenedPrimaryButton && view instanceof Button) {
                     sheenedPrimaryButton = true;
-                    view.postDelayed(() -> playGlassSheen(view, true), delayMs + 160L);
+                    view.postDelayed(() -> playGlassSheen(view, true), delayMs + 220L);
                 }
             } else {
                 view.setAlpha(0f);

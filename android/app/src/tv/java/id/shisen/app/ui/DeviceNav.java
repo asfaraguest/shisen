@@ -147,9 +147,9 @@ public final class DeviceNav {
 
         boolean lgMotion = id.shisen.app.util.MotionHelper.isLiquidGlassMotionActive(host);
         railWidthAnimator = ValueAnimator.ofFloat(0f, 1f);
-        railWidthAnimator.setDuration(lgMotion ? 220 : 160);
+        railWidthAnimator.setDuration(lgMotion ? 320L : 160L);
         railWidthAnimator.setInterpolator(lgMotion
-                ? id.shisen.app.util.MotionHelper.FLUID_OUT
+                ? id.shisen.app.util.MotionHelper.LIQUID_SETTLE
                 : new DecelerateInterpolator());
         railWidthAnimator.addUpdateListener(anim -> {
             float frac = anim.getAnimatedFraction();

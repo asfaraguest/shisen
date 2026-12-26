@@ -1636,7 +1636,7 @@ public class MainActivity extends AppCompatActivity {
             layoutTopSearchFluid.animate()
                     .alpha(1.0f)
                     .scaleX(1.0f)
-                    .setDuration(280L)
+                    .setDuration(420L)
                     .setInterpolator(id.shisen.app.util.MotionHelper.LIQUID_SPRING)
                     .withLayer()
                     .start();

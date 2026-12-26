@@ -552,13 +552,16 @@ public final class DeviceNav {
         }
         boolean tabSwitched = lastActiveBottomDockIndex != -1 && activeIndex != lastActiveBottomDockIndex;
         boolean reducedMotion = id.shisen.app.util.MotionHelper.isReducedMotion(host);
+        boolean lgMotion = !reducedMotion && id.shisen.app.util.MotionHelper.isLiquidGlassMotionActive(host);
         if (tabSwitched && !reducedMotion) {
             android.transition.TransitionSet dockTransition = new android.transition.TransitionSet();
             dockTransition.setOrdering(android.transition.TransitionSet.ORDERING_TOGETHER);
             dockTransition.addTransition(new android.transition.ChangeBounds());
             dockTransition.addTransition(new android.transition.Fade());
-            dockTransition.setDuration(260L);
-            dockTransition.setInterpolator(id.shisen.app.util.MotionHelper.FLUID_OUT);
+            dockTransition.setDuration(lgMotion ? 420L : 260L);
+            dockTransition.setInterpolator(lgMotion
+                    ? id.shisen.app.util.MotionHelper.LIQUID_SETTLE
+                    : id.shisen.app.util.MotionHelper.FLUID_OUT);
             android.transition.TransitionManager.beginDelayedTransition(layoutBottomNav, dockTransition);
         }
 
@@ -609,7 +612,7 @@ public final class DeviceNav {
         }
         if (tabSwitched && !reducedMotion && activeIndex >= 0 && icons[activeIndex] != null) {
             ImageView activeIcon = icons[activeIndex];
-            if (id.shisen.app.util.MotionHelper.isLiquidGlassMotionActive(host)) {
+            if (lgMotion) {
                 View pill = isShelf ? activeIcon : containers[activeIndex];
                 int direction = Integer.compare(activeIndex, lastActiveBottomDockIndex);
                 id.shisen.app.util.MotionHelper.animateLiquidDropletMorph(pill, direction);
@@ -620,7 +623,7 @@ public final class DeviceNav {
                     activeIcon.animate()
                             .scaleX(1f)
                             .scaleY(1f)
-                            .setDuration(360L)
+                            .setDuration(480L)
                             .setInterpolator(id.shisen.app.util.MotionHelper.LIQUID_DROPLET)
                             .withLayer()
                             .start();
@@ -933,13 +936,15 @@ public final class DeviceNav {
                 scrimFoldedMenu.setAlpha(0f);
                 scrimFoldedMenu.animate()
                         .alpha(1.0f)
-                        .setDuration(240)
-                        .setInterpolator(FLUID_ENTER)
+                        .setDuration(lgMotion ? 360L : 240L)
+                        .setInterpolator(lgMotion
+                                ? id.shisen.app.util.MotionHelper.LIQUID_SETTLE
+                                : FLUID_ENTER)
                         .start();
             } else {
                 scrimFoldedMenu.animate()
                         .alpha(0f)
-                        .setDuration(190)
+                        .setDuration(lgMotion ? 260L : 190L)
                         .setInterpolator(FLUID_EXIT)
                         .withEndAction(() -> scrimFoldedMenu.setVisibility(View.GONE))
                         .start();
@@ -975,7 +980,7 @@ public final class DeviceNav {
                                 .scaleX(1.0f)
                                 .scaleY(1.0f)
                                 .translationY(0f)
-                                .setDuration(380L)
+                                .setDuration(520L)
                                 .setInterpolator(id.shisen.app.util.MotionHelper.LIQUID_SPRING)
                                 .withLayer()
                                 .start();
@@ -993,8 +998,8 @@ public final class DeviceNav {
                                 child.animate()
                                         .alpha(1f)
                                         .translationY(0f)
-                                        .setStartDelay(staggerIdx * 20L)
-                                        .setDuration(260L)
+                                        .setStartDelay(staggerIdx * 32L)
+                                        .setDuration(380L)
                                         .setInterpolator(id.shisen.app.util.MotionHelper.LIQUID_SPRING)
                                         .withLayer()
                                         .start();
@@ -1035,7 +1040,7 @@ public final class DeviceNav {
                         .scaleX(0.84f)
                         .scaleY(0.80f)
                         .translationY(20f * d)
-                        .setDuration(200L)
+                        .setDuration(300L)
                         .setInterpolator(FLUID_EXIT)
                         .withLayer()
                         .withEndAction(() -> targetMenu.setVisibility(View.GONE))
@@ -1081,7 +1086,7 @@ public final class DeviceNav {
                             .rotation(135f)
                             .scaleX(1.10f)
                             .scaleY(1.10f)
-                            .setDuration(360L)
+                            .setDuration(460L)
                             .setInterpolator(id.shisen.app.util.MotionHelper.LIQUID_SPRING)
                             .withLayer()
                             .start();
@@ -1104,7 +1109,7 @@ public final class DeviceNav {
                             .rotation(0f)
                             .scaleX(1.0f)
                             .scaleY(1.0f)
-                            .setDuration(260L)
+                            .setDuration(380L)
                             .setInterpolator(id.shisen.app.util.MotionHelper.LIQUID_SPRING)
                             .withLayer()
                             .start();

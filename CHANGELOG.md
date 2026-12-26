@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.8] - 2026-12-26
+
+### Diperbarui & Dipoles
+- **Penyetelan Tempo & Kurva Pegas Apple Liquid Glass (`MotionHelper.java`, `mobile/DeviceNav.java`, `tv/DeviceNav.java`, `TvFocusHelper.java`, `MainActivity.java`):**
+  - Memperbarui rumus pegas teredam `createSpringInterpolator()` agar berangkat dari diam (`v0 = 0`) bergaya SwiftUI `.spring` dengan kurva lebih kental dan ekor mendarat lembut (`LIQUID_SPRING (5.2, 4.9)`, `LIQUID_DROPLET (5.1, 6.2)`, `LIQUID_PRESS_OUT (0.28, 0.88, 0.36, 1.0)`, `LIQUID_SETTLE (0.28, 0.84, 0.32, 1.0)`, serta kurva kilau `LIQUID_SHEEN (0.25, 0.10, 0.25, 1.0)`).
+  - Memperlambat seluruh durasi interaksi khusus tema **Liquid Glass** agar terasa berbobot dan elegan: tekan/lepas lensa kaca (`170ms`/`500ms`/`420ms`), sapuan kilau spekular `playGlassSheen` (`580ms`/`680ms`), morph tetesan cair Bottom Dock & Mode Switcher (`520ms`, transisi dock `420ms`, pop ikon & badge `480ms`), Folded Menu (`520ms` stagger `32ms`/`380ms`, tutup `300ms`, FAB `460ms`/`380ms`), panel Dialog (`500ms`), pergantian konten (`460ms`), kotak pencarian (`420ms`), transisi `DetailActivity` (`540ms`/`420ms`, stagger `45ms`/`480ms`), fokus D-Pad Android TV (`380ms`/`280ms`), serta ekspansi rail TV (`320ms`).
+  - Seluruh penyetelan tetap digerbang ketat oleh `MotionHelper.isLiquidGlassMotionActive()` (`isLiquidGlassTheme && !isReducedMotion`) sehingga 9 tema lainnya, mode Reduced Motion, dan navigasi D-Pad TV tetap 100% tidak berubah.
+
 ## [1.5.7] - 2026-12-26
 
 ### Diperbarui & Dipoles
