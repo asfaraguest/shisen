@@ -129,6 +129,7 @@ public class DetailActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        id.shisen.app.util.MotionHelper.configureDetailWindowTransitions(this);
         setContentView(R.layout.activity_detail);
         SystemUiHelper.applySystemBarsTheme(this);
         if (savedInstanceState == null && !id.shisen.app.util.MotionHelper.isReducedMotion(this)) {

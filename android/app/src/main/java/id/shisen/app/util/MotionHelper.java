@@ -7,11 +7,18 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.provider.Settings;
+import android.transition.ChangeBounds;
+import android.transition.ChangeImageTransform;
+import android.transition.ChangeTransform;
+import android.transition.Fade;
+import android.transition.TransitionSet;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.Window;
 import android.view.animation.Interpolator;
 import android.view.animation.OvershootInterpolator;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityOptionsCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.animation.PathInterpolatorCompat;
@@ -27,12 +34,12 @@ public final class MotionHelper {
 
     public static final String TRANSITION_POSTER = "shisen_poster";
 
-    public static final Interpolator EMPHASIZED_DECEL =
-            PathInterpolatorCompat.create(0.05f, 0.7f, 0.1f, 1.0f);
-    public static final Interpolator EMPHASIZED_ACCEL =
-            PathInterpolatorCompat.create(0.3f, 0.0f, 0.8f, 0.15f);
+    public static final Interpolator FLUID_OUT =
+            PathInterpolatorCompat.create(0.22f, 1f, 0.36f, 1f);
+    public static final Interpolator FLUID_IN =
+            PathInterpolatorCompat.create(0.4f, 0f, 1f, 1f);
     public static final Interpolator SPRING_RELEASE =
-            new OvershootInterpolator(1.6f);
+            new OvershootInterpolator(0.85f);
 
     private MotionHelper() {}
 
@@ -54,6 +61,36 @@ public final class MotionHelper {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    public static void configureDetailWindowTransitions(AppCompatActivity activity) {
+        if (activity == null) return;
+        Window window = activity.getWindow();
+        if (window == null) return;
+        if (isReducedMotion(activity)) {
+            window.setSharedElementEnterTransition(null);
+            window.setSharedElementReturnTransition(null);
+            window.setEnterTransition(null);
+            window.setReturnTransition(null);
+            return;
+        }
+        TransitionSet shared = new TransitionSet();
+        shared.setOrdering(TransitionSet.ORDERING_TOGETHER);
+        shared.addTransition(new ChangeBounds());
+        shared.addTransition(new ChangeTransform());
+        shared.addTransition(new ChangeImageTransform());
+        shared.setDuration(320L);
+        shared.setInterpolator(FLUID_OUT);
+        window.setSharedElementEnterTransition(shared);
+        window.setSharedElementReturnTransition(shared.clone());
+
+        Fade fade = new Fade();
+        fade.setDuration(260L);
+        fade.setInterpolator(FLUID_OUT);
+        fade.excludeTarget(android.R.id.statusBarBackground, true);
+        fade.excludeTarget(android.R.id.navigationBarBackground, true);
+        window.setEnterTransition(fade);
+        window.setReturnTransition(fade.clone());
     }
 
     public static void openDetail(Context context, Intent intent, View posterView) {
@@ -82,14 +119,15 @@ public final class MotionHelper {
             target.setTranslationY(0f);
             return;
         }
-        float shiftPx = 12f * target.getResources().getDisplayMetrics().density;
+        float shiftPx = 10f * target.getResources().getDisplayMetrics().density;
         target.setAlpha(0f);
         target.setTranslationY(shiftPx);
         target.animate()
                 .alpha(1f)
                 .translationY(0f)
                 .setDuration(220L)
-                .setInterpolator(EMPHASIZED_DECEL)
+                .setInterpolator(FLUID_OUT)
+                .withLayer()
                 .start();
     }
 
@@ -108,6 +146,7 @@ public final class MotionHelper {
                 .scaleY(1f)
                 .setDuration(200L)
                 .setInterpolator(SPRING_RELEASE)
+                .withLayer()
                 .start();
     }
 
@@ -130,7 +169,8 @@ public final class MotionHelper {
                         .scaleX(0.96f)
                         .scaleY(0.96f)
                         .setDuration(90L)
-                        .setInterpolator(EMPHASIZED_DECEL)
+                        .setInterpolator(FLUID_OUT)
+                        .withLayer()
                         .start();
             } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 view.animate().cancel();
@@ -139,6 +179,7 @@ public final class MotionHelper {
                         .scaleY(1f)
                         .setDuration(200L)
                         .setInterpolator(SPRING_RELEASE)
+                        .withLayer()
                         .start();
             }
             return false;
@@ -149,7 +190,7 @@ public final class MotionHelper {
         if (views == null || views.length == 0) return;
         boolean reduced = isReducedMotion(context);
         float density = context != null ? context.getResources().getDisplayMetrics().density : 1f;
-        float shiftPx = 16f * density;
+        float shiftPx = 10f * density;
         int index = 0;
         for (View view : views) {
             if (view == null || view.getVisibility() != View.VISIBLE) continue;
@@ -164,9 +205,10 @@ public final class MotionHelper {
             view.animate()
                     .alpha(1f)
                     .translationY(0f)
-                    .setStartDelay(index * 35L)
+                    .setStartDelay(index * 25L)
                     .setDuration(240L)
-                    .setInterpolator(EMPHASIZED_DECEL)
+                    .setInterpolator(FLUID_OUT)
+                    .withLayer()
                     .start();
             index++;
         }

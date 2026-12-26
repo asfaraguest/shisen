@@ -1492,8 +1492,11 @@ public class MainActivity extends AppCompatActivity {
         updateTabsUI();
         updateSubFilterUI();
         loadCurrentFeed();
-        id.shisen.app.util.MotionHelper.animateContentSwitch(
-                tab == TokuTab.PENGATURAN ? scrollSettingsView : rvGrid);
+        if (tab == TokuTab.PENGATURAN) {
+            id.shisen.app.util.MotionHelper.animateContentSwitch(scrollSettingsView);
+        } else if (id.shisen.app.ui.player.PlayerKeys.isTv() || rvGrid == null || rvGrid.getLayoutAnimation() == null) {
+            id.shisen.app.util.MotionHelper.animateContentSwitch(rvGrid);
+        }
     }
 
     public void selectMenuItem(MainTab tab) {
@@ -1563,8 +1566,11 @@ public class MainActivity extends AppCompatActivity {
         updateTabsUI();
         updateSubFilterUI();
         loadCurrentFeed();
-        id.shisen.app.util.MotionHelper.animateContentSwitch(
-                tab == MainTab.PENGATURAN ? scrollSettingsView : rvGrid);
+        if (tab == MainTab.PENGATURAN) {
+            id.shisen.app.util.MotionHelper.animateContentSwitch(scrollSettingsView);
+        } else if (id.shisen.app.ui.player.PlayerKeys.isTv() || rvGrid == null || rvGrid.getLayoutAnimation() == null) {
+            id.shisen.app.util.MotionHelper.animateContentSwitch(rvGrid);
+        }
     }
 
     private void updateTabsUI() {
@@ -2769,6 +2775,9 @@ public class MainActivity extends AppCompatActivity {
                 if (rvGrid != null && !id.shisen.app.ui.player.PlayerKeys.isTv()
                         && !id.shisen.app.util.MotionHelper.isReducedMotion(this)
                         && rvGrid.getLayoutAnimation() != null) {
+                    rvGrid.animate().cancel();
+                    rvGrid.setAlpha(1f);
+                    rvGrid.setTranslationY(0f);
                     rvGrid.scheduleLayoutAnimation();
                 }
             }

@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.2] - 2026-12-26
+
+### Diperbarui
+- **Optimasi Motion UX 60/120fps (`MotionHelper.java`, `res/anim/*`, `DetailActivity.java`, `MainActivity.java`, `mobile/DeviceNav.java`):**
+  - Menambahkan kurva *fluid* (`FLUID_OUT` / `FLUID_IN` & `interpolator_fluid_out.xml` / `interpolator_fluid_in.xml`), menyetel ulang `SPRING_RELEASE` (`OvershootInterpolator(0.85f)`), serta mengaktifkan akselerasi lapisan GPU (`.withLayer()`) pada transisi konten, *badge pulse*, *press-scale*, *staggered reveal*, dan pantulan ikon dok bawah.
+  - Menambahkan transisi paralel jendela & *shared-element* `DetailActivity` (`MotionHelper.configureDetailWindowTransitions`) serta mengganti `AutoTransition` sekuensial dok bawah dengan `TransitionSet` paralel (`ORDERING_TOGETHER`, `ChangeBounds` + `Fade`) yang tetap menghormati `isReducedMotion`, aman D-Pad TV, dan kompatibel API 24–34.
+  - Menghilangkan tabrakan animasi ganda saat perpindahan tab di `MainActivity` antara `animateContentSwitch` dan `rvGrid.scheduleLayoutAnimation()`, serta menyelaraskan kurva & rentang animasi XML dialog, pemutar video, dan kartu grid.
+
 ## [1.5.1] - 2026-12-26
 
 ### Ditambahkan

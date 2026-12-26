@@ -526,9 +526,12 @@ public final class DeviceNav {
         boolean tabSwitched = lastActiveBottomDockIndex != -1 && activeIndex != lastActiveBottomDockIndex;
         boolean reducedMotion = id.shisen.app.util.MotionHelper.isReducedMotion(host);
         if (tabSwitched && !reducedMotion) {
-            android.transition.AutoTransition dockTransition = new android.transition.AutoTransition();
-            dockTransition.setDuration(180L);
-            dockTransition.setInterpolator(id.shisen.app.util.MotionHelper.EMPHASIZED_DECEL);
+            android.transition.TransitionSet dockTransition = new android.transition.TransitionSet();
+            dockTransition.setOrdering(android.transition.TransitionSet.ORDERING_TOGETHER);
+            dockTransition.addTransition(new android.transition.ChangeBounds());
+            dockTransition.addTransition(new android.transition.Fade());
+            dockTransition.setDuration(220L);
+            dockTransition.setInterpolator(id.shisen.app.util.MotionHelper.FLUID_OUT);
             android.transition.TransitionManager.beginDelayedTransition(layoutBottomNav, dockTransition);
         }
 
@@ -587,6 +590,7 @@ public final class DeviceNav {
                     .scaleY(1f)
                     .setDuration(200L)
                     .setInterpolator(id.shisen.app.util.MotionHelper.SPRING_RELEASE)
+                    .withLayer()
                     .start();
         }
         lastActiveBottomDockIndex = activeIndex;

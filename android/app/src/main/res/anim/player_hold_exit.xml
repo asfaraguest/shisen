@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:duration="260"
-    android:interpolator="@android:interpolator/fast_out_slow_in">
+    android:duration="240"
+    android:interpolator="@anim/interpolator_fluid_out">
     <scale
         android:fromXScale="1.0"
         android:fromYScale="1.0"
         android:pivotX="50%"
         android:pivotY="50%"
-        android:toXScale="1.04"
-        android:toYScale="1.04" />
+        android:toXScale="1.02"
+        android:toYScale="1.02" />
     <alpha
         android:fromAlpha="1.0"
-        android:toAlpha="0.6" />
+        android:toAlpha="0.7" />
 </set>
