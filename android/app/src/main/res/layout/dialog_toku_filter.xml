@@ -43,28 +43,28 @@
 
         <ImageButton
             android:id="@+id/btn_close_toku_dialog"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="@drawable/bg_exo_icon_btn"
             android:focusable="true"
             android:clickable="true"
             android:src="@drawable/ic_close"
             android:scaleType="centerInside"
             app:tint="@color/text_frost_subtle"
-            android:padding="7dp"
-            android:contentDescription="Tutup" />
+            android:padding="12dp"
+            android:contentDescription="@string/dialog_close" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/frost_border"
-        android:layout_marginBottom="10dp" />
+        android:layout_marginBottom="12dp" />
 
     <!-- Seksi Filter: Franchise, Tipe, Status -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
         android:scrollbars="vertical"
         android:overScrollMode="never">
@@ -83,14 +83,14 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
                 android:overScrollMode="never"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:id="@+id/group_toku_franchise"
@@ -107,14 +107,14 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
                 android:overScrollMode="never"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:id="@+id/group_toku_format"
@@ -131,7 +131,7 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
@@ -153,33 +153,51 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:gravity="center_vertical">
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <Button
             android:id="@+id/btn_reset_toku_filter"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="@string/filter_reset"
+            android:textAllCaps="false"
             android:textColor="@color/text_danger"
             android:backgroundTint="@color/frost_elevated"
             android:textSize="@dimen/text_subhead"
-            android:fontFamily="sans-serif-medium" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:fontFamily="sans-serif-medium"
+            android:focusable="true" />
 
         <Button
             android:id="@+id/btn_apply_toku_filter"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.2"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="@string/filter_apply"
+            android:textAllCaps="false"
             android:textColor="#090D16"
             android:backgroundTint="@color/accent_glacial"
             android:textSize="@dimen/text_subhead"
-            android:fontFamily="sans-serif-medium"
-            android:paddingHorizontal="16dp" />
+            android:fontFamily="sans-serif-bold"
+            android:focusable="true" />
     </LinearLayout>
 </LinearLayout>

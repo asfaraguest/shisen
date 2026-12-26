@@ -587,7 +587,7 @@ public class DetailActivity extends AppCompatActivity {
         }
         if (btnBatchDownload != null) {
             btnBatchDownload.setBackgroundTintList(null);
-            btnBatchDownload.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 15f) * d));
+            btnBatchDownload.setCornerRadius(Math.round(AnimeThemeManager.getThemeCornerRadiusDp(this, 20f) * d));
             btnBatchDownload.setStrokeWidth(0);
             btnBatchDownload.setIconTint(android.content.res.ColorStateList.valueOf(accent));
             btnBatchDownload.setTextColor(ContextCompat.getColor(this, R.color.text_frost_bright));
@@ -1280,9 +1280,10 @@ public class DetailActivity extends AppCompatActivity {
         if (layoutEpisodeRanges == null) return;
         layoutEpisodeRanges.removeAllViews();
         float density = getResources().getDisplayMetrics().density;
-        int padH = (int) (14 * density);
-        int padV = (int) (6 * density);
-        int marginH = (int) (4 * density);
+        int padH = Math.round(14f * density);
+        int padV = Math.round(8f * density);
+        int minH = Math.round(40f * density);
+        int marginH = Math.round(4f * density);
 
         for (int i = 0; i < chunkCount; i++) {
             final int rangeIdx = i;
@@ -1294,6 +1295,9 @@ public class DetailActivity extends AppCompatActivity {
             tab.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
             tab.setTypeface(android.graphics.Typeface.create("sans-serif-bold", android.graphics.Typeface.BOLD));
             tab.setGravity(android.view.Gravity.CENTER);
+            tab.setMinHeight(minH);
+            tab.setMaxLines(1);
+            tab.setEllipsize(android.text.TextUtils.TruncateAt.END);
             tab.setPadding(padH, padV, padH, padV);
             tab.setFocusable(true);
             tab.setClickable(true);

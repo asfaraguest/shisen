@@ -743,7 +743,12 @@ public class MainActivity extends AppCompatActivity {
         }
         if (tvAppLogoKanji != null && !hasSidebar) {
             boolean hasKanji = !TextUtils.isEmpty(getString(R.string.app_logo_kanji));
-            tvAppLogoKanji.setVisibility((!isCompact && hasKanji) ? View.VISIBLE : View.GONE);
+            int screenWidthDp = Math.round(getResources().getDisplayMetrics().widthPixels / d);
+            tvAppLogoKanji.setVisibility((!isCompact && hasKanji && screenWidthDp >= 350) ? View.VISIBLE : View.GONE);
+        }
+        if (!hasSidebar) {
+            int screenWidthDp = Math.round(getResources().getDisplayMetrics().widthPixels / d);
+            updatePortraitHeaderCompactness(screenWidthDp, d);
         }
         if (tvCurrentMenuBadge != null) {
             tvCurrentMenuBadge.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,
@@ -755,7 +760,7 @@ public class MainActivity extends AppCompatActivity {
             int padV = Math.round((isCompact ? 2f : (isEditorial || isShelf ? 6f : 5f)) * d);
             scrollSubFilters.setPadding(padH, padV, padH, padV);
         }
-        int splitSize = Math.round((isCompact ? 38f : 44f) * d);
+        int splitSize = Math.round(44f * d);
         for (TextView btn : new TextView[]{btnSplitPrevPage, tvSplitPageIndicator, btnSplitNextPage}) {
             if (btn != null && btn.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
                 android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) btn.getLayoutParams();
@@ -765,6 +770,23 @@ public class MainActivity extends AppCompatActivity {
                     btn.setLayoutParams(lp);
                 }
             }
+        }
+    }
+
+    /** Mencegah overflow header portrait pada layar sempit (320-399dp) dengan tombol cari ikon ringkas. */
+    private void updatePortraitHeaderCompactness(int availWidthDp, float density) {
+        if (btnSearchTrigger == null || id.shisen.app.ui.player.PlayerKeys.isTv()) return;
+        boolean showSearchLabel = availWidthDp >= 400;
+        for (int i = 0; i < btnSearchTrigger.getChildCount(); i++) {
+            View child = btnSearchTrigger.getChildAt(i);
+            if (child instanceof TextView) {
+                child.setVisibility(showSearchLabel ? View.VISIBLE : View.GONE);
+            }
+        }
+        int padH = Math.round((showSearchLabel ? 10f : 0f) * density);
+        int padV = Math.round(8f * density);
+        if (btnSearchTrigger.getPaddingLeft() != padH || btnSearchTrigger.getPaddingTop() != padV) {
+            btnSearchTrigger.setPadding(padH, padV, padH, padV);
         }
     }
 
@@ -932,18 +954,27 @@ public class MainActivity extends AppCompatActivity {
             if (layoutAuroraTop != null) {
                 currentHeaderTopInset = topInset;
                 int baseDp = hasSidebar
-                        ? (isCompact ? 44 : (isEditorial ? 50 : 48))
-                        : (isCompact ? 46 : (isEditorial ? 58 : (isShelf ? 56 : 54)));
-                int baseHeight = (int) (baseDp * density);
+                        ? (isEditorial ? 52 : 48)
+                        : (isCompact ? 52 : (isEditorial ? 58 : 56));
+                int baseHeight = Math.round(baseDp * density);
                 ViewGroup.LayoutParams lp = layoutAuroraTop.getLayoutParams();
-                if (lp != null) {
-                    lp.height = baseHeight + topInset;
+                if (lp != null && lp.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                    lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
                     layoutAuroraTop.setLayoutParams(lp);
                 }
+                layoutAuroraTop.setMinimumHeight(baseHeight + topInset);
                 layoutAuroraTop.setPadding(hasSidebar ? 0 : leftInset, topInset, rightInset, 0);
                 if (!id.shisen.app.ui.player.PlayerKeys.isTv()) {
                     AnimeThemeManager.applyBackgroundPreservingPadding(
                             layoutAuroraTop, AnimeThemeManager.createAuroraHeaderDrawable(this, currentHeaderTopInset));
+                }
+            }
+            if (!hasSidebar && !id.shisen.app.ui.player.PlayerKeys.isTv()) {
+                int availWidthDp = Math.round((getResources().getDisplayMetrics().widthPixels - leftInset - rightInset) / density);
+                updatePortraitHeaderCompactness(availWidthDp, density);
+                if (tvAppLogoKanji != null) {
+                    boolean hasKanji = !TextUtils.isEmpty(getString(R.string.app_logo_kanji));
+                    tvAppLogoKanji.setVisibility((!isCompact && hasKanji && availWidthDp >= 350) ? View.VISIBLE : View.GONE);
                 }
             }
 
@@ -2513,20 +2544,20 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private TextView createSubFilterChip(String text, boolean isSelected) {
+        float density = getResources().getDisplayMetrics().density;
         TextView chip = new TextView(this);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                (int) (28 * getResources().getDisplayMetrics().density)
+                LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        lp.setMarginEnd((int) (6 * getResources().getDisplayMetrics().density));
+        lp.setMarginEnd(Math.round(8f * density));
         chip.setLayoutParams(lp);
+        chip.setMinHeight(Math.round(40f * density));
+        chip.setMaxLines(1);
+        chip.setEllipsize(TextUtils.TruncateAt.END);
         chip.setText(text);
-        chip.setTextSize(11f);
+        chip.setTextSize(11.5f);
         chip.setGravity(android.view.Gravity.CENTER);
-        chip.setPadding(
-                (int) (12 * getResources().getDisplayMetrics().density), 0,
-                (int) (12 * getResources().getDisplayMetrics().density), 0
-        );
         chip.setFocusable(true);
         chip.setClickable(true);
         id.shisen.app.util.TvFocusHelper.attachFocusScale(chip, 1.06f);
@@ -2543,10 +2574,9 @@ public class MainActivity extends AppCompatActivity {
                     : ContextCompat.getColor(this, R.color.text_frost_subtle));
             chip.setTypeface(null, android.graphics.Typeface.NORMAL);
         }
-        chip.setPadding(
-                (int) (12 * getResources().getDisplayMetrics().density), 0,
-                (int) (12 * getResources().getDisplayMetrics().density), 0
-        );
+        int padH = Math.round(12f * density);
+        int padV = Math.round(8f * density);
+        chip.setPadding(padH, padV, padH, padV);
         return chip;
     }
 

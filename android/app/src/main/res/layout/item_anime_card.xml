@@ -106,7 +106,8 @@
             <TextView
                 android:id="@+id/tv_title"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/card_title_height"
+                android:layout_height="wrap_content"
+                android:minLines="2"
                 android:maxLines="2"
                 android:ellipsize="end"
                 android:text="Judul Anime"

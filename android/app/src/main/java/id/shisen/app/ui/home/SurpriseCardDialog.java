@@ -39,6 +39,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -85,6 +88,7 @@ public class SurpriseCardDialog {
     private boolean isAnimating = false;
     private boolean isDismissed = false;
     private int drawSeq = 0;
+    private float stageScale = 1.0f;
 
     public SurpriseCardDialog(Context context, @Nullable List<Anime> fallbackPool) {
         this.context = context;
@@ -113,6 +117,7 @@ public class SurpriseCardDialog {
             mainHandler.removeCallbacksAndMessages(null);
         });
         dialog.show();
+        ViewCompat.requestApplyInsets(root);
         startDraw();
     }
 
@@ -138,6 +143,64 @@ public class SurpriseCardDialog {
         deckCards[3] = root.findViewById(R.id.iv_deck_card_4);
 
         float density = context.getResources().getDisplayMetrics().density;
+        android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        boolean isTv = PlayerKeys.isTv();
+        int basePad = Math.round((isTv ? 24f : 16f) * density);
+        root.setPadding(basePad, basePad, basePad, basePad);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, wi) -> {
+            Insets safe = wi.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(basePad + safe.left, basePad + safe.top, basePad + safe.right, basePad + safe.bottom);
+            return wi;
+        });
+
+        // Skalakan panggung kartu secara proporsional pada layar pendek (mis. ponsel landscape 360dp)
+        float availHDp = dm.heightPixels / density;
+        float availWDp = dm.widthPixels / density;
+        float vScale = (availHDp - 156f) / 340f;
+        float hScale = (availWDp - 40f) / 280f;
+        stageScale = Math.max(0.50f, Math.min(1.0f, Math.min(vScale, hScale)));
+
+        View flStage = root.findViewById(R.id.fl_surprise_stage);
+        View viewGlowScale = root.findViewById(R.id.view_surprise_glow);
+        View viewScrimScale = root.findViewById(R.id.view_surprise_scrim);
+        if (stageScale < 0.99f) {
+            int scaledStageH = Math.round(340f * stageScale * density);
+            int scaledCardW = Math.round(220f * stageScale * density);
+            int scaledCardH = Math.round(308f * stageScale * density);
+            if (flStage != null && flStage.getLayoutParams() != null) {
+                flStage.getLayoutParams().height = scaledStageH;
+            }
+            if (viewGlowScale != null && viewGlowScale.getLayoutParams() != null) {
+                viewGlowScale.getLayoutParams().width = Math.round(280f * stageScale * density);
+                viewGlowScale.getLayoutParams().height = scaledStageH;
+            }
+            if (flHeroCard != null && flHeroCard.getLayoutParams() != null) {
+                flHeroCard.getLayoutParams().width = scaledCardW;
+                flHeroCard.getLayoutParams().height = scaledCardH;
+            }
+            for (ImageView dc : deckCards) {
+                if (dc != null && dc.getLayoutParams() != null) {
+                    dc.getLayoutParams().width = scaledCardW;
+                    dc.getLayoutParams().height = scaledCardH;
+                }
+            }
+            if (viewScrimScale != null && viewScrimScale.getLayoutParams() != null) {
+                viewScrimScale.getLayoutParams().height = Math.round(156f * stageScale * density);
+            }
+            if (stageScale < 0.72f) {
+                if (tvTitle != null) tvTitle.setTextSize(13f);
+                if (tvMeta != null) tvMeta.setTextSize(10f);
+                if (tvGenres != null) tvGenres.setTextSize(9.5f);
+            }
+        }
+        if (layoutActions != null && layoutActions.getLayoutParams() != null) {
+            int maxActionW = Math.round(420f * density);
+            int usableW = dm.widthPixels - (basePad * 2);
+            if (usableW > maxActionW) {
+                layoutActions.getLayoutParams().width = maxActionW;
+            }
+        }
+
         if (flHeroCard != null) {
             flHeroCard.setCameraDistance(8000f * density);
         }
@@ -166,7 +229,7 @@ public class SurpriseCardDialog {
         if (viewGlow != null) {
             GradientDrawable glow = new GradientDrawable();
             glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-            glow.setGradientRadius(165f * density);
+            glow.setGradientRadius(165f * density * stageScale);
             glow.setColors(new int[]{AnimeThemeManager.withAlpha(accent, 0x3A), 0x00000000});
             viewGlow.setBackground(glow);
         }
@@ -311,7 +374,7 @@ public class SurpriseCardDialog {
 
     /** Koreografi cardistry: deck entry -> arc fan spread -> center packet weave. */
     private void playCardistryShuffle(Runnable onShuffleComplete) {
-        float dp = context.getResources().getDisplayMetrics().density;
+        float dp = context.getResources().getDisplayMetrics().density * stageScale;
         float[] fanX = {-92f * dp, -40f * dp, 40f * dp, 92f * dp};
         float[] fanY = {16f * dp, 4f * dp, 4f * dp, 16f * dp};
         float[] fanRot = {-22f, -10f, 10f, 22f};

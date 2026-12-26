@@ -24,12 +24,12 @@
 
         <ImageButton
             android:id="@id/exo_prev"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:layout_marginEnd="12dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Previous Episode"
-            android:padding="8dp"
+            android:padding="10dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_skip_previous"
             app:tint="#FFFFFFFF" />
@@ -71,12 +71,12 @@
 
         <ImageButton
             android:id="@id/exo_next"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:layout_marginStart="12dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Next Episode"
-            android:padding="8dp"
+            android:padding="10dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_skip_next"
             app:tint="#FFFFFFFF" />
@@ -96,7 +96,8 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="34dp"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -139,47 +140,47 @@
 
             <ImageButton
                 android:id="@id/exo_vr"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_marginEnd="6dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="PiP"
-                android:padding="7dp"
+                android:padding="9dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_pip"
                 app:tint="#FFFFFFFF" />
 
             <ImageButton
                 android:id="@id/exo_subtitle"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_marginEnd="6dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Subtitle"
-                android:padding="7dp"
+                android:padding="9dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_subtitles"
                 app:tint="#FFFFFFFF" />
 
             <ImageButton
                 android:id="@id/exo_settings"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_marginEnd="6dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Settings"
-                android:padding="7dp"
+                android:padding="9dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_settings"
                 app:tint="#FFFFFFFF" />
 
             <ImageButton
                 android:id="@id/exo_fullscreen"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Fullscreen"
-                android:padding="7dp"
+                android:padding="9dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_fullscreen"
                 app:tint="#FFFFFFFF" />
@@ -188,12 +189,12 @@
         <androidx.media3.ui.DefaultTimeBar
             android:id="@id/exo_progress"
             android:layout_width="match_parent"
-            android:layout_height="24dp"
+            android:layout_height="36dp"
             android:layout_marginTop="2dp"
             app:bar_height="3dp"
             app:scrubber_disabled_size="0dp"
             app:scrubber_dragged_size="16dp"
             app:scrubber_enabled_size="12dp"
-            app:touch_target_height="24dp" />
+            app:touch_target_height="36dp" />
     </LinearLayout>
 </FrameLayout>

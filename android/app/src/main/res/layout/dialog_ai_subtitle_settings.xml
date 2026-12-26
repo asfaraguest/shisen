@@ -1,235 +1,276 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog_frost"
+    android:padding="20dp">
 
+    <!-- Header Section (Pinned) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@drawable/bg_dialog_frost"
-        android:padding="20dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <!-- Header Section -->
+        <TextView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:text="✨"
+            android:textSize="22sp"
+            android:gravity="center" />
+
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
 
             <TextView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:text="✨"
-                android:textSize="22sp"
-                android:gravity="center" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/ai_dialog_title"
-                    android:textColor="@color/text_frost_bright"
-                    android:textSize="@dimen/text_title_large"
-                    android:fontFamily="sans-serif-medium" />
-
-                <TextView
-                    android:id="@+id/tv_ai_provider_badge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Provider: Gemini / Groq / NVIDIA NIM / OpenRouter / OpenAI"
-                    android:textColor="@color/accent_glacial"
-                    android:textSize="@dimen/text_body"
-                    android:fontFamily="sans-serif-medium" />
-            </LinearLayout>
-
-            <ImageButton
-                android:id="@+id/btn_close_ai_dialog"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:focusable="true"
-                android:clickable="true"
-                android:src="@drawable/ic_close"
-                app:tint="@color/text_frost_subtle"
-                android:contentDescription="@string/dialog_close" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="@string/ai_dialog_keystore_notice"
-            android:textColor="@color/text_frost_subtle"
-            android:textSize="@dimen/text_caption" />
-
-        <!-- API Key Input Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="API Key / Endpoint URL"
-            android:textColor="@color/text_frost_bright"
-            android:textSize="@dimen/text_body"
-            android:fontFamily="sans-serif-medium" />
-
-        <EditText
-            android:id="@+id/et_ai_api_key"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_input_field"
-            android:hint="AIzaSy... / gsk_... / sk-... / ollama URL"
-            android:textColorHint="@color/text_frost_dim"
-            android:textColor="@color/text_frost_bright"
-            android:textSize="@dimen/text_body"
-            android:paddingHorizontal="14dp"
-            android:inputType="textPassword"
-            android:singleLine="true" />
-
-        <!-- Model Selector Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:text="Pilihan Model AI (Model Selector)"
-            android:textColor="@color/text_frost_bright"
-            android:textSize="@dimen/text_body"
-            android:fontFamily="sans-serif-medium" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Pilih model rekomendasi atau ketikkan nama model kustom:"
-            android:textColor="@color/text_frost_subtle"
-            android:textSize="@dimen/text_caption" />
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:id="@+id/layout_model_chips"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal" />
-        </HorizontalScrollView>
+                android:text="@string/ai_dialog_title"
+                android:textColor="@color/text_frost_bright"
+                android:textSize="@dimen/text_title_large"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:ellipsize="end" />
 
-        <EditText
-            android:id="@+id/et_ai_model"
-            android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/tv_ai_provider_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Provider: Gemini / Groq / NVIDIA NIM / OpenRouter / OpenAI"
+                android:textColor="@color/accent_glacial"
+                android:textSize="@dimen/text_body"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btn_close_ai_dialog"
+            android:layout_width="44dp"
             android:layout_height="44dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_input_field"
-            android:hint="Nama model (misal: gemini-2.5-flash)"
-            android:textColorHint="@color/text_frost_dim"
-            android:textColor="@color/accent_glacial"
-            android:textSize="@dimen/text_body"
-            android:fontFamily="sans-serif-medium"
-            android:paddingHorizontal="14dp"
-            android:singleLine="true" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:focusable="true"
+            android:clickable="true"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            app:tint="@color/text_frost_subtle"
+            android:contentDescription="@string/dialog_close" />
+    </LinearLayout>
 
-        <!-- Custom Prompt Section -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="12dp"
+        android:background="@color/frost_border" />
+
+    <!-- Scrollable Middle Content -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/ai_dialog_prompt_title"
+                android:text="@string/ai_dialog_keystore_notice"
+                android:textColor="@color/text_frost_subtle"
+                android:textSize="@dimen/text_caption" />
+
+            <!-- API Key Input Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="API Key / Endpoint URL"
+                android:textColor="@color/text_frost_bright"
+                android:textSize="@dimen/text_body"
+                android:fontFamily="sans-serif-medium" />
+
+            <EditText
+                android:id="@+id/et_ai_api_key"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="AIzaSy... / gsk_... / sk-... / ollama URL"
+                android:textColorHint="@color/text_frost_dim"
+                android:textColor="@color/text_frost_bright"
+                android:textSize="@dimen/text_body"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:inputType="textPassword"
+                android:singleLine="true" />
+
+            <!-- Model Selector Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Pilihan Model AI (Model Selector)"
                 android:textColor="@color/text_frost_bright"
                 android:textSize="@dimen/text_body"
                 android:fontFamily="sans-serif-medium" />
 
             <TextView
-                android:id="@+id/btn_reset_ai_prompt"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/action_reset"
-                android:textColor="@color/accent_glacial"
-                android:textSize="@dimen/text_caption"
-                android:fontFamily="sans-serif-bold"
-                android:background="?attr/selectableItemBackground"
-                android:focusable="true"
-                android:clickable="true"
-                android:paddingVertical="4dp"
-                android:paddingHorizontal="6dp" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/ai_dialog_prompt_desc"
-            android:textColor="@color/text_frost_dim"
-            android:textSize="11sp" />
-
-        <EditText
-            android:id="@+id/et_ai_custom_prompt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minLines="3"
-            android:maxLines="6"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_input_field"
-            android:hint="@string/settings_ai_prompt_hint"
-            android:textColorHint="@color/text_frost_dim"
-            android:textColor="@color/text_frost_bright"
-            android:textSize="@dimen/text_body"
-            android:padding="12dp"
-            android:gravity="top|start"
-            android:inputType="textMultiLine|textCapSentences"
-            android:scrollbars="vertical" />
-
-        <!-- Action Buttons -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btn_clear_ai_key"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_chip_frost_inactive"
-                android:text="@string/action_clear_key"
+                android:layout_marginTop="2dp"
+                android:text="Pilih model rekomendasi atau ketikkan nama model kustom:"
                 android:textColor="@color/text_frost_subtle"
-                android:textSize="@dimen/text_body"
-                android:textAllCaps="false" />
+                android:textSize="@dimen/text_caption" />
 
-            <Button
-                android:id="@+id/btn_save_ai_key"
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_weight="1.5"
-                android:background="@drawable/bg_chip_frost_active"
-                android:text="@string/ai_dialog_save"
-                android:textColor="@color/frost_void"
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/layout_model_chips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <EditText
+                android:id="@+id/et_ai_model"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Nama model (misal: gemini-2.5-flash)"
+                android:textColorHint="@color/text_frost_dim"
+                android:textColor="@color/accent_glacial"
                 android:textSize="@dimen/text_body"
-                android:textStyle="bold"
-                android:textAllCaps="false" />
+                android:fontFamily="sans-serif-medium"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:singleLine="true" />
+
+            <!-- Custom Prompt Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/ai_dialog_prompt_title"
+                    android:textColor="@color/text_frost_bright"
+                    android:textSize="@dimen/text_body"
+                    android:fontFamily="sans-serif-medium" />
+
+                <TextView
+                    android:id="@+id/btn_reset_ai_prompt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
+                    android:gravity="center"
+                    android:text="@string/action_reset"
+                    android:textColor="@color/accent_glacial"
+                    android:textSize="@dimen/text_caption"
+                    android:fontFamily="sans-serif-bold"
+                    android:background="?attr/selectableItemBackground"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:paddingVertical="8dp"
+                    android:paddingHorizontal="8dp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/ai_dialog_prompt_desc"
+                android:textColor="@color/text_frost_dim"
+                android:textSize="11sp" />
+
+            <EditText
+                android:id="@+id/et_ai_custom_prompt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minLines="3"
+                android:maxLines="6"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="@string/settings_ai_prompt_hint"
+                android:textColorHint="@color/text_frost_dim"
+                android:textColor="@color/text_frost_bright"
+                android:textSize="@dimen/text_body"
+                android:padding="12dp"
+                android:gravity="top|start"
+                android:inputType="textMultiLine|textCapSentences"
+                android:scrollbars="vertical" />
         </LinearLayout>
+    </ScrollView>
 
+    <!-- Action Buttons (Pinned Footer) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_clear_ai_key"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:background="@drawable/bg_chip_frost_inactive"
+            android:text="@string/action_clear_key"
+            android:textColor="@color/text_frost_subtle"
+            android:textSize="@dimen/text_body"
+            android:textAllCaps="false"
+            android:focusable="true" />
+
+        <Button
+            android:id="@+id/btn_save_ai_key"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.4"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:background="@drawable/bg_chip_frost_active"
+            android:text="@string/ai_dialog_save"
+            android:textColor="@color/frost_void"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:focusable="true" />
     </LinearLayout>
-</ScrollView>
+
+</LinearLayout>

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/card_hero"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/hero_banner_height"
+    android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/card_margin"
     android:layout_marginTop="8dp"
     android:layout_marginBottom="16dp"
@@ -16,15 +16,17 @@
     app:strokeColor="@color/frost_border"
     app:strokeWidth="1dp">
 
-    <FrameLayout
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content">
 
-        <!-- High-Res Backdrop Image -->
+        <!-- High-Res Backdrop Image (Bound strictly to foreground height so RecyclerView UNSPECIFIED never explodes bitmap height) -->
         <id.shisen.app.ui.widget.FadingPosterImageView
             android:id="@+id/iv_hero_backdrop"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_alignTop="@id/layout_hero_foreground"
+            android:layout_alignBottom="@id/layout_hero_foreground"
             android:scaleType="centerCrop"
             android:contentDescription="Hero Backdrop" />
 
@@ -32,15 +34,17 @@
         <View
             android:id="@+id/view_hero_scrim"
             android:layout_width="match_parent"
-            android:layout_height="155dp"
-            android:layout_gravity="bottom"
+            android:layout_height="168dp"
+            android:layout_alignBottom="@id/layout_hero_foreground"
             android:background="@drawable/bg_hero_gradient_scrim" />
 
         <!-- Scrim Horizontal Kiri->Kanan khusus tema Tensura agar teks hero tajam -->
         <View
             android:id="@+id/view_hero_scrim_horizontal"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_alignTop="@id/layout_hero_foreground"
+            android:layout_alignBottom="@id/layout_hero_foreground"
             android:visibility="gone" />
 
         <!-- Aksen Slime Rimuru halus (hanya tampil pada tema Tensura) -->
@@ -48,7 +52,8 @@
             android:id="@+id/iv_hero_slime_accent"
             android:layout_width="54dp"
             android:layout_height="54dp"
-            android:layout_gravity="top|start"
+            android:layout_alignTop="@id/layout_hero_foreground"
+            android:layout_alignParentStart="true"
             android:layout_marginStart="6dp"
             android:layout_marginTop="2dp"
             android:alpha="0.32"
@@ -56,46 +61,67 @@
             android:visibility="gone"
             android:contentDescription="@null" />
 
-        <!-- Top Ranking Chip (#1 TREN HARI INI) -->
-        <LinearLayout
-            android:id="@+id/layout_hero_top_chip"
-            android:layout_width="wrap_content"
-            android:layout_height="22dp"
-            android:layout_gravity="top|start"
-            android:layout_margin="12dp"
-            android:background="@drawable/bg_badge_frost"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="9dp">
-
-            <TextView
-                android:id="@+id/tv_hero_top_rank"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="TOP 1"
-                android:textColor="@color/accent_glacial"
-                android:textSize="10sp"
-                android:fontFamily="sans-serif-black"
-                android:letterSpacing="0.08" />
-
-            <TextView
-                android:id="@+id/tv_hero_trending_tag"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="@string/hero_trending_today"
-                android:textColor="@color/text_frost_bright"
-                android:textSize="9.5sp"
-                android:fontFamily="sans-serif-bold"
-                android:letterSpacing="0.05" />
-        </LinearLayout>
-
-        <!-- Hero Content Overlay -->
-        <LinearLayout
+        <!-- Foreground Stack (Bottom-pins content at 1.0x and grows cleanly at 1.5x without colliding with top chip) -->
+        <RelativeLayout
+            android:id="@+id/layout_hero_foreground"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:orientation="vertical"
-            android:padding="14dp">
+            android:minHeight="@dimen/hero_banner_height">
+
+            <!-- Top Ranking Chip (#1 TREN HARI INI) -->
+            <LinearLayout
+                android:id="@+id/layout_hero_top_chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_alignParentStart="true"
+                android:minHeight="24dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_badge_frost"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp">
+
+                <TextView
+                    android:id="@+id/tv_hero_top_rank"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TOP 1"
+                    android:textColor="@color/accent_glacial"
+                    android:textSize="10sp"
+                    android:fontFamily="sans-serif-black"
+                    android:letterSpacing="0.08"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/tv_hero_trending_tag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/hero_trending_today"
+                    android:textColor="@color/text_frost_bright"
+                    android:textSize="9.5sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:letterSpacing="0.05"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+            </LinearLayout>
+
+            <!-- Hero Content Overlay -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/layout_hero_top_chip"
+                android:layout_alignWithParentIfMissing="true"
+                android:layout_alignParentBottom="true"
+                android:gravity="bottom"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="16dp">
 
             <!-- Category / Genre Tags -->
             <TextView
@@ -181,13 +207,16 @@
 
                 <TextView
                     android:id="@+id/tv_hero_eps"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:layout_marginStart="8dp"
                     android:text="28 Episode"
                     android:textColor="#DCE6F5"
                     android:textSize="11.5sp"
                     android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:shadowColor="#B3000000"
                     android:shadowDx="0"
                     android:shadowDy="1"
@@ -205,38 +234,50 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_hero_play"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="44dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/hero_play_now"
                     android:textColor="#090D16"
+                    android:textAllCaps="false"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     app:backgroundTint="@null"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-bold"
-                    app:cornerRadius="21dp"
+                    app:cornerRadius="22dp"
                     android:stateListAnimator="@null" />
 
                 <!-- Frosted Info / Favorite Button -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_hero_info"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="10dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:minHeight="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="44dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp"
                     android:text="@string/hero_info_detail"
                     android:textColor="@color/text_frost_bright"
+                    android:textAllCaps="false"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     app:backgroundTint="@null"
                     app:strokeWidth="0dp"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-medium"
-                    app:cornerRadius="21dp"
-                    android:paddingHorizontal="16dp"
+                    app:cornerRadius="22dp"
                     android:stateListAnimator="@null" />
             </LinearLayout>
-        </LinearLayout>
-    </FrameLayout>
+            </LinearLayout>
+        </RelativeLayout>
+    </RelativeLayout>
 </com.google.android.material.card.MaterialCardView>

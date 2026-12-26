@@ -410,8 +410,21 @@ public final class DeviceNav {
         if (layoutPagination != null) {
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) layoutPagination.getLayoutParams();
             if (lp != null) {
+                int startMargin = Math.round(12f * density) + leftInset;
+                int endMargin = Math.round((useBottomDock ? 12f : 72f) * density) + rightInset;
                 lp.bottomMargin = baseBottomMargin;
+                lp.setMarginStart(startMargin);
+                lp.setMarginEnd(endMargin);
                 layoutPagination.setLayoutParams(lp);
+                if (host != null) {
+                    int screenW = host.getResources().getDisplayMetrics().widthPixels;
+                    int availW = screenW - startMargin - endMargin - Math.round(76f * density);
+                    int maxBtnW = Math.max(Math.round(64f * density), availW / 2);
+                    View prev = layoutPagination.findViewById(R.id.btn_prev_page);
+                    View next = layoutPagination.findViewById(R.id.btn_next_page);
+                    if (prev instanceof TextView) ((TextView) prev).setMaxWidth(maxBtnW);
+                    if (next instanceof TextView) ((TextView) next).setMaxWidth(maxBtnW);
+                }
             }
         }
 
@@ -488,11 +501,12 @@ public final class DeviceNav {
         }
         if (layoutBottomNavRow != null) {
             ViewGroup.LayoutParams rowLp = layoutBottomNavRow.getLayoutParams();
-            int targetH = Math.round((isCompact ? 56f : (isShelf ? 60f : 58f)) * d);
-            if (rowLp != null && rowLp.height != targetH) {
-                rowLp.height = targetH;
+            int targetH = Math.round((isCompact ? 56f : (isShelf ? 62f : 60f)) * d);
+            if (rowLp != null && rowLp.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                rowLp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
                 layoutBottomNavRow.setLayoutParams(rowLp);
             }
+            layoutBottomNavRow.setMinimumHeight(targetH);
         }
         if (viewBottomNavDivider != null) {
             viewBottomNavDivider.setVisibility(isCompact ? View.GONE : View.VISIBLE);

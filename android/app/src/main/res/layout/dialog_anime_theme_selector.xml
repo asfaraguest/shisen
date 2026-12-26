@@ -48,13 +48,14 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginVertical="14dp"
+        android:layout_marginVertical="12dp"
         android:background="@color/frost_border" />
 
     <!-- Radio Options -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
         android:scrollbars="none"
         android:overScrollMode="never">
 
@@ -227,15 +228,25 @@
         <Button
             android:id="@+id/btn_close_theme_dialog"
             android:layout_width="wrap_content"
-            android:layout_height="38dp"
+            android:layout_height="wrap_content"
+            android:minWidth="88dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:backgroundTint="@color/frost_surface"
             android:text="@string/dialog_done"
+            android:textAllCaps="false"
             android:textColor="@color/accent_glacial"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:fontFamily="sans-serif-bold"
+            android:focusable="true"
             app:strokeColor="@color/frost_border"
             app:strokeWidth="1dp"
-            app:cornerRadius="8dp" />
+            app:cornerRadius="10dp" />
     </LinearLayout>
 
 </LinearLayout>

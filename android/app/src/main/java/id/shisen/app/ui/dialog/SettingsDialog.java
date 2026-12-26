@@ -595,14 +595,19 @@ public class SettingsDialog {
         }
 
         float d = context.getResources().getDisplayMetrics().density;
-        int padH = Math.round(10f * d);
-        int padV = Math.round(5f * d);
-        int marginEnd = Math.round(7f * d);
+        int padH = Math.round(12f * d);
+        int padV = Math.round(8f * d);
+        int minH = Math.round(40f * d);
+        int marginEnd = Math.round(8f * d);
         for (String m : models) {
             TextView chip = new TextView(context);
             chip.setText(m);
-            chip.setTextSize(11f);
+            chip.setTextSize(11.5f);
             chip.setPadding(padH, padV, padH, padV);
+            chip.setMinHeight(minH);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setMaxLines(1);
+            chip.setEllipsize(android.text.TextUtils.TruncateAt.END);
             chip.setTypeface(chip.getTypeface(), android.graphics.Typeface.BOLD);
             chip.setFocusable(true);
             chip.setClickable(true);

@@ -1,74 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:orientation="vertical"
+    android:background="@drawable/bg_dialog_frost"
+    android:padding="20dp">
 
+    <!-- Header (Pinned) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@drawable/bg_dialog_frost"
-        android:padding="20dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <!-- Header -->
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/ic_settings"
+            app:tint="@color/accent_glacial"
+            android:contentDescription="@null" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_title"
+                android:textColor="@color/text_frost_bright"
+                android:textSize="17sp"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="0.04"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/settings_subtitle"
+                android:textColor="@color/text_frost_subtle"
+                android:textSize="11.5sp"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btn_close_settings"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:focusable="true"
+            android:clickable="true"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            app:tint="@color/text_frost_subtle"
+            android:contentDescription="@string/dialog_close" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:background="@color/frost_border" />
+
+    <!-- Scrollable Body -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:src="@drawable/ic_settings"
-                app:tint="@color/accent_glacial" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/settings_title"
-                    android:textColor="@color/text_frost_bright"
-                    android:textSize="17sp"
-                    android:fontFamily="sans-serif-black"
-                    android:letterSpacing="0.04" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/settings_subtitle"
-                    android:textColor="@color/text_frost_subtle"
-                    android:textSize="11.5sp"
-                    android:fontFamily="sans-serif-medium" />
-            </LinearLayout>
-
-            <ImageButton
-                android:id="@+id/btn_close_settings"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:focusable="true"
-                android:clickable="true"
-                android:src="@drawable/ic_close"
-                app:tint="@color/text_frost_subtle"
-                android:contentDescription="@string/settings_close" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="14dp"
-            android:background="@color/frost_border" />
+            android:orientation="vertical">
 
         <!-- ================= SECTION 1: TEMA TAMPILAN ================= -->
         <LinearLayout
@@ -248,7 +262,7 @@
                 android:id="@+id/card_theme_tensura"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_chip_frost_inactive"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
@@ -298,7 +312,7 @@
                 android:id="@+id/card_theme_liquid_glass"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_chip_frost_inactive"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
@@ -348,7 +362,7 @@
                 android:id="@+id/card_theme_aero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_chip_frost_inactive"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
@@ -398,7 +412,7 @@
                 android:id="@+id/card_theme_catppuccin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_chip_frost_inactive"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
@@ -448,7 +462,7 @@
                 android:id="@+id/card_theme_yorha"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_chip_frost_inactive"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
@@ -498,7 +512,7 @@
                 android:id="@+id/card_theme_manga_ink"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_chip_frost_inactive"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
@@ -548,7 +562,6 @@
                 android:id="@+id/card_theme_sakura"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:background="@drawable/bg_chip_frost_inactive"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
@@ -659,68 +672,100 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal">
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/btn_lang_id"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_chip_selected"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="@string/settings_lang_in"
-                android:textColor="#080C14"
-                android:textSize="12sp"
-                android:fontFamily="sans-serif-bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/btn_lang_en"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_chip_frost_inactive"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="@string/settings_lang_en"
-                android:textColor="@color/text_frost_bright"
-                android:textSize="12sp"
-                android:fontFamily="sans-serif-medium" />
+                <TextView
+                    android:id="@+id/btn_lang_id"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:minHeight="44dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="10dp"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:background="@drawable/bg_chip_selected"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/settings_lang_in"
+                    android:textColor="#080C14"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-bold" />
 
-             <TextView
-                 android:id="@+id/btn_lang_ja"
-                 android:layout_width="0dp"
-                 android:layout_height="38dp"
-                 android:layout_weight="1"
-                 android:background="@drawable/bg_chip_frost_inactive"
-                 android:clickable="true"
-                 android:focusable="true"
-                 android:gravity="center"
-                 android:text="@string/settings_lang_ja"
-                 android:textColor="@color/text_frost_bright"
-                 android:textSize="12sp"
-                 android:fontFamily="sans-serif-medium" />
+                <TextView
+                    android:id="@+id/btn_lang_en"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="44dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="10dp"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:background="@drawable/bg_chip_frost_inactive"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/settings_lang_en"
+                    android:textColor="@color/text_frost_bright"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium" />
+            </LinearLayout>
 
-             <TextView
-                 android:id="@+id/btn_lang_es"
-                 android:layout_width="0dp"
-                 android:layout_height="38dp"
-                 android:layout_weight="1"
-                 android:layout_marginStart="6dp"
-                 android:background="@drawable/bg_chip_frost_inactive"
-                 android:clickable="true"
-                 android:focusable="true"
-                 android:gravity="center"
-                 android:text="@string/settings_lang_es"
-                 android:textColor="@color/text_frost_bright"
-                 android:textSize="12sp"
-                 android:fontFamily="sans-serif-medium" />
-         </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_lang_ja"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:minHeight="44dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="10dp"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:background="@drawable/bg_chip_frost_inactive"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/settings_lang_ja"
+                    android:textColor="@color/text_frost_bright"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium" />
+
+                <TextView
+                    android:id="@+id/btn_lang_es"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:minHeight="44dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="10dp"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:background="@drawable/bg_chip_frost_inactive"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/settings_lang_es"
+                    android:textColor="@color/text_frost_bright"
+                    android:textSize="12sp"
+                    android:fontFamily="sans-serif-medium" />
+            </LinearLayout>
+        </LinearLayout>
 
         <!-- ================= SECTION 2: SISTEM & KONTEN (SAFE MODE + HAPTIC) ================= -->
         <LinearLayout
@@ -834,11 +879,13 @@
         <LinearLayout
             android:id="@+id/btn_toggle_byok_ai"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_input_field"
             android:gravity="center_vertical"
             android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
             android:clickable="true"
             android:focusable="true"
             android:visibility="gone"
@@ -915,14 +962,16 @@
         <EditText
             android:id="@+id/et_settings_ai_key"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_input_field"
             android:hint="@string/settings_ai_key_hint"
             android:textColorHint="@color/text_frost_dim"
             android:textColor="@color/text_frost_bright"
             android:textSize="12sp"
             android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
             android:inputType="textPassword"
             android:singleLine="true" />
 
@@ -963,8 +1012,9 @@
         <EditText
             android:id="@+id/et_settings_ai_model"
             android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_input_field"
             android:hint="@string/settings_ai_model_hint"
             android:textColorHint="@color/text_frost_dim"
@@ -972,6 +1022,7 @@
             android:textSize="12sp"
             android:fontFamily="sans-serif-medium"
             android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
             android:singleLine="true" />
 
         <!-- Custom Translation Prompt -->
@@ -995,13 +1046,17 @@
                 android:id="@+id/btn_settings_reset_prompt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="40dp"
+                android:gravity="center"
+                android:clickable="true"
+                android:focusable="true"
                 android:text="@string/action_reset_prompt"
                 android:textColor="@color/accent_glacial"
                 android:textSize="11sp"
                 android:fontFamily="sans-serif-bold"
                 android:background="?attr/selectableItemBackground"
-                android:paddingVertical="2dp"
-                android:paddingHorizontal="4dp" />
+                android:paddingVertical="8dp"
+                android:paddingHorizontal="8dp" />
         </LinearLayout>
 
         <EditText
@@ -1030,9 +1085,17 @@
             <Button
                 android:id="@+id/btn_settings_clear_ai"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
+                android:minWidth="0dp"
+                android:minHeight="44dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:backgroundTint="@color/frost_elevated"
                 app:strokeColor="@color/frost_border"
                 app:strokeWidth="1dp"
@@ -1041,20 +1104,30 @@
                 android:textColor="@color/text_frost_bright"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-medium"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                android:focusable="true" />
 
             <Button
                 android:id="@+id/btn_settings_save_ai"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1.5"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.4"
+                android:minWidth="0dp"
+                android:minHeight="44dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:backgroundTint="@color/accent_glacial"
                 app:cornerRadius="8dp"
                 android:text="@string/action_save_ai"
                 android:textColor="#080C14"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                android:focusable="true" />
         </LinearLayout>
         </LinearLayout>
 
@@ -1105,8 +1178,15 @@
             <Button
                 android:id="@+id/btn_settings_storage_location"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="wrap_content"
+                android:minHeight="44dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:layout_marginTop="12dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:backgroundTint="@color/frost_elevated"
                 app:strokeColor="@color/frost_border"
                 app:strokeWidth="1dp"
@@ -1115,13 +1195,21 @@
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
                 android:textAllCaps="false"
-                app:cornerRadius="8dp" />
+                app:cornerRadius="8dp"
+                android:focusable="true" />
 
             <Button
                 android:id="@+id/btn_settings_manage_downloads"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
+                android:minHeight="44dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:layout_marginTop="8dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:backgroundTint="@color/frost_elevated"
                 app:strokeColor="@color/frost_border"
                 app:strokeWidth="1dp"
@@ -1130,15 +1218,21 @@
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
                 android:textAllCaps="false"
-                app:cornerRadius="8dp" />
+                app:cornerRadius="8dp"
+                android:focusable="true" />
 
             <Button
                 android:id="@+id/btn_settings_check_update"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="44dp"
-                android:layout_marginTop="10dp"
-                android:paddingVertical="8dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:layout_marginTop="8dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:backgroundTint="@color/frost_elevated"
                 app:strokeColor="@color/frost_border"
                 app:strokeWidth="1dp"
@@ -1153,8 +1247,15 @@
             <Button
                 android:id="@+id/btn_settings_clear_cache"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
+                android:minHeight="44dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:layout_marginTop="8dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:backgroundTint="@color/frost_elevated"
                 app:strokeColor="@color/frost_border"
                 app:strokeWidth="1dp"
@@ -1163,13 +1264,21 @@
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-medium"
                 android:textAllCaps="false"
-                app:cornerRadius="8dp" />
+                app:cornerRadius="8dp"
+                android:focusable="true" />
 
             <Button
                 android:id="@+id/btn_settings_trakteer"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
+                android:minHeight="44dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:layout_marginTop="8dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="10dp"
+                android:maxLines="2"
+                android:ellipsize="end"
                 android:backgroundTint="#BE1E2D"
                 app:strokeColor="#FF6B6B"
                 app:strokeWidth="1dp"
@@ -1178,8 +1287,10 @@
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-bold"
                 android:textAllCaps="false"
-                app:cornerRadius="8dp" />
+                app:cornerRadius="8dp"
+                android:focusable="true" />
         </LinearLayout>
 
-    </LinearLayout>
-</ScrollView>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

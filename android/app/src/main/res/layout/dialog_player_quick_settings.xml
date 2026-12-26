@@ -6,9 +6,9 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog_frost"
     android:orientation="vertical"
-    android:paddingHorizontal="18dp"
+    android:paddingHorizontal="20dp"
     android:paddingTop="12dp"
-    android:paddingBottom="18dp">
+    android:paddingBottom="20dp">
 
     <!-- BottomSheet Pill Handle (Hidden in Side-Drawer mode) -->
     <View
@@ -16,21 +16,21 @@
         android:layout_width="38dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="12dp"
         android:background="@drawable/bg_badge_frost" />
 
-    <!-- Header -->
+    <!-- Header (Pinned) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="10dp">
+        android:paddingBottom="8dp">
 
         <ImageView
             android:id="@+id/iv_qs_header_icon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:src="@drawable/ic_settings"
             app:tint="@color/accent_glacial"
             android:contentDescription="@null" />
@@ -43,17 +43,22 @@
             android:layout_weight="1"
             android:fontFamily="sans-serif-black"
             android:letterSpacing="0.04"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:text="@string/player_quick_settings_title"
             android:textColor="@color/text_frost_bright"
-            android:textSize="14sp" />
+            android:textSize="14.5sp" />
 
         <ImageButton
             android:id="@+id/btn_qs_close"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
             android:contentDescription="@string/dialog_close"
-            android:padding="6dp"
+            android:padding="12dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_close"
             app:tint="@color/text_frost_subtle" />
     </LinearLayout>
@@ -61,12 +66,13 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="12dp"
         android:background="@color/frost_border" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
         android:overScrollMode="never"
         android:scrollbars="none">
 

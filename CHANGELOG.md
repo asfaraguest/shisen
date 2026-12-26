@@ -2,6 +2,18 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.9] - 2026-12-26
+
+### Diperbaiki & Dipoles
+- **Audit & Poles Menyeluruh UI/UX Apple HIG pada Layar Utama, Detail, Pemutar, dan Kartu (`MainActivity.java`, `DetailActivity.java`, `PlayerActivity.java`, `SettingsViewController.java`, `mobile/DeviceNav.java`, `tv/DeviceNav.java`, 22 layout & `tv/dimens.xml`):**
+  - Menerapkan pola tombol anti-terpotong (`wrap_content`, `minHeight` `40–44dp`, `insetTop/Bottom="0dp"`, `maxLines`, `ellipsize="end"`, `textAllCaps="false"`) pada seluruh tombol CTA `DetailActivity` (Mobile Portrait, Landscape, & TV), banner hero (`item_netflix_hero.xml`), tombol aksi pemutar video (`btn_skip_op_ed`, `layout_safety_unlock`, 6 tombol aksi portrait, tombol sort), dan tab rentang episode / chip sub-filter agar tidak pernah terpotong pada layar sempit `320–360dp`, skala font `1.3x–1.5x`, maupun lokalisasi `id`/`en`/`ja`/`es`.
+  - Memperbaiki tata letak `item_netflix_hero.xml` menggunakan `RelativeLayout` terjangkar (`layout_hero_foreground`) agar poster latar tidak pernah membesar mengikuti tinggi intrinsik bitmap di dalam `RecyclerView`, sementara konten hero tetap tertambat rapi di bawah dan meluas aman pada skala font besar tanpa bertabrakan dengan chip peringkat atas.
+  - Menyempurnakan responsivitas header & navigasi: `layoutAuroraTop` dan `layoutBottomNavRow` dinamis (`WRAP_CONTENT` + `minHeight`), adaptasi header portrait ringkas (`<400dp` tombol cari ikon-only, `<350dp` menyembunyikan kanji dekoratif), jarak aman pagination terhadap FAB (`72dp`) dengan batas lebar tombol dinamis, grid bahasa `2×2` (`minHeight="44dp"`) lengkap dengan pemetaan fokus D-Pad TV (`btnLangJa`), pelebaran rail Android TV (`180dp` → `212dp`) dan overscan TV (`24dp` H / `16dp` V), serta inset cutout/navigasi lanskap pada kontrol bawah ExoPlayer (`42–44dp`) dan `btn_skip_op_ed`.
+- **Audit & Poles Seluruh 14 Dialog & Helper Batas Jendela (`SystemUiHelper.java`, `DownloadSelectionDialog.java`, `SettingsDialog.java`, `SurpriseCardDialog.java`, 14 `dialog_*.xml`):**
+  - Menambahkan penguncian tinggi dialog dinamis berbasis `OnGlobalLayoutListener` (dibersihkan saat detach tanpa menimpa listener dismiss), penyesuaian lebar layar kompak (`0.94f` untuk `<=360dp`) dan overscan TV (`0.84f`, maks `560dp`), serta normalisasi tombol `AlertDialog` standar (`minHeight=44dp`, `insetTop/Bottom=0`, `maxLines=2`).
+  - Merombak seluruh dialog (`dialog_ai_subtitle_settings`, `dialog_settings`, `dialog_subtitle_sync`, `dialog_catalog_filter`, `dialog_toku_filter`, `dialog_batch_download`, `dialog_genre_selector`, `dialog_downloads`, `dialog_setting_option_picker`, `dialog_player_quick_settings`, `dialog_anime_theme_selector`, `dialog_app_update`, `dialog_app_download`) ke struktur header/footer tertambat dengan area tengah bergulir (`layout_weight="1"`), tombol tutup terstandar `44dp×44dp` (`@drawable/ic_close`), baris tombol aksi fleksibel (`8dp` gap), dan pengalihan `DownloadSelectionDialog` ke `setupCustomDialogBounds()` agar tema kaca tetap jernih tanpa latar ganda.
+  - Menyempurnakan `SurpriseCardDialog` dengan dukungan inset status bar/cutout/TV overscan serta penskalaan panggung kartu & kipas cardistry proporsional pada layar lanskap pendek (`360dp`), serta menjaga penuh alur **In-App Update** (`dialog_app_update.xml`, `dialog_app_download.xml`, `AppUpdateManager`), seluruh 10 tema visual, dan motion Apple Liquid Glass.
+
 ## [1.5.8] - 2026-12-26
 
 ### Diperbarui & Dipoles

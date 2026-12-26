@@ -19,21 +19,30 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginEnd="8dp"
             android:text="Judul Bagian"
             android:textColor="@color/text_frost_bright"
             android:textSize="17sp"
             android:fontFamily="sans-serif-bold"
-            android:letterSpacing="0.01" />
+            android:letterSpacing="0.01"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
         <TextView
             android:id="@+id/btn_swimlane_more"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minWidth="44dp"
+            android:minHeight="44dp"
+            android:gravity="center_vertical|end"
             android:text="@string/action_see_all"
             android:textColor="@color/accent_glacial"
             android:textSize="12sp"
             android:fontFamily="sans-serif-medium"
-            android:padding="4dp" />
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="8dp" />
     </LinearLayout>
 
     <!-- Horizontal Carousel Recycler -->

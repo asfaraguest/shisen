@@ -38,10 +38,12 @@
         android:id="@+id/tv_qs_row_value"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:maxWidth="140dp"
         android:background="@drawable/bg_badge_frost"
         android:fontFamily="sans-serif-bold"
         android:maxLines="1"
-        android:paddingHorizontal="9dp"
+        android:ellipsize="end"
+        android:paddingHorizontal="10dp"
         android:paddingVertical="4dp"
         android:textColor="@color/accent_glacial"
         android:textSize="11sp" />

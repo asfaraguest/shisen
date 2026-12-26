@@ -43,28 +43,28 @@
 
         <ImageButton
             android:id="@+id/btn_close_catalog_dialog"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="@drawable/bg_exo_icon_btn"
             android:focusable="true"
             android:clickable="true"
             android:src="@drawable/ic_close"
             android:scaleType="centerInside"
             app:tint="@color/text_frost_subtle"
-            android:padding="7dp"
-            android:contentDescription="Tutup" />
+            android:padding="12dp"
+            android:contentDescription="@string/dialog_close" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/frost_border"
-        android:layout_marginBottom="10dp" />
+        android:layout_marginBottom="12dp" />
 
     <!-- Scrollable Filter Sections -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
         android:scrollbars="vertical"
         android:overScrollMode="never">
@@ -84,14 +84,14 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
                 android:overScrollMode="never"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:id="@+id/group_filter_sort"
@@ -103,7 +103,11 @@
                         android:id="@+id/chip_sort_pop"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_chip_selected"
                         android:clickable="true"
                         android:focusable="true"
@@ -113,13 +117,17 @@
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_sort_score"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -129,13 +137,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_sort_latest"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -145,13 +157,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_sort_trending"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -161,13 +177,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_sort_az"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -177,13 +197,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_sort_fav"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -205,14 +229,14 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
                 android:overScrollMode="never"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:id="@+id/group_filter_year"
@@ -224,7 +248,11 @@
                         android:id="@+id/chip_year_all"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_chip_selected"
                         android:clickable="true"
                         android:focusable="true"
@@ -234,13 +262,17 @@
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2026"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -250,13 +282,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2025"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -266,13 +302,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2024"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -282,13 +322,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2023"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -298,13 +342,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2022"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -314,13 +362,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2021"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -330,13 +382,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2020"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -346,13 +402,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2015_2019"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -362,13 +422,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2010_2014"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -378,13 +442,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_2000_2009"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -394,13 +462,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_year_classic"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -422,14 +494,14 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
                 android:overScrollMode="never"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:id="@+id/group_filter_season"
@@ -441,7 +513,11 @@
                         android:id="@+id/chip_season_all"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_chip_selected"
                         android:clickable="true"
                         android:focusable="true"
@@ -451,13 +527,17 @@
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_season_spring"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -470,13 +550,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_season_summer"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -489,13 +573,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_season_fall"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -508,13 +596,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_season_winter"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -539,14 +631,14 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
                 android:overScrollMode="never"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:id="@+id/group_filter_month"
@@ -558,7 +650,11 @@
                         android:id="@+id/chip_month_all"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_chip_selected"
                         android:clickable="true"
                         android:focusable="true"
@@ -568,13 +664,17 @@
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_1"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -584,13 +684,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_2"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -600,13 +704,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_3"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -616,13 +724,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_4"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -632,13 +744,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_5"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -648,13 +764,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_6"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -664,13 +784,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_7"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -680,13 +804,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_8"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -696,13 +824,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_9"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -712,13 +844,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_10"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -728,13 +864,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_11"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -744,13 +884,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_month_12"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -772,14 +916,14 @@
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.04"
-                android:layout_marginBottom="6dp" />
+                android:layout_marginBottom="8dp" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:scrollbars="none"
                 android:overScrollMode="never"
-                android:layout_marginBottom="14dp">
+                android:layout_marginBottom="16dp">
 
                 <LinearLayout
                     android:id="@+id/group_filter_type"
@@ -791,7 +935,11 @@
                         android:id="@+id/chip_type_all"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_chip_selected"
                         android:clickable="true"
                         android:focusable="true"
@@ -801,13 +949,17 @@
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_type_tv"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -817,13 +969,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_type_movie"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -833,13 +989,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_type_ova"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -849,13 +1009,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_type_ona"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -865,13 +1029,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_type_special"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -912,7 +1080,11 @@
                         android:id="@+id/chip_status_all"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_chip_selected"
                         android:clickable="true"
                         android:focusable="true"
@@ -922,13 +1094,17 @@
                         android:textColor="#FFFFFF"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_status_airing"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -938,13 +1114,17 @@
                         android:textColor="#8892B0"
                         android:textSize="11sp"
                         android:textStyle="bold"
-                        android:layout_marginEnd="6dp" />
+                        android:layout_marginEnd="8dp" />
 
                     <TextView
                         android:id="@+id/chip_status_completed"
                         style="@style/Widget.AppCompat.TextView"
                         android:layout_width="wrap_content"
-                        android:layout_height="32dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="40dp"
+                        android:paddingVertical="8dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:background="@drawable/bg_tab_inactive"
                         android:clickable="true"
                         android:focusable="true"
@@ -963,33 +1143,51 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:gravity="center_vertical">
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <Button
             android:id="@+id/btn_reset_catalog_filter"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="@string/filter_reset"
+            android:textAllCaps="false"
             android:textColor="@color/text_danger"
             android:backgroundTint="@color/frost_elevated"
             android:textSize="@dimen/text_subhead"
-            android:fontFamily="sans-serif-medium" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:fontFamily="sans-serif-medium"
+            android:focusable="true" />
 
         <Button
             android:id="@+id/btn_apply_catalog_filter"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1.2"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="@string/filter_apply"
+            android:textAllCaps="false"
             android:textColor="#090D16"
             android:backgroundTint="@color/accent_glacial"
             android:textSize="@dimen/text_subhead"
-            android:fontFamily="sans-serif-medium"
-            android:paddingHorizontal="16dp" />
+            android:fontFamily="sans-serif-bold"
+            android:focusable="true" />
     </LinearLayout>
 </LinearLayout>

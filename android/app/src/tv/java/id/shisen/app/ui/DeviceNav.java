@@ -20,7 +20,7 @@ import id.shisen.app.util.TvFocusHelper;
 public final class DeviceNav {
 
     private static final int RAIL_COLLAPSED_DP = 64;
-    private static final int RAIL_EXPANDED_DP = 180;
+    private static final int RAIL_EXPANDED_DP = 212;
 
     private final MainActivity host;
     private View layoutTvSideRail;

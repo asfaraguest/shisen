@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/bg_dialog_frost"
     android:padding="20dp">
 
-    <!-- Header -->
+    <!-- Header (Pinned) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="14dp">
+        android:paddingBottom="12dp">
 
         <TextView
             android:id="@+id/tv_option_picker_title"
@@ -22,30 +23,35 @@
             android:textColor="@color/text_frost_bright"
             android:textSize="16sp"
             android:fontFamily="sans-serif-black"
-            android:letterSpacing="0.03" />
+            android:letterSpacing="0.03"
+            android:maxLines="2"
+            android:ellipsize="end" />
 
         <ImageButton
             android:id="@+id/btn_close_option_picker"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:focusable="true"
             android:clickable="true"
+            android:padding="12dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_close"
-            android:contentDescription="@string/settings_close" />
+            app:tint="@color/text_frost_subtle"
+            android:contentDescription="@string/dialog_close" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginBottom="14dp"
+        android:layout_marginBottom="12dp"
         android:background="@color/frost_border" />
 
     <!-- Option Items Container -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:maxHeight="360dp"
+        android:layout_weight="1"
         android:scrollbars="none"
         android:overScrollMode="never">
 

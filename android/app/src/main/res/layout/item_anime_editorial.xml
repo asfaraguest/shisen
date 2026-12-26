@@ -123,15 +123,18 @@
                     android:id="@+id/tv_badge_ep"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="7dp"
+                    android:maxWidth="112dp"
+                    android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_badge_frost"
-                    android:paddingHorizontal="6.5dp"
+                    android:paddingHorizontal="8dp"
                     android:paddingVertical="2dp"
                     android:text="12 Ep"
                     android:textColor="@color/text_frost_bright"
                     android:textSize="@dimen/text_badge"
                     android:fontFamily="sans-serif-bold"
-                    android:fontFeatureSettings="tnum" />
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
 
                 <TextView
                     android:id="@+id/tv_meta"

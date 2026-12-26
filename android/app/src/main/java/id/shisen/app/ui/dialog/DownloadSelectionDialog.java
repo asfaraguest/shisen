@@ -208,10 +208,7 @@ public class DownloadSelectionDialog {
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setView(view)
                 .create();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        }
-        SystemUiHelper.setupDialogBounds(dialog, activity);
+        SystemUiHelper.setupCustomDialogBounds(dialog, activity);
         return dialog;
     }
 

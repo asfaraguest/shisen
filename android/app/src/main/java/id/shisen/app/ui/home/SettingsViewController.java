@@ -606,6 +606,7 @@ public class SettingsViewController {
         float d = host.getResources().getDisplayMetrics().density;
         int padH = Math.round(12f * d);
         int padV = Math.round((AppSettings.LAYOUT_COMPACT.equals(layoutMode) ? 9f : 12f) * d);
+        row.setMinimumHeight(Math.round(48f * d));
         row.setSelected(selected);
         row.setPadding(padH, padV, padH, padV);
         row.setBackground(AnimeThemeManager.createModalItemSurfaceDrawable(host, selected, layoutMode));
@@ -999,7 +1000,7 @@ public class SettingsViewController {
                 btnTrakteer,
                 cardSettingTheme,
                 switchMotionTransitions,
-                btnLangId,
+                btnLangId, btnLangJa,
                 switchAutoSkip, switchAutoNext,
                 cardSettingDefaultSub,
                 cardSettingSubStyle,
