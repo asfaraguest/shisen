@@ -1415,15 +1415,57 @@ public class DetailActivity extends AppCompatActivity {
         return startEp + " - " + endEp;
     }
 
+    public static List<Episode> mergeCompletedLocalDownloads(List<Episode> baseEpisodes, String slug,
+                                                             List<MenatapDatabase.DownloadRecord> localDownloads) {
+        List<Episode> merged = new ArrayList<>();
+        java.util.Set<Integer> existingNums = new java.util.HashSet<>();
+        if (baseEpisodes != null) {
+            for (Episode ep : baseEpisodes) {
+                if (ep != null && existingNums.add(ep.number)) {
+                    merged.add(ep);
+                }
+            }
+        }
+        boolean addedLocal = false;
+        if (localDownloads != null) {
+            for (MenatapDatabase.DownloadRecord rec : localDownloads) {
+                if (rec != null && rec.status == MenatapDatabase.DownloadRecord.STATUS_COMPLETED
+                        && existingNums.add(rec.epNumber)) {
+                    Episode ep = new Episode(rec.epNumber);
+                    ep.slug = (slug != null ? slug : "") + "-episode-" + rec.epNumber;
+                    ep.title = rec.epTitle;
+                    merged.add(ep);
+                    addedLocal = true;
+                }
+            }
+        }
+        if (addedLocal) {
+            java.util.Collections.sort(merged, (a, b) -> Integer.compare(a.number, b.number));
+        }
+        return merged;
+    }
+
+    private List<MenatapDatabase.DownloadRecord> getLocalDownloadsForCurrentAnime() {
+        if (anime == null || anime.slug == null || anime.slug.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        return MenatapDatabase.getInstance(this).getDownloadsByAnime(anime.slug);
+    }
+
     private void loadAccurateEpisodes() {
         FeedCache.syncAiringProgress(anime);
         boolean isReleasing = "RELEASING".equalsIgnoreCase(anime.status) || "AIRING".equalsIgnoreCase(anime.status);
         boolean isNotYetReleased = "NOT_YET_RELEASED".equalsIgnoreCase(anime.status) ||
                 (isReleasing && anime.nextAiringEpisode == 1 && anime.airedEpisodesCount == 0);
+        List<MenatapDatabase.DownloadRecord> localDls = getLocalDownloadsForCurrentAnime();
 
         if (isNotYetReleased) {
-            setupEpisodeData(new ArrayList<>());
+            List<Episode> localOnly = mergeCompletedLocalDownloads(null, anime.slug, localDls);
+            setupEpisodeData(localOnly);
             if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
+            if (!localOnly.isEmpty()) {
+                triggerAutoPlayIfPending();
+            }
             return;
         }
 
@@ -1460,8 +1502,9 @@ public class DetailActivity extends AppCompatActivity {
                     break;
                 }
             }
-            anime.airedEpisodesCount = Math.max(anime.airedEpisodesCount, cachedEps.size());
-            setupEpisodeData(cachedEps);
+            List<Episode> mergedCached = mergeCompletedLocalDownloads(cachedEps, anime.slug, localDls);
+            anime.airedEpisodesCount = Math.max(anime.airedEpisodesCount, mergedCached.size());
+            setupEpisodeData(mergedCached);
             if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
 
             if (isTokuplay()) {
@@ -1484,12 +1527,17 @@ public class DetailActivity extends AppCompatActivity {
         }
 
         if (isTokuplay()) {
+            List<Episode> localTokuEps = mergeCompletedLocalDownloads(null, anime.slug, localDls);
+            if (!localTokuEps.isEmpty()) {
+                setupEpisodeData(localTokuEps);
+                triggerAutoPlayIfPending();
+            }
             if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.VISIBLE);
             TokuplayClient.getEpisodes(this, anime.slug, new TokuplayClient.Callback<List<Episode>>() {
                 @Override
                 public void onSuccess(List<Episode> episodes) {
                     if (episodes != null && !episodes.isEmpty()) {
-                        applyLoadedEpisodes(null, episodes);
+                        applyLoadedEpisodes(null, mergeCompletedLocalDownloads(episodes, anime.slug, localDls));
                     } else {
                         mainHandler.post(() -> {
                             if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
@@ -1501,7 +1549,9 @@ public class DetailActivity extends AppCompatActivity {
                 public void onError(Throwable t) {
                     mainHandler.post(() -> {
                         if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.GONE);
-                        Toast.makeText(DetailActivity.this, R.string.error_load_tokusatsu, Toast.LENGTH_SHORT).show();
+                        if (allEpisodeList == null || allEpisodeList.isEmpty()) {
+                            Toast.makeText(DetailActivity.this, R.string.error_load_tokusatsu, Toast.LENGTH_SHORT).show();
+                        }
                     });
                 }
             });
@@ -1510,29 +1560,12 @@ public class DetailActivity extends AppCompatActivity {
 
         if (!hasCachedEps) {
             List<Episode> dummyList = new ArrayList<>();
-            java.util.Set<Integer> existingNums = new java.util.HashSet<>();
             for (int i = 1; i <= safeAiredCount; i++) {
                 Episode ep = new Episode(i);
                 ep.slug = anime.slug + "-episode-" + i;
                 dummyList.add(ep);
-                existingNums.add(i);
             }
-            if (anime != null && anime.slug != null) {
-                List<MenatapDatabase.DownloadRecord> localDls =
-                        MenatapDatabase.getInstance(this).getDownloadsByAnime(anime.slug);
-                for (MenatapDatabase.DownloadRecord rec : localDls) {
-                    if (rec != null && rec.status == MenatapDatabase.DownloadRecord.STATUS_COMPLETED
-                            && !existingNums.contains(rec.epNumber)) {
-                        Episode ep = new Episode(rec.epNumber);
-                        ep.slug = anime.slug + "-episode-" + rec.epNumber;
-                        ep.title = rec.epTitle;
-                        dummyList.add(ep);
-                        existingNums.add(rec.epNumber);
-                    }
-                }
-                java.util.Collections.sort(dummyList, (a, b) -> Integer.compare(a.number, b.number));
-            }
-            setupEpisodeData(dummyList);
+            setupEpisodeData(mergeCompletedLocalDownloads(dummyList, anime.slug, localDls));
             if (pbEpisodesLoading != null) pbEpisodesLoading.setVisibility(View.VISIBLE);
         }
 

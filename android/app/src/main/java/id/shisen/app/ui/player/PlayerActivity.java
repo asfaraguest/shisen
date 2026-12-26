@@ -2614,30 +2614,40 @@ public class PlayerActivity extends AppCompatActivity {
                     edm.getCompletedMedia3Download(anime.slug, ep.number);
             MenatapDatabase.DownloadRecord offlineRec =
                     MenatapDatabase.getInstance(this).getDownload(anime.slug, ep.number);
-            if (media3Dl != null && media3Dl.request != null && media3Dl.request.uri != null) {
+            boolean hasLocalFileUrl = offlineRec != null
+                    && offlineRec.status == MenatapDatabase.DownloadRecord.STATUS_COMPLETED
+                    && isLocalMediaUri(offlineRec.streamUrl);
+            if ((media3Dl != null && media3Dl.request != null && media3Dl.request.uri != null) || hasLocalFileUrl) {
                 String offlineUrl = (offlineRec != null && offlineRec.streamUrl != null && !offlineRec.streamUrl.isEmpty())
                         ? offlineRec.streamUrl
                         : media3Dl.request.uri.toString();
                 boolean isHlsOffline = offlineRec != null
                         ? offlineRec.isHls
-                        : androidx.media3.common.MimeTypes.APPLICATION_M3U8.equals(media3Dl.request.mimeType);
-                StreamSource offlineSource = new StreamSource(offlineUrl, "Offline", "Offline", isHlsOffline);
-                if (offlineRec != null) {
-                    offlineSource.headers = id.shisen.app.data.download.EpisodeDownloadManager.parseHeadersJson(offlineRec.headersJson);
-                }
-                if (offlineUrl.contains("archive.org")) {
-                    offlineSource.provider = "archive";
-                    offlineSource.audioType = "raw";
-                }
+                        : (media3Dl != null && androidx.media3.common.MimeTypes.APPLICATION_M3U8.equals(media3Dl.request.mimeType));
+                Map<String, String> offlineHeaders = offlineRec != null
+                        ? id.shisen.app.data.download.EpisodeDownloadManager.parseHeadersJson(offlineRec.headersJson)
+                        : null;
+                StreamSource offlineSource = buildOfflineStreamSource(offlineUrl, isHlsOffline, offlineHeaders);
                 currentStreamSource = offlineSource;
                 applySavedSyncSettingsForSource(offlineSource);
                 tvPortraitCurrentEp.setText("Episode " + ep.number + " · Offline");
                 tvSubStatus.setText("Offline Cache");
-                startExoPlayback(offlineSource, ep, explicitResumeMs);
+                startExoPlayback(offlineSource, ep, explicitResumeMs, media3Dl);
                 loadLocalOfflineSubtitleForEpisode(
                         anime.slug,
                         ep.number,
                         offlineRec != null ? offlineRec.subtitlePath : null);
+                return;
+            }
+            if (offlineRec != null && offlineRec.status == MenatapDatabase.DownloadRecord.STATUS_COMPLETED
+                    && !isNetworkConnected()) {
+                if (layoutBuffering != null) layoutBuffering.setVisibility(View.GONE);
+                String offlineErr = getString(R.string.player_toast_offline_failed, "Cache offline tidak ditemukan");
+                if (PlayerKeys.isTv()) {
+                    showTvStreamErrorDialog(offlineErr);
+                } else {
+                    Toast.makeText(this, offlineErr, Toast.LENGTH_LONG).show();
+                }
                 return;
             }
         }
@@ -2897,80 +2907,136 @@ public class PlayerActivity extends AppCompatActivity {
         subtitleManager.loadFromTracks(subtitles, title, episodeNumber, false);
     }
 
+    public static boolean isLocalMediaUri(String url) {
+        if (url == null) return false;
+        String lower = url.trim().toLowerCase(Locale.US);
+        return lower.startsWith("file://") || lower.startsWith("content://");
+    }
+
+    public static StreamSource buildOfflineStreamSource(String offlineUrl, boolean isHlsOffline, Map<String, String> headers) {
+        StreamSource offlineSource = new StreamSource(offlineUrl, "Offline", "Offline", isHlsOffline);
+        offlineSource.provider = "Offline";
+        if (headers != null && !headers.isEmpty()) {
+            offlineSource.headers = headers;
+        }
+        // Pertahankan provider="Offline" agar seluruh jalur pemutaran offline tetap aktif;
+        // tandai audioType="raw" untuk archive.org agar fallback subtitle raw tetap dikenali.
+        if (offlineUrl != null && offlineUrl.contains("archive.org")) {
+            offlineSource.audioType = "raw";
+        }
+        return offlineSource;
+    }
+
+    private boolean isNetworkConnected() {
+        try {
+            android.net.ConnectivityManager cm =
+                    (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            android.net.Network active = cm.getActiveNetwork();
+            if (active == null) return false;
+            android.net.NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+            return caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
     private void startExoPlayback(StreamSource source, Episode ep) {
-        startExoPlayback(source, ep, -1);
+        startExoPlayback(source, ep, -1, null);
     }
 
     private void startExoPlayback(StreamSource source, Episode ep, long explicitResumeMs) {
+        startExoPlayback(source, ep, explicitResumeMs, null);
+    }
+
+    private void startExoPlayback(StreamSource source, Episode ep, long explicitResumeMs,
+                                  androidx.media3.exoplayer.offline.Download preloadedDownload) {
         if (player == null) return;
 
-        Map<String, String> headers = new HashMap<>();
-        headers.put("User-Agent", HttpClientProvider.USER_AGENT);
-        if (source != null && source.headers != null) {
-            for (Map.Entry<String, String> entry : source.headers.entrySet()) {
-                String k = entry.getKey();
-                String v = entry.getValue();
-                if (k == null || v == null || v.isEmpty()) continue;
-                if ("user-agent".equalsIgnoreCase(k)) {
-                    headers.put("User-Agent", v);
-                } else if ("referer".equalsIgnoreCase(k)) {
-                    headers.put("Referer", v);
-                } else if ("origin".equalsIgnoreCase(k)) {
-                    headers.put("Origin", v);
-                } else {
-                    headers.put(k, v);
+        boolean isLocalUri = isLocalMediaUri(source != null ? source.url : null);
+        boolean isOfflinePlayback = isLocalUri || (source != null && "Offline".equals(source.provider));
+        androidx.media3.exoplayer.offline.Download completedDl = preloadedDownload;
+        if (completedDl == null && isOfflinePlayback && !isLocalUri && anime != null && ep != null) {
+            completedDl = id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this)
+                    .getCompletedMedia3Download(anime.slug, ep.number);
+        }
+
+        DefaultMediaSourceFactory msFactory;
+        if (isLocalUri) {
+            msFactory = new DefaultMediaSourceFactory(
+                    new androidx.media3.datasource.DefaultDataSource.Factory(this));
+        } else if (completedDl != null) {
+            androidx.media3.datasource.cache.CacheDataSource.Factory cacheDataSourceFactory =
+                    new androidx.media3.datasource.cache.CacheDataSource.Factory()
+                            .setCache(id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).getCache())
+                            .setCacheWriteDataSinkFactory(null)
+                            .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_BLOCK_ON_CACHE);
+            msFactory = new DefaultMediaSourceFactory(cacheDataSourceFactory);
+        } else {
+            Map<String, String> headers = new HashMap<>();
+            headers.put("User-Agent", HttpClientProvider.USER_AGENT);
+            if (source != null && source.headers != null) {
+                for (Map.Entry<String, String> entry : source.headers.entrySet()) {
+                    String k = entry.getKey();
+                    String v = entry.getValue();
+                    if (k == null || v == null || v.isEmpty()) continue;
+                    if ("user-agent".equalsIgnoreCase(k)) {
+                        headers.put("User-Agent", v);
+                    } else if ("referer".equalsIgnoreCase(k)) {
+                        headers.put("Referer", v);
+                    } else if ("origin".equalsIgnoreCase(k)) {
+                        headers.put("Origin", v);
+                    } else {
+                        headers.put(k, v);
+                    }
                 }
             }
-        }
 
-        String host = "";
-        try {
-            if (source != null && source.url != null) {
-                Uri u = Uri.parse(source.url);
-                host = u.getHost() != null ? u.getHost().toLowerCase(Locale.US) : "";
+            String host = "";
+            try {
+                if (source != null && source.url != null) {
+                    Uri u = Uri.parse(source.url);
+                    host = u.getHost() != null ? u.getHost().toLowerCase(Locale.US) : "";
+                }
+            } catch (Exception ignored) {}
+
+            boolean isTokuplay = isTokuplaySource(source);
+            String referer = headers.get("Referer");
+            if ((referer == null || referer.isEmpty()) && source != null && source.url != null) {
+                referer = isTokuplay
+                        ? "https://tokuplay.xyz/"
+                        : NetworkConfig.resolveAppropriateReferer(host, source.provider, source.url);
+                headers.put("Referer", referer);
             }
-        } catch (Exception ignored) {}
+            boolean isMiruroSource = source != null && source.provider != null
+                    && source.provider.toLowerCase(Locale.US).startsWith("miruro");
+            if (!isMiruroSource && referer != null && (!headers.containsKey("Origin") || headers.get("Origin") == null || headers.get("Origin").isEmpty())) {
+                String origin = referer.endsWith("/") ? referer.substring(0, referer.length() - 1) : referer;
+                headers.put("Origin", origin);
+            }
 
-        boolean isTokuplay = isTokuplaySource(source);
-        String referer = headers.get("Referer");
-        if ((referer == null || referer.isEmpty()) && source != null && source.url != null) {
-            referer = isTokuplay
-                    ? "https://tokuplay.xyz/"
-                    : NetworkConfig.resolveAppropriateReferer(host, source.provider, source.url);
-            headers.put("Referer", referer);
-        }
-        boolean isMiruroSource = source != null && source.provider != null
-                && source.provider.toLowerCase(Locale.US).startsWith("miruro");
-        if (!isMiruroSource && referer != null && (!headers.containsKey("Origin") || headers.get("Origin") == null || headers.get("Origin").isEmpty())) {
-            String origin = referer.endsWith("/") ? referer.substring(0, referer.length() - 1) : referer;
-            headers.put("Origin", origin);
-        }
+            DefaultBandwidthMeter bandwidthMeter = DefaultBandwidthMeter.getSingletonInstance(this);
+            OkHttpClient okClient = HttpClientProvider.getClient();
+            OkHttpDataSource.Factory okHttpFactory = new OkHttpDataSource.Factory(okClient)
+                    .setUserAgent(headers.get("User-Agent"))
+                    .setDefaultRequestProperties(headers)
+                    .setTransferListener(bandwidthMeter);
 
-        DefaultBandwidthMeter bandwidthMeter = DefaultBandwidthMeter.getSingletonInstance(this);
-        OkHttpClient okClient = HttpClientProvider.getClient();
-        OkHttpDataSource.Factory okHttpFactory = new OkHttpDataSource.Factory(okClient)
-                .setUserAgent(headers.get("User-Agent"))
-                .setDefaultRequestProperties(headers)
-                .setTransferListener(bandwidthMeter);
-
-        boolean isOfflinePlayback = source != null && "Offline".equals(source.provider);
-        androidx.media3.exoplayer.offline.Download completedDl = (isOfflinePlayback && anime != null && ep != null)
-                ? id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this)
-                        .getCompletedMedia3Download(anime.slug, ep.number)
-                : null;
-
-        androidx.media3.datasource.cache.CacheDataSource.Factory cacheDataSourceFactory =
-                new androidx.media3.datasource.cache.CacheDataSource.Factory()
-                        .setCache(id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).getCache())
-                        .setCacheWriteDataSinkFactory(null);
-        if (completedDl == null) {
-            cacheDataSourceFactory.setUpstreamDataSourceFactory(okHttpFactory);
+            androidx.media3.datasource.cache.CacheDataSource.Factory cacheDataSourceFactory =
+                    new androidx.media3.datasource.cache.CacheDataSource.Factory()
+                            .setCache(id.shisen.app.data.download.EpisodeDownloadManager.getInstance(this).getCache())
+                            .setCacheWriteDataSinkFactory(null)
+                            .setUpstreamDataSourceFactory(okHttpFactory);
+            msFactory = new DefaultMediaSourceFactory(cacheDataSourceFactory);
         }
 
-        DefaultMediaSourceFactory msFactory = new DefaultMediaSourceFactory(cacheDataSourceFactory);
         MediaItem.Builder mediaItemBuilder;
         if (completedDl != null) {
             mediaItemBuilder = completedDl.request.toMediaItem().buildUpon();
+            if ((completedDl.request.mimeType == null || completedDl.request.mimeType.isEmpty())
+                    && source != null && source.isHls) {
+                mediaItemBuilder.setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8);
+            }
         } else {
             mediaItemBuilder = new MediaItem.Builder().setUri(Uri.parse(source.url));
             if (source != null && source.isHls) {
@@ -3009,6 +3075,9 @@ public class PlayerActivity extends AppCompatActivity {
         player.setTrackSelectionParameters(
                 player.getTrackSelectionParameters().buildUpon()
                         .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO)
+                        .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_VIDEO)
+                        .clearVideoSizeConstraints()
+                        .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, isOfflinePlayback)
                         .setPreferredAudioLanguages("ja", "jpn", "jp")
                         .build()
         );

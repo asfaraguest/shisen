@@ -2,6 +2,15 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.4] - 2026-12-26
+
+### Diperbaiki
+- **Pemutaran Video Offline Penuh & Mode Pesawat (`PlayerActivity.java`, `EpisodeDownloadManager.java`, `DetailActivity.java`):**
+  - Menetapkan `provider = "Offline"` secara eksplisit pada `buildOfflineStreamSource()` (termasuk unduhan `archive.org` dengan `audioType = "raw"`) serta meneruskan objek `Download` Media3 langsung ke `startExoPlayback()` agar seluruh jalur pemutaran offline aktif konsisten tanpa lookup ganda.
+  - Mengaktifkan `CacheDataSource.FLAG_BLOCK_ON_CACHE` tanpa *upstream* untuk cache Media3, menambahkan jalur langsung `DefaultDataSource.Factory` untuk URI lokal (`file://` dan `content://`), mereset override/batasan video serta menonaktifkan `C.TRACK_TYPE_TEXT` saat offline agar tidak memicu `PlaceholderDataSource`, dan menangani kondisi cache offline hilang saat tidak ada jaringan dengan pesan jelas (Mobile & Android TV).
+  - Melewati sintesis header `Origin` untuk sumber `miruro*` pada `EpisodeDownloadManager.buildDownloadHeaders()` (mencegah HTTP 403 saat unduh) serta menambahkan fallback header lintas host (`resolveSavedHeadersForHost`) untuk segmen/playlist HLS.
+  - Menggabungkan episode unduhan lokal yang sudah selesai (`mergeCompletedLocalDownloads`) pada seluruh jalur `DetailActivity` (termasuk Mode Tokusatsu dan kondisi 100% offline tanpa cache feed).
+
 ## [1.5.3] - 2026-12-26
 
 ### Diperbarui

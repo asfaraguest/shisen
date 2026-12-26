@@ -91,6 +91,7 @@ public class EpisodeDownloadManager {
     private final ExecutorService subtitleExecutor = Executors.newFixedThreadPool(2);
     private final CopyOnWriteArrayList<DownloadListener> listeners = new CopyOnWriteArrayList<>();
     private final Map<String, Map<String, String>> hostHeadersMap = new ConcurrentHashMap<>();
+    private volatile Map<String, String> lastActiveHeaders = java.util.Collections.emptyMap();
 
     private DatabaseProvider databaseProvider;
     private SimpleCache downloadCache;
@@ -194,7 +195,7 @@ public class EpisodeDownloadManager {
                     Map<String, String> mergedHeaders = new HashMap<>(dataSpec.httpRequestHeaders);
                     String host = dataSpec.uri.getHost() != null
                             ? dataSpec.uri.getHost().toLowerCase(Locale.US) : "";
-                    Map<String, String> saved = hostHeadersMap.get(host);
+                    Map<String, String> saved = resolveSavedHeadersForHost(hostHeadersMap, lastActiveHeaders, host);
                     if (saved != null) {
                         for (Map.Entry<String, String> e : saved.entrySet()) {
                             if (!mergedHeaders.containsKey(e.getKey())) {
@@ -455,22 +456,13 @@ public class EpisodeDownloadManager {
             String chosenUrl = isHls ? source.url : pickUrlForTargetQuality(source, targetQuality);
             if (chosenUrl == null || chosenUrl.isEmpty()) chosenUrl = source.url;
 
-            Map<String, String> headers = new HashMap<>();
-            if (source.headers != null) headers.putAll(source.headers);
             Uri uri = Uri.parse(chosenUrl);
             String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.US) : "";
-            if (!headers.containsKey("Referer") || headers.get("Referer") == null || headers.get("Referer").isEmpty()) {
-                headers.put("Referer", NetworkConfig.resolveAppropriateReferer(host, source.provider, chosenUrl));
-            }
-            if (!headers.containsKey("Origin") || headers.get("Origin") == null || headers.get("Origin").isEmpty()) {
-                String ref = headers.get("Referer");
-                if (ref != null && !ref.isEmpty()) {
-                    headers.put("Origin", ref.endsWith("/") ? ref.substring(0, ref.length() - 1) : ref);
-                }
-            }
+            Map<String, String> headers = buildDownloadHeaders(chosenUrl, host, source.provider, source.headers);
             if (!host.isEmpty()) {
                 hostHeadersMap.put(host, headers);
             }
+            lastActiveHeaders = headers;
 
             JSONObject headersJson = new JSONObject();
             for (Map.Entry<String, String> e : headers.entrySet()) {
@@ -1337,6 +1329,50 @@ public class EpisodeDownloadManager {
         DownloadStorageHelper.invalidateUsedBytesCache();
         initLocked();
         notifyListeners();
+    }
+
+    public static Map<String, String> buildDownloadHeaders(String chosenUrl, String host,
+                                                           String provider, Map<String, String> sourceHeaders) {
+        Map<String, String> headers = new HashMap<>();
+        if (sourceHeaders != null) headers.putAll(sourceHeaders);
+        String safeHost = host != null ? host.toLowerCase(Locale.US) : "";
+        if (!headers.containsKey("Referer") || headers.get("Referer") == null || headers.get("Referer").isEmpty()) {
+            headers.put("Referer", NetworkConfig.resolveAppropriateReferer(safeHost, provider, chosenUrl));
+        }
+        boolean isMiruroSource = provider != null && provider.toLowerCase(Locale.US).startsWith("miruro");
+        if (!isMiruroSource && (!headers.containsKey("Origin") || headers.get("Origin") == null || headers.get("Origin").isEmpty())) {
+            String ref = headers.get("Referer");
+            if (ref != null && !ref.isEmpty()) {
+                headers.put("Origin", ref.endsWith("/") ? ref.substring(0, ref.length() - 1) : ref);
+            }
+        }
+        return headers;
+    }
+
+    public static Map<String, String> resolveSavedHeadersForHost(Map<String, Map<String, String>> hostMap,
+                                                                 Map<String, String> fallbackHeaders,
+                                                                 String host) {
+        if (hostMap != null && host != null && !host.isEmpty()) {
+            Map<String, String> exact = hostMap.get(host);
+            if (exact != null && !exact.isEmpty()) return exact;
+            String base = extractBaseDomain(host);
+            if (!base.isEmpty()) {
+                for (Map.Entry<String, Map<String, String>> e : hostMap.entrySet()) {
+                    if (e.getKey() != null && base.equals(extractBaseDomain(e.getKey()))
+                            && e.getValue() != null && !e.getValue().isEmpty()) {
+                        return e.getValue();
+                    }
+                }
+            }
+        }
+        return (fallbackHeaders != null && !fallbackHeaders.isEmpty()) ? fallbackHeaders : null;
+    }
+
+    private static String extractBaseDomain(String host) {
+        if (host == null || host.isEmpty()) return "";
+        String[] parts = host.toLowerCase(Locale.US).split("\\.");
+        if (parts.length < 2) return host.toLowerCase(Locale.US);
+        return parts[parts.length - 2] + "." + parts[parts.length - 1];
     }
 
     public static Map<String, String> parseHeadersJson(String json) {
