@@ -216,14 +216,20 @@ public final class DownloadStorageHelper {
         final Handler mainHandler = new Handler(Looper.getMainLooper());
         STORAGE_IO.execute(() -> {
             String type = getEffectiveStorageType(appCtx);
-            long free = getAvailableFreeBytes(appCtx);
-            long used = getUsedDownloadBytes(appCtx);
+            File root = getRootDirForType(appCtx, type);
+            long free = querySpace(root)[0];
+            cachedFreeBytes = free;
+            cachedStorageType = type;
+            long used = getUsedDownloadBytesForRoot(root);
             mainHandler.post(() -> callback.onResult(type, free, used));
         });
     }
 
     public static long getUsedDownloadBytes(Context context) {
-        File root = getActiveRootDir(context);
+        return getUsedDownloadBytesForRoot(getActiveRootDir(context));
+    }
+
+    private static long getUsedDownloadBytesForRoot(File root) {
         String rootPath = root.getAbsolutePath();
         long now = android.os.SystemClock.uptimeMillis();
         if (rootPath.equals(cachedUsedRootPath) && isStatsCacheFresh(now, cachedStatsAtMs, cachedUsedBytes)) {

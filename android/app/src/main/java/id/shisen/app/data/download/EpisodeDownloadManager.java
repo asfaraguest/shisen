@@ -86,6 +86,8 @@ public class EpisodeDownloadManager {
     private final Context appContext;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService ioExecutor = Executors.newFixedThreadPool(2);
+    // Serialisasi tulis SQLite status unduhan di background agar tidak memblokir UI thread atau antre di belakang network prepare
+    private final ExecutorService dbExecutor = Executors.newSingleThreadExecutor();
     // Resolusi stream batch diproses satu per satu agar agregator tidak terkena rate-limit
     private final ExecutorService batchResolveExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService subtitleExecutor = Executors.newFixedThreadPool(2);
@@ -112,10 +114,15 @@ public class EpisodeDownloadManager {
                 isPollingProgress = false;
                 return;
             }
-            for (Download d : current) {
-                syncDownloadToDb(d);
-            }
-            notifyListeners();
+            final List<Download> snapshot = new ArrayList<>(current);
+            dbExecutor.execute(() -> {
+                MenatapDatabase.getInstance(appContext).runInTransaction(() -> {
+                    for (Download d : snapshot) {
+                        syncDownloadToDb(d, false);
+                    }
+                });
+                notifyListeners();
+            });
             mainHandler.postDelayed(this, 1000L);
         }
     };
@@ -158,15 +165,10 @@ public class EpisodeDownloadManager {
     public void ensureInitializedAsync() {
         if (initialized) return;
         ioExecutor.execute(() -> {
-            boolean didInit = false;
             synchronized (this) {
                 if (!initialized) {
                     initLocked();
-                    didInit = true;
                 }
-            }
-            if (didInit) {
-                notifyListeners();
             }
         });
     }
@@ -246,8 +248,11 @@ public class EpisodeDownloadManager {
             public void onDownloadChanged(@NonNull DownloadManager downloadManager,
                                           @NonNull Download download,
                                           Exception finalException) {
-                syncDownloadToDb(download);
-                notifyListeners();
+                final boolean completed = download.state == Download.STATE_COMPLETED;
+                dbExecutor.execute(() -> {
+                    syncDownloadToDb(download, completed);
+                    notifyListeners();
+                });
                 if (download.state == Download.STATE_DOWNLOADING || download.state == Download.STATE_QUEUED) {
                     ensureProgressPolling();
                 }
@@ -255,14 +260,18 @@ public class EpisodeDownloadManager {
 
             @Override
             public void onDownloadRemoved(@NonNull DownloadManager downloadManager, @NonNull Download download) {
-                MenatapDatabase.getInstance(appContext).deleteDownload(download.request.id);
-                notifyListeners();
+                final String downloadId = download.request.id;
+                dbExecutor.execute(() -> {
+                    MenatapDatabase.getInstance(appContext).deleteDownload(downloadId);
+                    DownloadStorageHelper.invalidateUsedBytesCache();
+                    notifyListeners();
+                });
             }
         });
 
-        syncAllExistingFromMedia3();
         initialized = true;
         ensureProgressPolling();
+        dbExecutor.execute(this::syncAllExistingFromMedia3);
     }
 
     public synchronized DownloadManager getMedia3DownloadManager() {
@@ -1164,23 +1173,29 @@ public class EpisodeDownloadManager {
     public void pauseDownload(String id) {
         if (id == null) return;
         DownloadService.sendSetStopReason(appContext, EpisodeDownloadService.class, id, STOP_REASON_PAUSED, false);
-        MenatapDatabase.DownloadRecord rec = MenatapDatabase.getInstance(appContext).getDownloadById(id);
-        if (rec != null) {
-            MenatapDatabase.getInstance(appContext).updateDownloadState(
-                    id, DownloadRecord.STATUS_PAUSED, rec.progress, rec.bytesDownloaded, rec.totalBytes);
-            notifyListeners();
-        }
+        dbExecutor.execute(() -> {
+            MenatapDatabase db = MenatapDatabase.getInstance(appContext);
+            MenatapDatabase.DownloadRecord rec = db.getDownloadById(id);
+            if (rec != null) {
+                db.updateDownloadState(
+                        id, DownloadRecord.STATUS_PAUSED, rec.progress, rec.bytesDownloaded, rec.totalBytes);
+                notifyListeners();
+            }
+        });
     }
 
     public void resumeDownload(String id) {
         if (id == null) return;
         DownloadService.sendSetStopReason(appContext, EpisodeDownloadService.class, id, Download.STOP_REASON_NONE, false);
-        MenatapDatabase.DownloadRecord rec = MenatapDatabase.getInstance(appContext).getDownloadById(id);
-        if (rec != null) {
-            MenatapDatabase.getInstance(appContext).updateDownloadState(
-                    id, DownloadRecord.STATUS_QUEUED, rec.progress, rec.bytesDownloaded, rec.totalBytes);
-            notifyListeners();
-        }
+        dbExecutor.execute(() -> {
+            MenatapDatabase db = MenatapDatabase.getInstance(appContext);
+            MenatapDatabase.DownloadRecord rec = db.getDownloadById(id);
+            if (rec != null) {
+                db.updateDownloadState(
+                        id, DownloadRecord.STATUS_QUEUED, rec.progress, rec.bytesDownloaded, rec.totalBytes);
+                notifyListeners();
+            }
+        });
     }
 
     public void removeDownload(String id) {
@@ -1208,7 +1223,7 @@ public class EpisodeDownloadManager {
         });
     }
 
-    private void syncDownloadToDb(Download d) {
+    private void syncDownloadToDb(Download d, boolean invalidateStorageCache) {
         int mappedStatus;
         switch (d.state) {
             case Download.STATE_COMPLETED:
@@ -1235,7 +1250,7 @@ public class EpisodeDownloadManager {
                 : (mappedStatus == DownloadRecord.STATUS_COMPLETED ? 100 : 0);
         long bytes = d.getBytesDownloaded();
         long total = d.contentLength > 0 ? d.contentLength : bytes;
-        if (mappedStatus == DownloadRecord.STATUS_COMPLETED) {
+        if (invalidateStorageCache && mappedStatus == DownloadRecord.STATUS_COMPLETED) {
             DownloadStorageHelper.invalidateUsedBytesCache();
         }
         MenatapDatabase.getInstance(appContext).updateDownloadState(
@@ -1243,14 +1258,21 @@ public class EpisodeDownloadManager {
     }
 
     private void syncAllExistingFromMedia3() {
-        try (DownloadCursor cursor = media3DownloadManager.getDownloadIndex().getDownloads()) {
+        DownloadManager dm = media3DownloadManager;
+        if (!initialized || dm == null) return;
+        final boolean[] syncedAny = {false};
+        try (DownloadCursor cursor = dm.getDownloadIndex().getDownloads()) {
             MenatapDatabase.getInstance(appContext).runInTransaction(() -> {
                 while (cursor.moveToNext()) {
-                    syncDownloadToDb(cursor.getDownload());
+                    syncDownloadToDb(cursor.getDownload(), false);
+                    syncedAny[0] = true;
                 }
             });
         } catch (Throwable e) {
             Log.w(TAG, "Sinkronisasi awal download gagal: " + e.getMessage());
+        }
+        if (syncedAny[0]) {
+            notifyListeners();
         }
     }
 

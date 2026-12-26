@@ -2,6 +2,14 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.5] - 2026-12-26
+
+### Diperbaiki & Dioptimalkan
+- **Optimasi Performa Loading Download Manager (`DownloadsDialog.java`, `EpisodeDownloadManager.java`, `DownloadStorageHelper.java`):**
+  - Memisahkan query daftar unduhan SQLite (`LIST_IO`) dari pemindaian ukuran disk rekursif (`STORAGE_IO`) agar daftar episode tampil instan saat dialog dibuka, sementara ringkasan penyimpanan diperbarui secara terpisah (*coalesced*) hanya saat jumlah/status unduhan selesai berubah.
+  - Memindahkan seluruh operasi tulis/baca SQLite status unduhan (`progressPollRunnable`, `onDownloadChanged`, `onDownloadRemoved`, `pauseDownload`, `resumeDownload`, dan `syncAllExistingFromMedia3`) ke `dbExecutor` latar belakang, mengeluarkan sinkronisasi awal Media3 dari blok `synchronized` agar pemutaran offline tidak tertahan, serta menghilangkan invalidasi cache penyimpanan ganda saat *cold start*.
+  - Mengoptimalkan `DownloadsDialog.DownloadAdapter` dengan cache warna/drawable di `onCreateViewHolder()`, mengganti `notifyDataSetChanged()` dengan `DiffUtil` + *identical-snapshot skip* (menjaga fokus D-Pad Android TV), memfilter episode offline di memori (`filterRecordsBySlug`), serta meresolve direktori akar penyimpanan sekali per pemanggilan `loadStorageStatsAsync()`.
+
 ## [1.5.4] - 2026-12-26
 
 ### Diperbaiki

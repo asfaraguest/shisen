@@ -2,6 +2,7 @@ package id.shisen.app.ui.dialog;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
@@ -14,12 +15,17 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import id.shisen.app.R;
 import id.shisen.app.data.db.MenatapDatabase;
@@ -41,6 +47,46 @@ import id.shisen.app.util.TvFocusHelper;
  * Dialog Manajer Unduhan untuk memantau antrean, jeda/lanjut, hapus, dan putar episode offline.
  */
 public class DownloadsDialog {
+
+    // Executor khusus query SQLite ringan agar render daftar tidak pernah tertahan traversal disk STORAGE_IO
+    private static final ExecutorService LIST_IO = Executors.newSingleThreadExecutor();
+
+    public static List<DownloadRecord> filterRecordsBySlug(List<DownloadRecord> allRecords, String slug) {
+        List<DownloadRecord> matched = new ArrayList<>();
+        if (allRecords == null || slug == null) return matched;
+        for (DownloadRecord r : allRecords) {
+            if (r != null && slug.equals(r.slug)) {
+                matched.add(r);
+            }
+        }
+        return matched;
+    }
+
+    static boolean areRecordContentsEqual(DownloadRecord a, DownloadRecord b) {
+        if (a == b) return true;
+        if (a == null || b == null) return false;
+        return a.epNumber == b.epNumber
+                && a.status == b.status
+                && a.progress == b.progress
+                && a.bytesDownloaded == b.bytesDownloaded
+                && a.totalBytes == b.totalBytes
+                && Objects.equals(a.id, b.id)
+                && Objects.equals(a.animeTitle, b.animeTitle)
+                && Objects.equals(a.epTitle, b.epTitle);
+    }
+
+    private static long computeStorageSignature(List<DownloadRecord> items) {
+        int total = items != null ? items.size() : 0;
+        int completed = 0;
+        if (items != null) {
+            for (DownloadRecord r : items) {
+                if (r != null && r.status == DownloadRecord.STATUS_COMPLETED) {
+                    completed++;
+                }
+            }
+        }
+        return (((long) total) << 32) | (completed & 0xFFFFFFFFL);
+    }
 
     public static List<Episode> buildSortedOfflineEpisodes(DownloadRecord targetRec, List<DownloadRecord> records) {
         List<Episode> eps = new ArrayList<>();
@@ -90,32 +136,54 @@ public class DownloadsDialog {
 
         tvStorageInfo.setText(SettingsDialog.formatActiveStorageSummaryQuick(activity));
 
-        final int[] refreshSeq = {0};
+        final int[] listSeq = {0};
+        final long[] lastStorageSig = {Long.MIN_VALUE};
+        final AtomicBoolean storageInFlight = new AtomicBoolean(false);
+        final AtomicBoolean storagePending = new AtomicBoolean(false);
         final Handler uiHandler = new Handler(Looper.getMainLooper());
-        Runnable refresh = () -> {
-            final int seq = ++refreshSeq[0];
-            DownloadStorageHelper.runOnStorageIo(() -> {
+
+        final Runnable[] refreshStorageRef = new Runnable[1];
+        refreshStorageRef[0] = () -> {
+            if (!storageInFlight.compareAndSet(false, true)) {
+                storagePending.set(true);
+                return;
+            }
+            storagePending.set(false);
+            DownloadStorageHelper.loadStorageStatsAsync(activity, (storageType, freeBytes, usedBytes) -> {
+                storageInFlight.set(false);
+                if (!activity.isFinishing() && !activity.isDestroyed() && dialog.isShowing()) {
+                    tvStorageInfo.setText(SettingsDialog.formatStorageSummary(activity, storageType, freeBytes, usedBytes));
+                    if (storagePending.getAndSet(false)) {
+                        refreshStorageRef[0].run();
+                    }
+                }
+            });
+        };
+
+        Runnable refreshList = () -> {
+            final int seq = ++listSeq[0];
+            LIST_IO.execute(() -> {
                 List<DownloadRecord> items = MenatapDatabase.getInstance(activity).getAllDownloads();
-                String storageType = DownloadStorageHelper.getEffectiveStorageType(activity);
-                long freeBytes = DownloadStorageHelper.getAvailableFreeBytes(activity);
-                long usedBytes = DownloadStorageHelper.getUsedDownloadBytes(activity);
-                String summary = SettingsDialog.formatStorageSummary(activity, storageType, freeBytes, usedBytes);
+                long sig = computeStorageSignature(items);
                 uiHandler.post(() -> {
-                    if (seq != refreshSeq[0] || activity.isFinishing() || activity.isDestroyed() || !dialog.isShowing()) {
+                    if (seq != listSeq[0] || activity.isFinishing() || activity.isDestroyed() || !dialog.isShowing()) {
                         return;
                     }
                     adapter.setData(items);
                     boolean empty = items.isEmpty();
                     tvEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
                     rv.setVisibility(empty ? View.GONE : View.VISIBLE);
-                    tvStorageInfo.setText(summary);
+                    if (sig != lastStorageSig[0]) {
+                        lastStorageSig[0] = sig;
+                        refreshStorageRef[0].run();
+                    }
                 });
             });
         };
 
         EpisodeDownloadManager.DownloadListener listener = () -> {
             if (!activity.isFinishing() && !activity.isDestroyed() && dialog.isShowing()) {
-                refresh.run();
+                refreshList.run();
             }
         };
 
@@ -123,44 +191,76 @@ public class DownloadsDialog {
         dialog.setOnDismissListener(d -> EpisodeDownloadManager.getInstance(activity).removeListener(listener));
 
         dialog.show();
-        refresh.run();
+        refreshList.run();
     }
 
     private static class DownloadAdapter extends RecyclerView.Adapter<DownloadAdapter.VH> {
         private final Activity activity;
         private final AlertDialog parentDialog;
         private final List<DownloadRecord> items = new ArrayList<>();
+        private final int accent;
+        private final ColorStateList progressTint;
+        private final String layoutMode;
+        private final float cornerRadiusDp;
 
         DownloadAdapter(Activity activity, AlertDialog parentDialog) {
             this.activity = activity;
             this.parentDialog = parentDialog;
+            this.accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(activity);
+            this.progressTint = ColorStateList.valueOf(this.accent);
+            this.layoutMode = AppSettings.getUiLayoutMode(activity);
+            this.cornerRadiusDp = id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(activity, 10f);
         }
 
         void setData(List<DownloadRecord> newItems) {
+            List<DownloadRecord> next = newItems != null ? new ArrayList<>(newItems) : new ArrayList<>();
+            if (isSameSnapshot(items, next)) {
+                return;
+            }
+            List<DownloadRecord> old = new ArrayList<>(items);
+            DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override
+                public int getOldListSize() {
+                    return old.size();
+                }
+
+                @Override
+                public int getNewListSize() {
+                    return next.size();
+                }
+
+                @Override
+                public boolean areItemsTheSame(int oldPos, int newPos) {
+                    return Objects.equals(old.get(oldPos).id, next.get(newPos).id);
+                }
+
+                @Override
+                public boolean areContentsTheSame(int oldPos, int newPos) {
+                    return areRecordContentsEqual(old.get(oldPos), next.get(newPos));
+                }
+            }, false);
             items.clear();
-            if (newItems != null) items.addAll(newItems);
-            notifyDataSetChanged();
+            items.addAll(next);
+            diff.dispatchUpdatesTo(this);
+        }
+
+        private static boolean isSameSnapshot(List<DownloadRecord> a, List<DownloadRecord> b) {
+            if (a.size() != b.size()) return false;
+            for (int i = 0; i < a.size(); i++) {
+                if (!areRecordContentsEqual(a.get(i), b.get(i))) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         @NonNull
         @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             View v = LayoutInflater.from(activity).inflate(R.layout.item_download_row, parent, false);
-            return new VH(v);
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull VH h, int position) {
-            DownloadRecord rec = items.get(position);
-            int accent = id.shisen.app.util.AnimeThemeManager.getPrimaryAccentColor(activity);
-            String layoutMode = id.shisen.app.util.AppSettings.getUiLayoutMode(activity);
-            float rDp = id.shisen.app.util.AnimeThemeManager.getThemeCornerRadiusDp(activity, 10f);
-            id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
-                    h.itemView,
-                    id.shisen.app.util.AnimeThemeManager.createModalItemSurfaceDrawable(
-                            activity, rec.status == DownloadRecord.STATUS_DOWNLOADING, layoutMode));
+            VH h = new VH(v);
             if (h.pb != null) {
-                h.pb.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+                h.pb.setProgressTintList(progressTint);
             }
             if (h.btnAction != null) {
                 h.btnAction.setTextColor(accent);
@@ -171,7 +271,21 @@ public class DownloadsDialog {
             if (h.btnDelete != null) {
                 id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
                         h.btnDelete,
-                        id.shisen.app.util.AnimeThemeManager.createPillDrawable(activity, 0x33EF4444, 0x80EF4444, 1f, rDp));
+                        id.shisen.app.util.AnimeThemeManager.createPillDrawable(activity, 0x33EF4444, 0x80EF4444, 1f, cornerRadiusDp));
+            }
+            return h;
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull VH h, int position) {
+            DownloadRecord rec = items.get(position);
+            boolean isDownloading = rec.status == DownloadRecord.STATUS_DOWNLOADING;
+            if (h.boundDownloading == null || h.boundDownloading != isDownloading) {
+                h.boundDownloading = isDownloading;
+                id.shisen.app.util.AnimeThemeManager.applyBackgroundPreservingPadding(
+                        h.itemView,
+                        id.shisen.app.util.AnimeThemeManager.createModalItemSurfaceDrawable(
+                                activity, isDownloading, layoutMode));
             }
             h.tvTitle.setText(rec.animeTitle != null && !rec.animeTitle.isEmpty() ? rec.animeTitle : rec.slug);
 
@@ -235,7 +349,7 @@ public class DownloadsDialog {
             anime.title = rec.animeTitle;
             anime.poster = rec.poster;
 
-            List<DownloadRecord> allAnimeDownloads = MenatapDatabase.getInstance(activity).getDownloadsByAnime(rec.slug);
+            List<DownloadRecord> allAnimeDownloads = DownloadsDialog.filterRecordsBySlug(items, rec.slug);
             List<Episode> offlineEpisodes = DownloadsDialog.buildSortedOfflineEpisodes(rec, allAnimeDownloads);
             int targetIdx = 0;
             for (int i = 0; i < offlineEpisodes.size(); i++) {
@@ -262,6 +376,7 @@ public class DownloadsDialog {
         static class VH extends RecyclerView.ViewHolder {
             final TextView tvTitle, tvEpInfo, btnAction, btnDelete;
             final ProgressBar pb;
+            Boolean boundDownloading;
 
             VH(@NonNull View itemView) {
                 super(itemView);

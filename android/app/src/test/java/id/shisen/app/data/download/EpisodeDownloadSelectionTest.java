@@ -96,6 +96,31 @@ public class EpisodeDownloadSelectionTest {
     }
 
     @Test
+    public void filterRecordsBySlug_filtersInMemoryWithoutCrossAnimeLeak() {
+        DownloadRecord a1 = new DownloadRecord();
+        a1.slug = "frieren";
+        a1.epNumber = 1;
+        a1.status = DownloadRecord.STATUS_COMPLETED;
+
+        DownloadRecord b1 = new DownloadRecord();
+        b1.slug = "dandadan";
+        b1.epNumber = 1;
+        b1.status = DownloadRecord.STATUS_COMPLETED;
+
+        DownloadRecord a2 = new DownloadRecord();
+        a2.slug = "frieren";
+        a2.epNumber = 2;
+        a2.status = DownloadRecord.STATUS_COMPLETED;
+
+        List<DownloadRecord> filtered = DownloadsDialog.filterRecordsBySlug(
+                Arrays.asList(a1, b1, a2), "frieren");
+        assertEquals(2, filtered.size());
+        assertEquals(1, filtered.get(0).epNumber);
+        assertEquals(2, filtered.get(1).epNumber);
+        assertTrue(DownloadsDialog.filterRecordsBySlug(Arrays.asList(a1, b1), null).isEmpty());
+    }
+
+    @Test
     public void pickPrimaryTracks_prefersFullDialogueOverSignsAndArabic() {
         SubtitleTrack signsId = new SubtitleTrack("https://ex/signs_id.vtt", "id", "Indonesian [Signs/Songs]", false);
         SubtitleTrack fullId = new SubtitleTrack("https://ex/full_id.vtt", "id", "Indonesian", true);
