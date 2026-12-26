@@ -284,6 +284,7 @@ public class AppUpdateManager {
 
         TextView tvTitle = dialog.findViewById(R.id.tv_update_title);
         TextView tvVersionBadge = dialog.findViewById(R.id.tv_update_version_badge);
+        View svNotes = dialog.findViewById(R.id.sv_update_notes);
         TextView tvNotes = dialog.findViewById(R.id.tv_update_notes);
         ImageButton btnClose = dialog.findViewById(R.id.btn_close_update_dialog);
         MaterialButton btnLater = dialog.findViewById(R.id.btn_update_later);
@@ -330,17 +331,22 @@ public class AppUpdateManager {
             });
         }
 
-        if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+        boolean isTv = id.shisen.app.ui.player.PlayerKeys.isTv();
+        if (isTv) {
             if (btnClose != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnClose, 1.1f);
-            if (btnLater != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnLater, 1.05f);
-            if (btnNow != null) {
-                id.shisen.app.util.TvFocusHelper.attachFocusScale(btnNow, 1.05f);
-                btnNow.post(btnNow::requestFocus);
+            if (svNotes != null) {
+                svNotes.setFocusable(true);
+                svNotes.setFocusableInTouchMode(false);
             }
+            if (btnLater != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnLater, 1.05f);
+            if (btnNow != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(btnNow, 1.05f);
             if (tvFallbackBrowser != null) id.shisen.app.util.TvFocusHelper.attachFocusScale(tvFallbackBrowser, 1.05f);
         }
 
         dialog.show();
+        if (isTv && btnNow != null) {
+            btnNow.post(btnNow::requestFocus);
+        }
     }
 
     private void startStreamingDownload(Activity activity, String latestVer, String downloadUrl,
@@ -392,10 +398,10 @@ public class AppUpdateManager {
         isDownloading = true;
         isDownloadCancelled = false;
 
+        boolean isTv = id.shisen.app.ui.player.PlayerKeys.isTv();
         if (btnCancel != null) {
-            if (id.shisen.app.ui.player.PlayerKeys.isTv()) {
+            if (isTv) {
                 TvFocusHelper.attachFocusScale(btnCancel, 1.05f);
-                btnCancel.post(btnCancel::requestFocus);
             }
             btnCancel.setOnClickListener(v -> {
                 HapticHelper.performClick(v);
@@ -415,6 +421,9 @@ public class AppUpdateManager {
         }
 
         downloadDialog.show();
+        if (isTv && btnCancel != null) {
+            btnCancel.post(btnCancel::requestFocus);
+        }
 
         activeDownloadThread = new Thread(() -> {
             File tmpFile = new File(targetApk.getParentFile(), targetApk.getName() + ".tmp");

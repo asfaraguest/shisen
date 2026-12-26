@@ -2,6 +2,15 @@
 
 Semua perubahan pada Menatap didokumentasikan di berkas ini mengikuti kaidah [Semantic Versioning 2.0.0](https://semver.org/).
 
+## [1.5.6] - 2026-12-26
+
+### Diperbaiki
+- **Tampilan & Tombol Dialog In-App Update (`dialog_app_update.xml`, `dialog_app_download.xml`, `SystemUiHelper.java`, `AppUpdateManager.java`, `layout_settings_view.xml`, `dialog_settings.xml`):**
+  - Mengganti `android:maxHeight` yang tidak efektif pada `NestedScrollView` (`@+id/sv_update_notes`) dengan `layout_weight="1"`, `minHeight="64dp"`, dan scrollbar vertikal agar catatan rilis panjang dapat digulir rapi sementara tombol aksi (**Nanti** & **Perbarui Sekarang**) tetap tertambat dan selalu terlihat.
+  - Menerapkan batas tinggi dialog secara universal di `SystemUiHelper.setupDialogBounds()` pada semua orientasi layar dan Android TV (`85%` tinggi layar di TV, `88%` di Mobile) dengan penjaga `dialog.isShowing()`.
+  - Mengubah tombol aksi dialog pembaruan (`btn_update_later`, `btn_update_now`), tombol batal unduhan (`btn_cancel_download`), serta tombol **Cek Update** di Pengaturan dari tinggi tetap ke `wrap_content` + `minHeight` (`44dp`/`48dp`), `insetTop/Bottom="0dp"`, `maxLines="2"`, dan `layout_weight="1"` pada `btn_update_now` agar teks tidak terpotong di layar sempit, skala font besar, maupun lokalisasi panjang.
+  - Mengaktifkan fokus D-Pad Android TV pada panel gulir catatan rilis (`sv_update_notes`) serta memindahkan `requestFocus` tombol utama (`btn_update_now` / `btn_cancel_download`) ke setelah `dialog.show()` sambil menjaga alur penuh unduh streaming & auto-install APK (`AppUpdateManager` + `FileProvider` + `REQUEST_INSTALL_PACKAGES`).
+
 ## [1.5.5] - 2026-12-26
 
 ### Diperbaiki & Dioptimalkan

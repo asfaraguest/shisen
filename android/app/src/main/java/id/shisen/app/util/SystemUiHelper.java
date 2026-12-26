@@ -100,17 +100,16 @@ public class SystemUiHelper {
             int width = calculateDialogWidth(dm.widthPixels, dm.density);
             win.setLayout(width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
 
-            if (context.getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-                    && !id.shisen.app.ui.player.PlayerKeys.isTv()) {
-                View decor = win.getDecorView();
-                if (decor != null) {
-                    decor.post(() -> {
-                        int maxHeight = (int) (dm.heightPixels * 0.90f);
-                        if (decor.getHeight() > maxHeight) {
-                            win.setLayout(width, maxHeight);
-                        }
-                    });
-                }
+            View decor = win.getDecorView();
+            if (decor != null) {
+                boolean isTv = id.shisen.app.ui.player.PlayerKeys.isTv();
+                int maxHeight = (int) (dm.heightPixels * (isTv ? 0.85f : 0.88f));
+                decor.post(() -> {
+                    if (!dialog.isShowing()) return;
+                    if (decor.getHeight() > maxHeight) {
+                        win.setLayout(width, maxHeight);
+                    }
+                });
             }
 
             if (isCustomViewWithBackground) {

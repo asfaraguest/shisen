@@ -79,11 +79,14 @@
 
     <!-- Scrollable Release Notes Container -->
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/sv_update_notes"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:maxHeight="220dp"
+        android:layout_weight="1"
+        android:minHeight="64dp"
         android:background="@color/frost_elevated"
         android:padding="12dp"
+        android:scrollbars="vertical"
         android:overScrollMode="never"
         android:fadeScrollbars="false">
 
@@ -98,43 +101,57 @@
             android:lineSpacingExtra="3dp" />
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Bottom Action Buttons: 'Nanti' and 'Perbarui Sekarang' (Mandatory directly below notes) -->
+    <!-- Bottom Action Buttons: 'Nanti' and 'Perbarui Sekarang' (Pinned below scrollable notes) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="end"
-        android:layout_marginTop="18dp">
+        android:gravity="end|center_vertical"
+        android:layout_marginTop="16dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_update_later"
             android:layout_width="wrap_content"
-            android:layout_height="42dp"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
+            android:minWidth="72dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:text="@string/update_later"
             android:textColor="@color/text_frost_subtle"
             android:textSize="@dimen/text_subhead"
             android:fontFamily="sans-serif-medium"
             android:textAllCaps="false"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:backgroundTint="@color/frost_elevated"
             app:strokeColor="@color/frost_border"
             app:strokeWidth="1dp"
             app:cornerRadius="10dp"
-            android:paddingHorizontal="16dp"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp"
             android:focusable="true" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_update_now"
-            android:layout_width="wrap_content"
-            android:layout_height="42dp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:layout_marginStart="10dp"
             android:text="@string/update_now"
             android:textColor="@color/frost_void"
             android:textSize="@dimen/text_subhead"
             android:fontFamily="sans-serif-bold"
             android:textAllCaps="false"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:backgroundTint="@color/accent_glacial"
             app:cornerRadius="10dp"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
             android:focusable="true" />
     </LinearLayout>
 
